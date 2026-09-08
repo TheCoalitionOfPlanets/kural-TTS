@@ -2,7 +2,7 @@ import * as ort from 'onnxruntime-web/wasm';
 import { phonemize } from 'phonemizer';
 import { unzipSync } from 'fflate';
 import { planText } from './text';
-import type { EngineInfo, Mode, Trial, WorkerReply } from './types';
+import type { EngineInfo, Mode, WorkerReply } from './types';
 
 const scope=self as unknown as {postMessage:(data:WorkerReply,transfer?:Transferable[])=>void;onmessage:((event:MessageEvent)=>void)|null};
 const REVISION='7a1db645b1f3ab9420761d87428e042b9cec3f26';
@@ -44,14 +44,14 @@ function readVoices(buffer:ArrayBuffer):Record<string,Float32Array> {
   for(const name of Object.values(aliases))if(!result[name])throw new Error('Voice missing from the model archive.');
   return result;
 }
-async function infer(text:string,voice:string,mode:Mode):Promise<Float32Array> {
+async function infer(text:string,voice:string,mode:Mode,speed=1):Promise<Float32Array> {
   const id=aliases[voice];if(!id)throw new Error('Choose one of the eight available voices.');
   const phones=(await phonemize(text,'en-us')).join(' ');
   const spaced=(phones.match(/[\p{L}\p{N}_]+|[^\p{L}\p{N}_\s]/gu)||[]).join(' ');
   const tokens=[0,...Array.from(spaced).filter(c=>vocab.has(c)).map(c=>vocab.get(c)!),10,0];
   if(tokens.length>510)throw new Error('This phrase has too many phonemes. Add punctuation or shorten the text.');
   const row=Math.min(text.length,399);const embedding=voices[id].slice(row*256,(row+1)*256);
-  const feeds={input_ids:new ort.Tensor('int64',BigInt64Array.from(tokens.map(BigInt)),[1,tokens.length]),style:new ort.Tensor('float32',embedding,[1,256]),speed:new ort.Tensor('float32',Float32Array.of(id==='expr-voice-4-m'?.9:.8),[1])};
+  const feeds={input_ids:new ort.Tensor('int64',BigInt64Array.from(tokens.map(BigInt)),[1,tokens.length]),style:new ort.Tensor('float32',embedding,[1,256]),speed:new ort.Tensor('float32',Float32Array.of((id==='expr-voice-4-m'?.9:.8)*speed),[1])};
   const outputs=await session.run(feeds);const raw=outputs[session.outputNames[0]].data as Float32Array;
   let end=raw.length;
   if(mode==='original')end=Math.max(0,raw.length-5000);
@@ -75,39 +75,29 @@ async function initialize():Promise<void>{
   ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=new URL('/ort/',self.location.origin).href;
   send({type:'loading',progress:92,message:'Starting the on-device speech engine…'});
   session=await ort.InferenceSession.create(model.data,{executionProviders:['wasm'],graphOptimizationLevel:'all'});
-  send({type:'loading',progress:97,message:'Warming up for a fair comparison…'});
+  send({type:'loading',progress:97,message:'Getting your voice ready…'});
   await infer('Ready.','Jasper','original');
   const info:EngineInfo={model:MODEL,revision:REVISION,provider:'WebAssembly CPU',threads:1,sampleRate:SR,loadMs:performance.now()-start,cached:model.cached&&archive.cached,warmed:true};
   send({type:'ready',info});
 }
-async function compare(message:{job:string;text:string;voice:string;repeats:number}){
-  if(running)throw new Error('A comparison is already running.');running=true;
+async function generate(message:{job:string;text:string;voice:string;speed:number}){
+  if(running)throw new Error('Speech is already being generated.');running=true;
   try{
-    const repeats=Math.max(1,Math.min(5,message.repeats));let completed=0;
-    for(let repeat=1;repeat<=repeats;repeat++){
-      const modes:Mode[]=crypto.getRandomValues(new Uint8Array(1))[0]%2?['original','enhanced']:['enhanced','original'];
-      for(const mode of modes){
-        send({type:'progress',completed,total:repeats*2,mode});await delay();
-        const start=performance.now();const plan=planText(message.text,mode);const pieces:Float32Array[]=[];let first=0,queueEnd=0,gap=0;
-        for(let i=0;i<plan.chunks.length;i++){
-          const pcm=await infer(plan.chunks[i],message.voice,mode);const ready=(performance.now()-start)/1000;
-          if(i===0){first=ready*1000;queueEnd=ready+pcm.length/SR;}else{gap+=Math.max(0,ready-queueEnd);queueEnd=Math.max(queueEnd,ready)+pcm.length/SR;}
-          pieces.push(pcm);
-          if(repeat===1)scope.postMessage({type:'chunk',mode,chunk:pcm.slice(),index:i,count:plan.chunks.length,repeat});
-          await delay();
-        }
-        const total=performance.now()-start;const length=pieces.reduce((n,a)=>n+a.length,0);const joined=new Float32Array(length);let offset=0;for(const p of pieces){joined.set(p,offset);offset+=p.length;}
-        const trial:Trial={mode,repeat,firstMs:first,totalMs:total,duration:length/SR,rtf:total/1000/(length/SR),chunkCount:pieces.length,queueGapMs:gap*1000,text:plan.text,chunks:plan.chunks};
-        if(repeat===1)scope.postMessage({type:'trial',trial,pcm:joined},[joined.buffer]);else send({type:'trial',trial});
-        completed++;send({type:'progress',completed,total:repeats*2,mode});
-      }
+    if(!Number.isFinite(message.speed)||message.speed<.5||message.speed>2)throw new Error('Choose a speed between 0.5x and 2x.');
+    const plan=planText(message.text,'enhanced');const pieces:Float32Array[]=[];
+    for(let i=0;i<plan.chunks.length;i++){
+      const pcm=await infer(plan.chunks[i],message.voice,'enhanced',message.speed);pieces.push(pcm);
+      const chunk=pcm.slice();scope.postMessage({type:'chunk',job:message.job,chunk,index:i,count:plan.chunks.length},[chunk.buffer]);
+      await delay();
     }
-    send({type:'complete',job:message.job});
+    const length=pieces.reduce((n,a)=>n+a.length,0);const joined=new Float32Array(length);let offset=0;
+    for(const piece of pieces){joined.set(piece,offset);offset+=piece.length;}
+    scope.postMessage({type:'complete',job:message.job,pcm:joined},[joined.buffer]);
   }finally{running=false;}
 }
 scope.onmessage=async(event)=>{
   try{
     if(event.data.type==='load'){loading=initialize();await loading;}
-    if(event.data.type==='compare'){if(!loading)throw new Error('The engine is not loaded.');await loading;await compare(event.data);}
+    if(event.data.type==='generate'){if(!loading)throw new Error('The engine is not loaded.');await loading;await generate(event.data);}
   }catch(error){send({type:'error',message:error instanceof Error?error.message:String(error)});}
 };

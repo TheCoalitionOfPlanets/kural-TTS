@@ -1,48 +1,56 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
-test('loads the real model and completes a browser comparison',async({page})=>{
-  const errors:string[]=[];
-  page.on('pageerror',error=>errors.push(error.message));
-  page.on('console',message=>{if(message.type()==='error')console.log('Browser console:',message.text());});
+test('single-card demo renders and plays real browser speech',async({page,context})=>{
+  await context.grantPermissions(['clipboard-read','clipboard-write']);
+  const errors:string[]=[];page.on('pageerror',e=>{errors.push(e.message);console.log('Page error:',e.message);});
   await page.goto('/');
-  await expect(page.getByRole('heading',{name:'Hear the difference. Measure the progress.'})).toBeVisible();
-  await expect(page.getByTestId('engine-status').filter({hasText:'Ready'}).or(page.getByRole('alert'))).toBeVisible({timeout:240000});
-  await expect(page.getByTestId('engine-status')).toContainText('Ready');
-  await page.screenshot({path:'test-results/desktop-initial.png',fullPage:true});
-  await page.getByLabel('Trials',{exact:true}).selectOption('3');
-  await page.getByRole('button',{name:'Compare voices'}).click();
-  await expect(page.getByRole('button',{name:'Export results'})).toBeVisible({timeout:180000});
-  await expect(page.getByTestId('original-first')).not.toContainText('—');
-  await expect(page.getByTestId('enhanced-first')).not.toContainText('—');
-  const downloadPromise=page.waitForEvent('download');
-  await page.getByRole('button',{name:'Export results'}).click();const download=await downloadPromise;
-  await download.saveAs('test-results/browser-benchmark.json');
-  const report=JSON.parse(await readFile('test-results/browser-benchmark.json','utf8'));
-  for(const mode of ['original','enhanced']){
-    const result=report.results[mode];expect(result.trials).toHaveLength(3);
-    for(const trial of result.trials){expect(trial.firstMs).toBeGreaterThan(0);expect(trial.totalMs).toBeGreaterThanOrEqual(trial.firstMs);expect(trial.duration).toBeGreaterThan(1);expect(Number.isFinite(trial.rtf)).toBe(true);}
-  }
-  await page.getByRole('button',{name:'Listen to clip A'}).click();
-  await expect(page.getByRole('button',{name:'Listen to clip A Listened'})).toBeVisible({timeout:60000});
-  await page.getByRole('button',{name:'Listen to clip B'}).click();
-  await expect(page.getByRole('button',{name:'Clip A feels more natural'})).toBeEnabled({timeout:60000});
-  // A test click validates the controls only; it is not human quality evidence.
-  await page.getByRole('button',{name:'No clear difference',exact:true}).click();
-  await expect(page.getByText('You heard no clear difference.',{exact:false})).toBeVisible();
-  await page.screenshot({path:'test-results/desktop-results.png',fullPage:true});
-  expect(errors).toEqual([]);
+  await expect(page.getByRole('heading',{name:'Kitten TTS Nano Demo'})).toBeVisible();
+  await expect(page.getByText(/WebGPU|comparison|benchmark|blind listening/i)).toHaveCount(0);
+  await expect(page.getByTestId('word-count')).toHaveText('39');
+  await expect(page.getByTestId('character-count')).toHaveText('215');
+  await expect(page.getByRole('button',{name:'Play',exact:true}).or(page.getByRole('alert'))).toBeVisible({timeout:240000});
+  await expect(page.getByRole('button',{name:'Play',exact:true})).toBeEnabled();
+  await page.screenshot({path:'test-results/demo-desktop.png',fullPage:true});
+  await page.getByRole('button',{name:'Copy text',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Text copied'})).toBeVisible();
+  expect(await page.evaluate(()=>navigator.clipboard.readText())).toContain('When I arrived at the station');
+  await page.getByRole('button',{name:'Switch to dark mode'}).click();
+  await expect(page.locator('.demo-shell')).toHaveClass('demo-shell dark');
+  await page.screenshot({path:'test-results/demo-dark.png',fullPage:true});
+  await page.getByRole('button',{name:'Switch to light mode'}).click();
+  await page.getByLabel('Text to speak').fill('Hello there. Your voice is ready.');
+  await expect(page.getByTestId('word-count')).toHaveText('6');
+  await page.getByLabel('Voice:',{exact:true}).selectOption('Jasper');
+  await page.getByLabel('Sample Rate:',{exact:true}).selectOption('48000');
+  await page.getByLabel('Speed:',{exact:true}).focus();
+  await page.keyboard.press('Home');
+  for(let i=0;i<7;i++)await page.keyboard.press('ArrowRight');
+  await expect(page.locator('output')).toHaveText('1.2x');
+  await page.getByRole('button',{name:'Play',exact:true}).click();
+  await expect(page.getByRole('button',{name:'Stop playback'})).toBeEnabled();
+  await expect(page.getByRole('button',{name:'Download Audio'})).toBeEnabled({timeout:90000});
+  const downloadPromise=page.waitForEvent('download');await page.getByRole('button',{name:'Download Audio'}).click();
+  const download=await downloadPromise;await download.saveAs('test-results/demo-speech.wav');
+  const data=await readFile('test-results/demo-speech.wav');
+  const header=new DataView(data.buffer,data.byteOffset,data.byteLength);
+  expect(new TextDecoder().decode(data.subarray(0,4))).toBe('RIFF');expect(header.getUint32(24,true)).toBe(48000);
+  expect(data.length).toBeGreaterThan(48000*4);expect(header.getUint32(40,true)).toBe(data.length-44);
+  await expect(page.getByRole('button',{name:'Play',exact:true})).toBeEnabled({timeout:30000});
+  // Replay uses the already generated speech; Stop halts the audio.
+  await page.getByRole('button',{name:'Play',exact:true}).click();
+  await page.getByRole('button',{name:'Stop playback'}).click();
+  await expect(page.getByRole('button',{name:'Play',exact:true})).toBeEnabled();
+  await page.getByLabel('Text to speak').fill('');
+  await expect(page.getByRole('button',{name:'Download Audio'})).toBeDisabled();
+  await page.getByRole('button',{name:'Play',exact:true}).click();
+  await expect(page.getByRole('alert')).toContainText('Enter some text');
+  await page.getByLabel('Text to speak').fill('A little story begins with a single word.');
+  await page.getByRole('button',{name:'Play',exact:true}).click();
+  await page.getByRole('button',{name:'Stop playback'}).click();
+  await expect(page.getByRole('button',{name:'Play',exact:true})).toBeEnabled({timeout:90000});
   await page.setViewportSize({width:390,height:844});
-  await page.screenshot({path:'test-results/mobile-results.png',fullPage:true});
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
-  await page.reload();
-  await expect(page.getByTestId('engine-status')).toContainText('Ready · cached',{timeout:90000});
-  await page.getByLabel('Text to synthesize').fill('');
-  await page.getByRole('button',{name:'Compare voices'}).click();
-  await expect(page.getByRole('alert')).toHaveText('Enter some text to compare.');
-  await page.getByRole('button',{name:'Conversation',exact:true}).click();
-  await page.getByRole('button',{name:'Compare voices'}).click();
-  await page.getByRole('button',{name:'Cancel comparison'}).click();
-  await expect(page.getByTestId('engine-status')).toContainText('Ready · cached',{timeout:90000});
-  await expect(page.getByRole('button',{name:'Compare voices'})).toBeEnabled();
+  await page.screenshot({path:'test-results/demo-mobile.png',fullPage:true});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  expect(errors).toEqual([]);
 });

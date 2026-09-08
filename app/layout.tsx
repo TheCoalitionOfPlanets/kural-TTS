@@ -14,18 +14,18 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://kitten-voice-lab.madhanxdev.chatgpt.site'),
-  title: 'Kitten Voice Lab — Hear the difference. Measure the progress.',
-  description: 'Compare original KittenTTS and an enhanced speech pipeline in your browser. Measure latency and listen blind for naturalness.',
+  title: 'Kitten TTS Nano Demo',
+  description: 'Local text-to-speech in your browser. Choose a voice, press play, and make your words heard.',
   openGraph: {
-    title: 'Kitten Voice Lab',
-    description: 'Hear the difference. Measure the progress. Test faster speech and naturalness with on-device KittenTTS.',
-    images: [{url:'https://kitten-voice-lab.madhanxdev.chatgpt.site/og.png',width:1731,height:909,alt:'Kitten Voice Lab — Hear the difference. Measure the progress.'}],
+    title: 'Kitten TTS Nano Demo',
+    description: 'Local text-to-speech in your browser.',
+    images: [{url:'https://kitten-voice-lab.madhanxdev.chatgpt.site/og.png',width:1730,height:909,alt:'Kitten TTS Nano Demo'}],
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Kitten Voice Lab',
-    description: 'Hear the difference. Measure the progress. Compare on-device speech pipelines.',
+    title: 'Kitten TTS Nano Demo',
+    description: 'Local text-to-speech in your browser.',
     images: ['https://kitten-voice-lab.madhanxdev.chatgpt.site/og.png'],
   },
 };

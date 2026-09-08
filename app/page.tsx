@@ -1,134 +1,155 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { median, summarize, wav } from '../lib/audio';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Check, Copy, Download, ExternalLink, GitFork, Heart, LoaderCircle, Moon, Play, Square, Sun } from 'lucide-react';
+import { wav } from '../lib/audio';
 import { planText } from '../lib/text';
-import type { EngineInfo, Mode, Result, Trial, WorkerReply } from '../lib/types';
+import type { WorkerReply } from '../lib/types';
 
-const presets = {
-  Conversation: 'When I arrived at the station, the platform was unusually quiet and the little coffee shop beside the entrance had already closed for the evening. I checked my ticket and looked at the clock. Had I missed the train?',
-  'Numbers & dates': 'Dr. Patel, your appointment is on September 8, 2026 at 10:30 am. The consultation costs ₹1,250.50. Please email hello@example.com if you need to reschedule.',
-  Storytelling: 'Beyond the garden wall, where the old oak trees whispered in the wind, a little girl discovered a door that nobody else could see. She reached for the handle. Then she heard it: a quiet voice, calling her name.',
-};
-const modes:Mode[]=['original','enhanced'];
-const names={original:'Original strategy',enhanced:'Enhanced pipeline'};
-type RunContext={id:string;text:string;voice:string;repeats:number;live:boolean;startedAt:string};
-type Vote={choice:'A'|'B'|'tie';preferred:Mode|'tie';at:string};
-
-function Wave({pcm}:{pcm?:Float32Array}) {
-  if(!pcm)return <div className="wave-empty">Your voice will take shape here.</div>;
-  const bars=Array.from({length:88},(_,i)=>{const from=Math.floor(i*pcm.length/88),to=Math.floor((i+1)*pcm.length/88);let sum=0;for(let j=from;j<to;j+=12)sum+=pcm[j]*pcm[j];return Math.sqrt(sum/Math.max(1,(to-from)/12));});
-  const peak=Math.max(...bars,.001);
-  return <div className="waveform" role="img" aria-label="Waveform of the generated audio">{bars.map((v,i)=><i key={i} style={{height:Math.max(3,v/peak*54)+'px'}}/>)}</div>;
+const INITIAL_TEXT='When I arrived at the station, the platform was unusually quiet and the little coffee shop beside the entrance had already closed for the evening. I checked my ticket and looked at the clock. Had I missed the train?';
+const VOICES=[['Bella','Voice 2 Female'],['Jasper','Voice 2 Male'],['Luna','Voice 3 Female'],['Bruno','Voice 3 Male'],['Rosie','Voice 4 Female'],['Hugo','Voice 4 Male'],['Kiki','Voice 5 Female'],['Leo','Voice 5 Male']];
+type Clip={key:string;pcm:Float32Array;url:string;rate:number};
+let sessionTheme:boolean|undefined;
+function readTheme(){
+  if(sessionTheme!==undefined)return sessionTheme;
+  try{return localStorage.getItem('kitten-demo-theme')==='dark';}catch{return false;}
+}
+function subscribeTheme(callback:()=>void){
+  const changed=()=>{sessionTheme=undefined;callback();};
+  window.addEventListener('storage',changed);window.addEventListener('kitten-theme',callback);
+  return()=>{window.removeEventListener('storage',changed);window.removeEventListener('kitten-theme',callback);};
 }
 
-export default function Home() {
-  const [text,setText]=useState<string>(presets.Conversation);
-  const [voice,setVoice]=useState('Jasper');const [repeats,setRepeats]=useState(3);const [live,setLive]=useState(false);
-  const [info,setInfo]=useState<EngineInfo|null>(null);const [loadProgress,setLoadProgress]=useState(0);const [loadMessage,setLoadMessage]=useState('Preparing your browser…');
-  const [loadError,setLoadError]=useState(false);const [error,setError]=useState('');const [busy,setBusy]=useState(false);
-  const [progress,setProgress]=useState({completed:0,total:6,mode:'original' as Mode});const [status,setStatus]=useState('');
-  const [results,setResults]=useState<Partial<Record<Mode,Result>>>({});const [finished,setFinished]=useState(false);
-  const [context,setContext]=useState<RunContext|null>(null);const [mapping,setMapping]=useState<Mode[]>(['original','enhanced']);
-  const [heard,setHeard]=useState<string[]>([]);const [vote,setVote]=useState<Vote|null>(null);
-  const [playing,setPlaying]=useState('');const [engineVersion,setEngineVersion]=useState(0);
-  const worker=useRef<Worker|null>(null);const initialized=useRef(false);const urls=useRef<string[]>([]);
-  const job=useRef<RunContext|null>(null);const trials=useRef<Trial[]>([]);const activeAudio=useRef<HTMLAudioElement|null>(null);
-  const audioContext=useRef<AudioContext|null>(null);const nextAudio=useRef(0);
+async function audioFile(pcm:Float32Array,rate:number):Promise<string>{
+  let samples=pcm;
+  if(rate!==24000){
+    const offline=new OfflineAudioContext(1,Math.round(pcm.length*rate/24000),rate);
+    const buffer=offline.createBuffer(1,pcm.length,24000);buffer.getChannelData(0).set(pcm);
+    const source=offline.createBufferSource();source.buffer=buffer;source.connect(offline.destination);source.start();
+    samples=(await offline.startRendering()).getChannelData(0);
+  }
+  return URL.createObjectURL(new Blob([wav(samples,rate)],{type:'audio/wav'}));
+}
 
+export default function Home(){
+  const [text,setText]=useState(INITIAL_TEXT);
+  const [voice,setVoice]=useState('Bella');
+  const [speed,setSpeed]=useState(1);
+  const [sampleRate,setSampleRate]=useState(24000);
+  const dark=useSyncExternalStore(subscribeTheme,readTheme,()=>false);
+  const [copied,setCopied]=useState(false);
+  const [ready,setReady]=useState(false);
+  const [loading,setLoading]=useState('Loading model…');
+  const [progress,setProgress]=useState(0);
+  const [error,setError]=useState('');
+  const [phase,setPhase]=useState<'idle'|'generating'|'playing'>('idle');
+  const [clip,setClip]=useState<Clip|null>(null);
+  const [engineVersion,setEngineVersion]=useState(0);
+  const engine=useRef<Worker|null>(null);
+  const player=useRef<AudioContext|null>(null);
+  const active=useRef(false);
+  const job=useRef('');
+  const generating=useRef(false);
+  const outputRate=useRef(24000);
+  const outputKey=useRef('');
+  const scheduledUntil=useRef(0);
+  const pendingSources=useRef(0);
+  const objectUrls=useRef<string[]>([]);
+  const copyTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+  const clipKey=JSON.stringify([text,voice,speed]);
+  const busy=phase!=='idle';
+
+  function finishIfDone(){
+    if(!generating.current&&pendingSources.current===0){
+      active.current=false;setPhase('idle');
+      const context=player.current;player.current=null;void context?.close();
+    }
+  }
+  function queueAudio(pcm:Float32Array,jobId:string){
+    const context=player.current;if(!context||jobId!==job.current)return;
+    const buffer=context.createBuffer(1,pcm.length,24000);buffer.getChannelData(0).set(pcm);
+    const source=context.createBufferSource();source.buffer=buffer;source.connect(context.destination);
+    const at=Math.max(context.currentTime+.04,scheduledUntil.current);scheduledUntil.current=at+buffer.duration;
+    pendingSources.current++;source.onended=()=>{if(jobId!==job.current)return;pendingSources.current--;finishIfDone();};
+    source.start(at);setPhase('playing');
+  }
   useEffect(()=>{
-    initialized.current=false;
-    const instance=new Worker('/engine/tts.worker.js',{type:'module'});worker.current=instance;
-    instance.onmessage=(event:MessageEvent<WorkerReply>)=>{
+    const instance=new Worker('/engine/tts.worker.js',{type:'module'});engine.current=instance;
+    instance.onmessage=async(event:MessageEvent<WorkerReply>)=>{
       const data=event.data;
-      if(data.type==='loading'){setLoadProgress(data.progress);setLoadMessage(data.message);}
-      if(data.type==='ready'){initialized.current=true;setInfo(data.info);setLoadProgress(100);setLoadMessage('Ready to speak, right here on your device.');}
-      if(data.type==='error'){setError(data.message);setBusy(false);setFinished(false);setLoadError(!initialized.current);setStatus('Comparison stopped.');void audioContext.current?.close();audioContext.current=null;}
-      if(data.type==='progress'){setProgress(data);}
-      if(data.type==='chunk'){
-        setStatus(`${names[data.mode]} · phrase ${data.index+1} of ${data.count}`);
-        const audio=audioContext.current;
-        if(job.current?.live&&data.mode==='enhanced'&&audio&&audio.state==='running'){
-          const buffer=audio.createBuffer(1,data.chunk.length,24000);buffer.getChannelData(0).set(data.chunk);
-          const source=audio.createBufferSource();source.buffer=buffer;source.connect(audio.destination);
-          const at=Math.max(audio.currentTime+.035,nextAudio.current);source.start(at);nextAudio.current=at+buffer.duration;
-        }
+      if(data.type==='loading'){setLoading(data.message);setProgress(data.progress);}
+      if(data.type==='ready'){setReady(true);setLoading('Ready');setProgress(100);}
+      if(data.type==='error'){
+        setError(data.message);generating.current=false;active.current=false;setPhase('idle');
+        job.current='';void player.current?.close();player.current=null;
       }
-      if(data.type==='trial'){
-        trials.current.push(data.trial);const mode=data.trial.mode;
-        const modeTrials=trials.current.filter(t=>t.mode===mode);
-        const pcm=data.pcm;
-        let url:string|undefined;
-        if(pcm){url=URL.createObjectURL(new Blob([wav(pcm)],{type:'audio/wav'}));urls.current.push(url);}
-        setResults(previous=>{
-          const prior=previous[mode];if(!pcm&&!prior)return previous;
-          return {...previous,[mode]:{mode,trials:[...modeTrials],...summarize(modeTrials),pcm:pcm||prior!.pcm,url:url||prior!.url}};
-        });
+      if(data.type==='chunk'&&data.job===job.current)queueAudio(data.chunk,data.job);
+      if(data.type==='complete'&&data.job===job.current){
+        generating.current=false;
+        try{
+          const url=await audioFile(data.pcm,outputRate.current);
+          if(data.job!==job.current){URL.revokeObjectURL(url);return;}
+          objectUrls.current.forEach(URL.revokeObjectURL);objectUrls.current=[url];
+          setClip({key:outputKey.current,pcm:data.pcm,url,rate:outputRate.current});
+        }catch{setError('Audio played, but the download could not be prepared. Try the native sample rate.');}
+        finishIfDone();
       }
-      if(data.type==='complete'&&data.job===job.current?.id){setBusy(false);setFinished(true);setStatus('Comparison complete.');setMapping(crypto.getRandomValues(new Uint8Array(1))[0]%2?['original','enhanced']:['enhanced','original']);}
     };
-    instance.onerror=(event)=>{setError(event.message||'The speech engine could not start. Try a current Chrome or Edge browser.');setLoadError(!initialized.current);setBusy(false);setFinished(false);};
+    instance.onerror=()=>{setError('The voice could not load. Please retry in a current Chrome or Edge browser.');active.current=false;generating.current=false;setPhase('idle');void player.current?.close();player.current=null;};
     instance.postMessage({type:'load'});
-    return()=>{instance.terminate();worker.current=null;};
+    return()=>{instance.terminate();engine.current=null;};
+    // The worker callbacks use refs for the current playback job.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   },[engineVersion]);
-  useEffect(()=>()=>{urls.current.forEach(URL.revokeObjectURL);activeAudio.current?.pause();void audioContext.current?.close();},[]);
+  useEffect(()=>{
+    return()=>{objectUrls.current.forEach(URL.revokeObjectURL);void player.current?.close();if(copyTimer.current)clearTimeout(copyTimer.current);};
+  },[]);
 
-  function stopAudio(){activeAudio.current?.pause();activeAudio.current=null;setPlaying('');void audioContext.current?.close();audioContext.current=null;nextAudio.current=0;}
-  function retry(){stopAudio();setInfo(null);setLoadError(false);setError('');setLoadProgress(0);setLoadMessage('Restarting from the model cache…');setEngineVersion(v=>v+1);}
-  function cancel(){worker.current?.terminate();setBusy(false);setFinished(false);setStatus('Cancelled. Restarting the engine.');retry();}
-  async function compare(){
-    if(!info||busy)return;
-    try{planText(text,'original');planText(text,'enhanced');}catch(e){setError((e as Error).message);return;}
-    stopAudio();
-    if(live){try{const audio=new AudioContext({sampleRate:24000});audioContext.current=audio;await audio.resume();}catch{setError('Live playback is unavailable. Turn it off and compare using the saved clips.');return;}}
-    urls.current.forEach(URL.revokeObjectURL);urls.current=[];trials.current=[];
-    const current={id:crypto.randomUUID(),text,voice,repeats,live,startedAt:new Date().toISOString()};job.current=current;setContext(current);
-    setResults({});setError('');setFinished(false);setBusy(true);setVote(null);setHeard([]);setStatus('Starting randomized trials…');setProgress({completed:0,total:repeats*2,mode:'original'});
-    worker.current?.postMessage({type:'compare',job:current.id,text,voice,repeats});
+  function toggleTheme(){
+    const next=!dark;sessionTheme=next;
+    try{localStorage.setItem('kitten-demo-theme',next?'dark':'light');}catch{/* The theme still works for this visit. */}
+    window.dispatchEvent(new Event('kitten-theme'));
   }
-  async function play(key:string,mode:Mode){
-    const result=results[mode];if(!result)return;
-    const wasPlaying=playing===key;stopAudio();if(wasPlaying)return;
-    const element=new Audio(result.url);activeAudio.current=element;
-    element.onended=()=>{setPlaying('');if(key==='A'||key==='B')setHeard(previous=>[...new Set([...previous,key])]);};
-    element.onerror=()=>{setPlaying('');setError('Audio playback failed. You can download the WAV clip instead.');};
-    try{await element.play();setPlaying(key);}catch{setError('Your browser blocked playback. Select Listen again or download the WAV.');}
+  async function copyText(){
+    try{await navigator.clipboard.writeText(text);setCopied(true);if(copyTimer.current)clearTimeout(copyTimer.current);copyTimer.current=setTimeout(()=>setCopied(false),1800);}
+    catch{setError('Copy is unavailable in this browser. Select the text to copy it manually.');}
   }
-  function castVote(choice:'A'|'B'|'tie'){
-    const preference=choice==='tie'?'tie':mapping[choice==='A'?0:1];setVote({choice,preferred:preference,at:new Date().toISOString()});stopAudio();
+  function stop(){
+    const wasGenerating=generating.current;job.current='';generating.current=false;active.current=false;pendingSources.current=0;scheduledUntil.current=0;
+    const context=player.current;player.current=null;void context?.close();setPhase('idle');
+    if(wasGenerating){setReady(false);setLoading('Getting ready…');setProgress(0);setEngineVersion(v=>v+1);}
   }
-  function exportReport(){
-    const report={schemaVersion:1,createdAt:new Date().toISOString(),engine:info,environment:{userAgent:navigator.userAgent,logicalProcessors:navigator.hardwareConcurrency},settings:context,measurement:{firstAudio:'Time until the first PCM chunk is ready in the worker; excludes model loading, playback and device output latency.',total:'Normalization, phonemization and sequential model generation; WAV encoding excluded.',order:'Randomized per pair; shared warmed session; one WASM thread.',baseline:'Browser adaptation of original sentence strategy, not an exact Python runtime benchmark.',quality:'One subjective preference for this pair. No MOS or general quality score is inferred.'},results:Object.fromEntries(modes.map(mode=>[mode,results[mode]?{...summarize(results[mode]!.trials),trials:results[mode]!.trials}:null])),listeningVote:vote};
-    const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='kitten-voice-lab-'+(context?.id||'report')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  function retry(){stop();setError('');setReady(false);setLoading('Loading model…');setProgress(0);setEngineVersion(v=>v+1);}
+  async function play(){
+    if(active.current){stop();return;}if(!ready)return;
+    try{planText(text,'enhanced');}catch(e){setError((e as Error).message.replace('compare','speak'));return;}
+    active.current=true;setPhase('generating');setError('');
+    const id=crypto.randomUUID();job.current=id;pendingSources.current=0;scheduledUntil.current=0;outputRate.current=sampleRate;outputKey.current=clipKey;
+    try{
+      const context=new AudioContext({sampleRate});player.current=context;await context.resume();
+      if(job.current!==id)return;
+      if(clip?.key===clipKey){
+        generating.current=false;queueAudio(clip.pcm,id);
+        if(clip.rate!==sampleRate){const url=await audioFile(clip.pcm,sampleRate);if(job.current!==id){URL.revokeObjectURL(url);return;}objectUrls.current.forEach(URL.revokeObjectURL);objectUrls.current=[url];setClip({...clip,url,rate:sampleRate});}
+      }else{
+        generating.current=true;setClip(null);engine.current?.postMessage({type:'generate',job:id,text,voice,speed});
+      }
+    }catch(e){stop();setError(e instanceof Error?e.message:'Playback could not start. Please try again.');}
   }
-  const baseline=results.original,enhanced=results.enhanced;
-  const improvement=baseline&&enhanced?(baseline.firstMs-enhanced.firstMs)/baseline.firstMs*100:null;
-  const prepared=(()=>{try{return {original:planText(context?.text||text,'original'),enhanced:planText(context?.text||text,'enhanced')};}catch{return null;}})();
+  const canDownload=clip?.key===clipKey&&clip.rate===sampleRate;
+  const words=text.trim()?text.trim().split(/\s+/).length:0;
 
-  return <div className="lab-shell">
-    <header className="topbar"><Link className="brand" href="/"><span className="brand-mark" aria-hidden="true"><i/><i/><i/><i/></span>kitten<span className="brand-divider">/</span><span className="brand-light">voice lab</span></Link><nav aria-label="Main navigation"><a className="nav-active" href="#studio">Studio</a><a href="#results">Benchmarks</a><a href="#listening">Listening test</a></nav><span className="local-tag"><span className="status-dot"/> On your device</span></header>
-    <main>
-      <section className="intro"><div><p className="eyebrow">A SMALL MODEL. A BIGGER CONVERSATION.</p><h1>Hear the difference.<br/><span>Measure the progress.</span></h1><p className="intro-copy">A playground for faster, more natural speech. Put the original<br className="desktop-break"/> KittenTTS strategy and an enhanced pipeline to the same test.</p></div><div className="engine-card"><div className="engine-icon" aria-hidden="true">◉</div><div><span className="micro-label">YOUR LOCAL ENGINE</span><h3>KittenTTS Nano <span>0.8</span></h3><p>{info?'Loaded in your browser · CPU / WASM':loadError?'Engine could not start':'Loads automatically · about 60 MB'}</p></div><div className="engine-track" role="progressbar" aria-label="Model loading" aria-valuenow={loadProgress} aria-valuemin={0} aria-valuemax={100}><span style={{width:loadProgress+'%'}}/></div><div className="engine-footer" role="status"><span data-testid="engine-status">{info?'Ready'+(info.cached?' · cached':''):loadError?'Connection needed':loadProgress+'%'}</span><span>24 kHz · 8 voices</span></div><p className="engine-message">{loadMessage}</p>{loadError&&<button className="text-button" onClick={retry}>Retry loading ↻</button>}</div></section>
-      <section className="studio" id="studio"><div className="section-heading"><h2><span>01</span> Your words, two ways</h2><span>English · Runs locally</span></div><div className="composer"><div className="composer-toolbar"><span className="micro-label">TEXT TO SPEECH</span><div className="preset-list">{Object.entries(presets).map(([name,value])=><button key={name} disabled={busy} aria-pressed={text===value} onClick={()=>setText(value)}>{name}</button>)}</div></div><label className="sr-only" htmlFor="speech-text">Text to synthesize</label><textarea id="speech-text" maxLength={1500} disabled={busy} value={text} onChange={event=>setText(event.target.value)}/><div className="composer-bottom"><div className="select-wrap"><label htmlFor="voice">Voice</label><select id="voice" disabled={busy} value={voice} onChange={e=>setVoice(e.target.value)}>{['Bella','Jasper','Luna','Bruno','Rosie','Hugo','Kiki','Leo'].map(v=><option key={v}>{v}</option>)}</select></div><div className="select-wrap"><label htmlFor="repeats">Trials</label><select id="repeats" value={repeats} disabled={busy} onChange={e=>setRepeats(Number(e.target.value))}><option value={1}>1 · quick</option><option value={3}>3 · median</option><option value={5}>5 · median</option></select></div><span className="speed-label">1.0× <span>Natural pace</span></span>{busy?<button className="primary-button" onClick={cancel}>Cancel comparison <span>×</span></button>:<button className="primary-button" disabled={!info} onClick={()=>void compare()}>Compare voices <span>↗</span></button>}</div></div><div className="composer-notes"><label><input type="checkbox" checked={live} disabled={busy} onChange={e=>setLive(e.target.checked)}/> Play enhanced audio as it arrives</label><span>{text.length.toLocaleString()} / 1,500</span></div>{live&&<p className="inline-note">Live playback adds device activity. Leave it off for the cleanest timing comparison.</p>}
-      {error&&<div className="error-panel" role="alert">{error}</div>}
-      <div className="run-status" aria-live="polite">{busy?<><span className="status-dot"/>{status} <span>{progress.completed} / {progress.total} trials</span></>:status||'The first visit downloads the model. After that, your browser can reuse its cache.'}</div>
-      </section>
-      <div className="comparison-grid">{modes.map((mode,i)=>{const result=results[mode];return <section className={'audio-card '+(i?'enhanced':'')} key={mode}><div className="audio-heading"><div><span className="micro-label">{i?'EXPERIMENT':'BROWSER BASELINE'}</span><h2>{i?'Enhanced pipeline':'Original KittenTTS'}</h2></div><span className="mode-tag">{i?'Phrase streaming':'Sentence streaming'}</span></div><Wave pcm={result?.pcm}/><div className="audio-stats"><div><span>FIRST AUDIO</span><strong data-testid={mode+'-first'}>{result?Math.round(result.firstMs).toLocaleString():'—'} <small>ms</small></strong></div><div><span>GENERATION</span><strong>{result?(result.totalMs/1000).toFixed(2):'—'} <small>s</small></strong></div><div><span>REAL-TIME FACTOR</span><strong>{result?result.rtf.toFixed(3):'—'}</strong></div></div><div className="audio-footer"><button disabled={!finished||!result} className="play-button" onClick={()=>void play(mode,mode)} aria-label={playing===mode?'Pause '+names[mode]:'Listen to '+names[mode]}>{playing===mode?'Ⅱ':'▶'} <span>{playing===mode?'Pause':'Listen'}</span></button><span>{result?`${result.duration.toFixed(1)} s audio · ${result.trials.length} trial${result.trials.length>1?'s':''}`:'Waiting for your first comparison'}</span>{result&&finished&&<a className="download-link" href={result.url} download={'kitten-'+mode+'.wav'}>WAV ↓</a>}</div></section>;})}</div>
-      <section className="understand"><div className="understand-icon" aria-hidden="true">↗</div><div><h3>{finished&&improvement!==null?`First audio ${Math.abs(improvement).toFixed(1)}% ${improvement>=0?'sooner':'later'} with the enhanced pipeline.`:'Less waiting. More feeling.'}</h3><p>{finished?'This result belongs to this text, voice and browser. Naturalness needs a listening judgment.':'The enhanced pipeline experiments with phrase boundaries, pronunciation and gentler endings. Speed is measured; naturalness is yours to judge.'}</p></div><a href="#listening">Let your ears decide <span>→</span></a></section>
-      <section id="results" className="below-section"><div className="section-heading"><h2><span>02</span> Evidence over assumptions</h2>{finished?<button className="text-button" onClick={exportReport}>Export results ↓</button>:<span>Measured on this browser</span>}</div>{finished&&baseline&&enhanced?<div className="results-panel"><div className="results-caption"><strong>{context?.voice} · {context?.repeats} trial{context?.repeats===1?'':'s'} per pipeline</strong><span>{context?.repeats===1?'Single pair · exploratory result':'Median timings · randomized order'}</span></div><div className="table-scroll"><table><thead><tr><th>Measurement</th><th>Original</th><th>Enhanced</th></tr></thead><tbody>{[
-        ['First audio ready',`${Math.round(baseline.firstMs)} ms`,`${Math.round(enhanced.firstMs)} ms`],
-        ['Total generation',`${(baseline.totalMs/1000).toFixed(2)} s`,`${(enhanced.totalMs/1000).toFixed(2)} s`],
-        ['Real-time factor',baseline.rtf.toFixed(3),enhanced.rtf.toFixed(3)],
-        ['Audio duration',`${baseline.duration.toFixed(2)} s`,`${enhanced.duration.toFixed(2)} s`],
-        ['Phrases per trial',baseline.trials[0].chunkCount,enhanced.trials[0].chunkCount],
-        ['Estimated playback gaps',`${Math.round(median(baseline.trials.map(t=>t.queueGapMs)))} ms`,`${Math.round(median(enhanced.trials.map(t=>t.queueGapMs)))} ms`],
-      ].map(row=><tr key={row[0]}>{row.map((cell,index)=>index===0?<th scope="row" key={index}>{cell}</th>:<td key={index}>{cell}</td>)}</tr>)}</tbody></table></div><p className="table-note">Lower latency and RTF are better. RTF &lt; 1 means generation is faster than the resulting audio plays. Different audio durations can influence RTF.</p></div>:<div className="empty-panel">Run a comparison to see latency, audio duration, and real-time performance side by side.</div>}
-        <details className="methodology"><summary>What exactly are we comparing?</summary><div className="method-grid"><div><h3>One model, two pipelines</h3><p>Both use the same pinned Nano 0.8 weights, voice, speed, warmed session and single WebAssembly thread. Original uses a browser adaptation of KittenTTS’s sentence strategy and fixed tail trimming. Enhanced starts with a shorter phrase, preserves more written information, and trims only low-energy endings.</p><p>This is a browser experiment, not a retrained model or an exact reproduction of the Python benchmark.</p></div><div><h3>Honest measurements</h3><p>First audio measures time to the first generated PCM chunk, including text preparation. It excludes model loading, audio-device latency and WAV encoding. Playback gaps estimate whether later chunks would arrive in time; they do not measure speaker output.</p><p>Naturalness has no automatic score here. Listen blind to pronunciation, rhythm, pauses and word endings. Improvements are hypotheses until the results support them.</p></div></div>{info&&<p className="runtime-note">{info.provider} · {info.threads} thread · warmup complete · model load {(info.loadMs/1000).toFixed(1)} s {info.cached?'from cache':'including download'} · revision {info.revision.slice(0,8)}</p>}</details>
-        {prepared&&<details className="methodology"><summary>Inspect the words and phrase boundaries</summary><div className="method-grid">{modes.map(mode=><div key={mode}><h3>{names[mode]} · {prepared[mode].chunks.length} phrases</h3><ol className="phrase-list">{prepared[mode].chunks.map((chunk,i)=><li key={i}>{chunk}</li>)}</ol></div>)}</div><p className="runtime-note">{context?'Prepared text from your latest run.':'Preview of your current text.'} Check that both versions preserve the intended meaning.</p></details>}
-      </section>
-      <section id="listening" className="below-section"><div className="section-heading"><h2><span>03</span> Let your ears decide</h2><span>A blind listening test</span></div>{finished&&baseline&&enhanced?<div className="listening-panel"><div><h3>Which sounds more like a person?</h3><p>The clip labels are shuffled. Listen to both clips in full, then judge the rhythm, pronunciation and endings.</p></div><div className="blind-clips">{(['A','B'] as const).map((key,i)=><button key={key} className={'blind-clip '+(playing===key?'is-playing':'')} onClick={()=>void play(key,mapping[i])}><span className="clip-letter">{key}</span><span>{playing===key?'Playing… click to pause':'Listen to clip '+key}<small>{heard.includes(key)?'Listened ✓':'Play the full clip'}</small></span><span aria-hidden="true">{playing===key?'Ⅱ':'▶'}</span></button>)}</div><div className="vote-row">{(['A','B','tie'] as const).map(choice=><button key={choice} className="vote-button" disabled={heard.length<2||!!vote} onClick={()=>castVote(choice)}>{choice==='tie'?'No clear difference':`Clip ${choice} feels more natural`}</button>)}</div>{vote?<p className="vote-result" role="status">{vote.preferred==='tie'?'You heard no clear difference.':`You preferred the ${names[vote.preferred].toLowerCase()}.`} Clip A was {names[mapping[0]].toLowerCase()}; clip B was {names[mapping[1]].toLowerCase()}. This is one listener’s preference for this pair, not a general quality score.</p>:<p className="inline-note">{heard.length<2?'Finish both clips to unlock your vote.':'Both clips heard. Your preference stays in this session and can be exported.'} For less bias, use this test before the labeled players above.</p>}</div>:<div className="empty-panel">Your first comparison unlocks two unlabeled clips. No quality scores are assumed.</div>}</section>
-      <footer><span>kitten / voice lab</span><span>Your text stays on this device. Model files download from Hugging Face.</span><a href="https://github.com/KittenML/KittenTTS" target="_blank" rel="noreferrer">Powered by KittenTTS ↗</a></footer>
-    </main>
+  return <div className={'demo-shell'+(dark?' dark':'')}>
+    <header className="site-header"><div className="header-inner">
+      <div className="brand"><span className="kitten" aria-hidden="true">😻</span><div><h1>Kitten TTS Nano Demo</h1><p>Local text-to-speech in your browser</p></div></div>
+      <nav aria-label="Project links"><a className="sponsor-link" href="https://github.com/sponsors/clowerweb" target="_blank" rel="noreferrer" title="Support the original demo creator"><Heart size={19}/>Sponsor</a><a className="github-link" href="https://github.com/KittenML/KittenTTS" target="_blank" rel="noreferrer"><GitFork size={19}/>GitHub<ExternalLink size={14}/></a><button className="theme-button" onClick={toggleTheme} aria-label={dark?'Switch to light mode':'Switch to dark mode'}>{dark?<Sun size={23}/>:<Moon size={23}/>}</button></nav>
+    </div></header>
+    <main className="demo-main"><section className="speech-card" aria-label="Text to speech">
+      <div className="text-input"><label className="sr-only" htmlFor="speech-text">Text to speak</label><textarea id="speech-text" value={text} onChange={e=>{setText(e.target.value);setError('');}} disabled={busy} maxLength={1500} spellCheck={false} placeholder="Write something you’d like to hear…"/><button className={'copy-button'+(copied?' copied':'')} onClick={()=>void copyText()} aria-label={copied?'Text copied':'Copy text'} title={copied?'Copied!':'Copy text'}>{copied?<Check size={19}/>:<Copy size={19}/>}</button></div>
+      <div className="text-counts"><span>Words: <b data-testid="word-count">{words}</b></span><span>Characters: <b data-testid="character-count">{text.length}</b></span></div>
+      <div className="voice-controls"><div className="control-group"><label htmlFor="voice">Voice:</label><select id="voice" value={voice} disabled={busy} onChange={e=>setVoice(e.target.value)}>{VOICES.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></div><div className="control-group speed-control"><label htmlFor="speed">Speed:</label><input id="speed" type="range" min="0.5" max="2" step="0.1" value={speed} disabled={busy} onChange={e=>setSpeed(Number(e.target.value))} aria-valuetext={speed+' times normal speed'}/><output htmlFor="speed">{speed}x</output></div><div className="control-group"><label htmlFor="sample-rate">Sample Rate:</label><select id="sample-rate" value={sampleRate} disabled={busy} onChange={e=>setSampleRate(Number(e.target.value))}><option value={24000}>24 kHz (Native)</option><option value={44100}>44.1 kHz</option><option value={48000}>48 kHz</option></select></div></div>
+      <div className="actions"><button className="play-button" onClick={()=>void play()} disabled={!ready} aria-label={busy?'Stop playback':ready?'Play':'Loading model'}>{busy?<Square size={21}/>:!ready?<LoaderCircle className="spinner" size={22}/>:<Play size={24}/>}<span>{busy?'Stop':ready?'Play':'Loading…'}</span></button><button className="download-button" disabled={!canDownload} onClick={()=>{if(!clip||!canDownload)return;const anchor=document.createElement('a');anchor.href=clip.url;anchor.download='kitten-'+voice.toLowerCase()+'.wav';anchor.click();}}><Download size={20}/>Download Audio</button><span className={ready&&!busy?'sr-only':'playback-status'} role="status" data-testid="engine-status">{!ready?`${loading} ${progress}%`:phase==='generating'?'Preparing your audio…':phase==='playing'?'Playing…':'Ready'}</span></div>
+      {error&&<p className="error-message" role="alert">{error}{!ready&&<button onClick={retry}>Retry</button>}</p>}
+    </section><p className="demo-footer">Want more TTS demos? Explore the <a href="https://clowerweb.github.io/piper-tts-web-demo/" target="_blank" rel="noreferrer">Piper TTS web demo.</a></p></main>
   </div>;
 }
