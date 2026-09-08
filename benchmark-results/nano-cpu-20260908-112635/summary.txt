@@ -1,0 +1,20 @@
+KITTENTTS CPU BASELINE
+Model: KittenML/kitten-tts-nano-0.8
+Voice: Jasper | speed=1.0 | clean_text=True
+Offline cached initialization: 1.156 s
+
+Median values; first = first application audio chunk, not speaker onset.
+RTF = synthesis seconds / generated audio seconds. Lower is better.
+
+full   medium       first=1974 ms | synth=1974 ms | RTF=0.305
+full   numbers      first=2633 ms | synth=2633 ms | RTF=0.300
+full   paragraph    first=6041 ms | synth=6041 ms | RTF=0.317
+full   question     first=925 ms | synth=925 ms | RTF=0.323
+full   short        first=1085 ms | synth=1085 ms | RTF=0.322
+full   word         first=562 ms | synth=562 ms | RTF=0.342
+stream medium       first=1931 ms | synth=1931 ms | RTF=0.299
+stream numbers      first=1605 ms | synth=2750 ms | RTF=0.313
+stream paragraph    first=1393 ms | synth=6105 ms | RTF=0.320
+stream question     first=1008 ms | synth=1008 ms | RTF=0.352
+stream short        first=1258 ms | synth=1258 ms | RTF=0.374
+stream word         first=592 ms | synth=592 ms | RTF=0.361

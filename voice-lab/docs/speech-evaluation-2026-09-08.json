@@ -1,0 +1,365 @@
+{
+  "date": "2026-09-08T08:43:57.152Z",
+  "engine": {
+    "before": {
+      "model": "KittenML/kitten-tts-nano-0.8",
+      "revision": "7a1db645b1f3ab9420761d87428e042b9cec3f26",
+      "provider": "WebAssembly CPU",
+      "threads": 1,
+      "sampleRate": 24000,
+      "loadMs": 19553.40000000596,
+      "cached": false,
+      "warmed": true
+    },
+    "after": {
+      "model": "KittenML/kitten-tts-nano-0.8",
+      "revision": "7a1db645b1f3ab9420761d87428e042b9cec3f26",
+      "provider": "WebAssembly CPU",
+      "threads": 1,
+      "sampleRate": 24000,
+      "loadMs": 2973.9000000059605,
+      "cached": true,
+      "warmed": true
+    }
+  },
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+  "voice": "Bella",
+  "speed": 1,
+  "repeats": 3,
+  "offlineSynthesis": true,
+  "measurement": "Warmed browser worker, first PCM ready and total synthesis; excludes loading, Web Audio/device latency, and WAV encoding. Pause length affects duration, so RTF is not used as evidence of faster compute. One model resident at a time, before then after groups; susceptible to order and system-load effects. No MOS or preference claim.",
+  "cases": [
+    {
+      "id": "story",
+      "text": "When I arrived at the station, the platform was unusually quiet and the little coffee shop beside the entrance had already closed for the evening. I checked my ticket and looked at the clock. Had I missed the train?"
+    },
+    {
+      "id": "dialogue",
+      "text": "\"Are you ready?\" I can't wait to hear what you think.\n\nThe beautiful little wooden music box reminded her of the quiet summer evenings spent listening to stories beside her grandmother."
+    }
+  ],
+  "summary": [
+    {
+      "case": "story",
+      "mode": "before",
+      "firstMs": 10115.09999999404,
+      "totalMs": 29833,
+      "durationSeconds": 20.815,
+      "maxQueueGapMs": 4189.4000000059605
+    },
+    {
+      "case": "story",
+      "mode": "after",
+      "firstMs": 7396.70000000298,
+      "totalMs": 23504.09999999404,
+      "durationSeconds": 22.86,
+      "maxQueueGapMs": 814.5
+    },
+    {
+      "case": "dialogue",
+      "mode": "before",
+      "firstMs": 7147.79999999702,
+      "totalMs": 22095.29999999702,
+      "durationSeconds": 16.945,
+      "maxQueueGapMs": 12746.10000000894
+    },
+    {
+      "case": "dialogue",
+      "mode": "after",
+      "firstMs": 4562.70000000298,
+      "totalMs": 20893.5,
+      "durationSeconds": 20.29,
+      "maxQueueGapMs": 12161.39999999106
+    }
+  ],
+  "trials": [
+    {
+      "case": "story",
+      "mode": "before",
+      "repeat": 1,
+      "firstMs": 10894.29999999702,
+      "totalMs": 28638.70000000298,
+      "durationSeconds": 20.815,
+      "queueGapMs": 1579.1000000089407,
+      "chunks": [
+        {
+          "readyMs": 10894.29999999702,
+          "durationSeconds": 6.51
+        },
+        {
+          "readyMs": 18983.40000000596,
+          "durationSeconds": 7.485
+        },
+        {
+          "readyMs": 24628.29999999702,
+          "durationSeconds": 4.035
+        },
+        {
+          "readyMs": 28637.10000000894,
+          "durationSeconds": 2.785
+        }
+      ]
+    },
+    {
+      "case": "story",
+      "mode": "before",
+      "repeat": 2,
+      "firstMs": 9285.29999999702,
+      "totalMs": 30698.40000000596,
+      "durationSeconds": 20.815,
+      "queueGapMs": 4189.4000000059605,
+      "chunks": [
+        {
+          "readyMs": 9285.29999999702,
+          "durationSeconds": 6.51
+        },
+        {
+          "readyMs": 19984.70000000298,
+          "durationSeconds": 7.485
+        },
+        {
+          "readyMs": 26051.90000000596,
+          "durationSeconds": 4.035
+        },
+        {
+          "readyMs": 30696.79999999702,
+          "durationSeconds": 2.785
+        }
+      ]
+    },
+    {
+      "case": "story",
+      "mode": "before",
+      "repeat": 3,
+      "firstMs": 10115.09999999404,
+      "totalMs": 29833,
+      "durationSeconds": 20.815,
+      "queueGapMs": 4087.300000011921,
+      "chunks": [
+        {
+          "readyMs": 10115.09999999404,
+          "durationSeconds": 6.51
+        },
+        {
+          "readyMs": 20712.40000000596,
+          "durationSeconds": 7.485
+        },
+        {
+          "readyMs": 26675,
+          "durationSeconds": 4.035
+        },
+        {
+          "readyMs": 29831.5,
+          "durationSeconds": 2.785
+        }
+      ]
+    },
+    {
+      "case": "dialogue",
+      "mode": "before",
+      "repeat": 1,
+      "firstMs": 8493.89999999106,
+      "totalMs": 22095.29999999702,
+      "durationSeconds": 16.945,
+      "queueGapMs": 8539.90000000596,
+      "chunks": [
+        {
+          "readyMs": 8493.89999999106,
+          "durationSeconds": 5.06
+        },
+        {
+          "readyMs": 22093.79999999702,
+          "durationSeconds": 11.885
+        }
+      ]
+    },
+    {
+      "case": "dialogue",
+      "mode": "before",
+      "repeat": 2,
+      "firstMs": 5493.100000008941,
+      "totalMs": 20703.80000001192,
+      "durationSeconds": 16.945,
+      "queueGapMs": 10149.5,
+      "chunks": [
+        {
+          "readyMs": 5493.100000008941,
+          "durationSeconds": 5.06
+        },
+        {
+          "readyMs": 20702.60000000894,
+          "durationSeconds": 11.885
+        }
+      ]
+    },
+    {
+      "case": "dialogue",
+      "mode": "before",
+      "repeat": 3,
+      "firstMs": 7147.79999999702,
+      "totalMs": 24956,
+      "durationSeconds": 16.945,
+      "queueGapMs": 12746.10000000894,
+      "chunks": [
+        {
+          "readyMs": 7147.79999999702,
+          "durationSeconds": 5.06
+        },
+        {
+          "readyMs": 24953.90000000596,
+          "durationSeconds": 11.885
+        }
+      ]
+    },
+    {
+      "case": "story",
+      "mode": "after",
+      "repeat": 1,
+      "firstMs": 6259.300000011921,
+      "totalMs": 23490.30000001192,
+      "durationSeconds": 22.86,
+      "queueGapMs": 789.3999999910593,
+      "chunks": [
+        {
+          "readyMs": 6259.300000011921,
+          "durationSeconds": 6.98
+        },
+        {
+          "readyMs": 14028.70000000298,
+          "durationSeconds": 7.905
+        },
+        {
+          "readyMs": 19350.20000000298,
+          "durationSeconds": 4.665
+        },
+        {
+          "readyMs": 23486.5,
+          "durationSeconds": 3.31
+        }
+      ]
+    },
+    {
+      "case": "story",
+      "mode": "after",
+      "repeat": 2,
+      "firstMs": 7396.70000000298,
+      "totalMs": 23504.09999999404,
+      "durationSeconds": 22.86,
+      "queueGapMs": 814.5,
+      "chunks": [
+        {
+          "readyMs": 7396.70000000298,
+          "durationSeconds": 6.98
+        },
+        {
+          "readyMs": 15191.20000000298,
+          "durationSeconds": 7.905
+        },
+        {
+          "readyMs": 20166.29999999702,
+          "durationSeconds": 4.665
+        },
+        {
+          "readyMs": 23502.70000000298,
+          "durationSeconds": 3.31
+        }
+      ]
+    },
+    {
+      "case": "story",
+      "mode": "after",
+      "repeat": 3,
+      "firstMs": 7760.29999999702,
+      "totalMs": 23815.59999999404,
+      "durationSeconds": 22.86,
+      "queueGapMs": 662.9000000059605,
+      "chunks": [
+        {
+          "readyMs": 7760.29999999702,
+          "durationSeconds": 6.98
+        },
+        {
+          "readyMs": 15403.20000000298,
+          "durationSeconds": 7.905
+        },
+        {
+          "readyMs": 20045.79999999702,
+          "durationSeconds": 4.665
+        },
+        {
+          "readyMs": 23813.20000000298,
+          "durationSeconds": 3.31
+        }
+      ]
+    },
+    {
+      "case": "dialogue",
+      "mode": "after",
+      "repeat": 1,
+      "firstMs": 3210.5,
+      "totalMs": 19732.5,
+      "durationSeconds": 20.29,
+      "queueGapMs": 8720.29999999702,
+      "chunks": [
+        {
+          "readyMs": 3210.5,
+          "durationSeconds": 3.5
+        },
+        {
+          "readyMs": 7329,
+          "durationSeconds": 4.3
+        },
+        {
+          "readyMs": 19730.79999999702,
+          "durationSeconds": 12.49
+        }
+      ]
+    },
+    {
+      "case": "dialogue",
+      "mode": "after",
+      "repeat": 2,
+      "firstMs": 5144.4000000059605,
+      "totalMs": 25107.09999999404,
+      "durationSeconds": 20.29,
+      "queueGapMs": 12161.39999999106,
+      "chunks": [
+        {
+          "readyMs": 5144.4000000059605,
+          "durationSeconds": 3.5
+        },
+        {
+          "readyMs": 10663,
+          "durationSeconds": 4.3
+        },
+        {
+          "readyMs": 25105.79999999702,
+          "durationSeconds": 12.49
+        }
+      ]
+    },
+    {
+      "case": "dialogue",
+      "mode": "after",
+      "repeat": 3,
+      "firstMs": 4562.70000000298,
+      "totalMs": 20893.5,
+      "durationSeconds": 20.29,
+      "queueGapMs": 8529.40000000596,
+      "chunks": [
+        {
+          "readyMs": 4562.70000000298,
+          "durationSeconds": 3.5
+        },
+        {
+          "readyMs": 8532.5,
+          "durationSeconds": 4.3
+        },
+        {
+          "readyMs": 20892.10000000894,
+          "durationSeconds": 12.49
+        }
+      ]
+    }
+  ]
+}

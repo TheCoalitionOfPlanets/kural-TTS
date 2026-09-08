@@ -1,0 +1,122 @@
+{
+  "created_utc": "2026-09-08T05:56:43.569399+00:00",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "machine": "AMD64",
+  "cpu_description": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+  "python": "3.12.9",
+  "physical_cores": 10,
+  "logical_cores": 12,
+  "system_ram_gib": 15.633926391601562,
+  "packages": {
+    "kittentts": "0.8.1",
+    "onnxruntime": "1.29.0",
+    "numpy": "2.5.3",
+    "soundfile": "0.14.0",
+    "psutil": "7.2.2",
+    "phonemizer": "3.4.0",
+    "espeakng_loader": "0.2.4",
+    "huggingface_hub": "1.30.0"
+  },
+  "kittentts_install_origin": {},
+  "kittentts_source_hashes": {
+    "get_model.py": "c2db1e2097e6a3f0e97847769986e1b99af45e4b210c7111b33ddc6c97bb4178",
+    "onnx_model.py": "bf3c58ecbc480118e84c8323ad68554ae5270b4fd8f840314cdd67a887a16c56",
+    "preprocess.py": "d93582fc2e460e0989fcf0824c48fdd0ef5b67d448a2d787ad6cfa4a0fed0277"
+  },
+  "available_providers": [
+    "AzureExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "actual_providers": [
+    "CPUExecutionProvider"
+  ],
+  "onnx_threads": {
+    "intra_op": 0,
+    "inter_op": 0,
+    "execution_mode": "ExecutionMode.ORT_SEQUENTIAL",
+    "graph_optimization": "GraphOptimizationLevel.ORT_ENABLE_ALL"
+  },
+  "import_seconds": 0.3708088000130374,
+  "offline_cached_model_initialization_seconds": 1.1560656999936327,
+  "rss_before_model_load_mib": 70.40234375,
+  "first_full_request_before_warmup": {
+    "first_chunk_ready_ms": 531.2321999954293,
+    "synthesis_ms": 531.2344999983907,
+    "audio_seconds": 5.433333333333334,
+    "rtf": 0.0977732208585995,
+    "chunks": 1,
+    "ideal_queue_gap_ms": 0.0,
+    "peak_absolute_amplitude": 0.7379852533340454,
+    "fraction_outside_unit_range": 0.0
+  },
+  "settings": {
+    "model": "KittenML/kitten-tts-nano-0.8",
+    "model_revision": "7a1db645b1f3ab9420761d87428e042b9cec3f26",
+    "model_assets": {
+      "config.json": {
+        "sha256": "b66006ccbeccd4de5fc3c9272059c47f5725df7215fd889785c03602652fab64"
+      },
+      "kitten_tts_nano_v0_8.onnx": {
+        "sha256": "320564d2615f235de972ca27a7f39551c94185cfa24ca85b07a29084135f1e5e",
+        "bytes": 56767095
+      },
+      "voices.npz": {
+        "sha256": "8aa7cee235abb0739cb51e6559685f65a4dacd95568833d05699b1633f519b3f",
+        "bytes": 3278902
+      }
+    },
+    "voice": "Jasper",
+    "speed": 1.0,
+    "clean_text": true,
+    "modes": [
+      "full",
+      "stream"
+    ],
+    "repeats": 5,
+    "warmups": 2,
+    "texts": [
+      {
+        "id": "word",
+        "text": "Hello."
+      },
+      {
+        "id": "short",
+        "text": "Your translated message is ready."
+      },
+      {
+        "id": "question",
+        "text": "Are you sure this is the right address?"
+      },
+      {
+        "id": "medium",
+        "text": "The next train arrives in ten minutes, so we still have enough time to buy our tickets."
+      },
+      {
+        "id": "numbers",
+        "text": "Dr. Rivera paid $12.50 at 3:05 p.m. on May 5, 2026."
+      },
+      {
+        "id": "paragraph",
+        "text": "When I arrived at the station, the platform was unusually quiet. I checked my ticket and looked at the clock. Had I missed the train? Then I heard an announcement: the departure had been delayed. I took a deep breath, called my friend, and told her I would be a little late."
+      }
+    ],
+    "cache_dir": "D:\\KittenTTS\\.cache\\repo-review\\models",
+    "sample_rate": 24000,
+    "recommended_source_commit": "be5758500b731b8fc674acc62ea480d3022b7ebe",
+    "benchmark_sha256": "99347fa4f117bbcacca7612afef8acdb2c086407038609d577078de385257340",
+    "job_shuffle_seed": 42
+  },
+  "notes": [
+    "First chunk ready is application-side latency, not audible onset.",
+    "Full mode returns all audio at once; its first-chunk time is full-audio availability.",
+    "Streaming input is supplied in full at request start.",
+    "Ideal queue gaps are simulated from chunk timestamps, not measured playback gaps.",
+    "Downloads, WAV writes and output validation are excluded from synthesis timing.",
+    "Public API stdout is captured during timing; memory sampler runs every 20 ms.",
+    "RSS includes the Python worker and libraries; GPU memory is not measured.",
+    "No OS disk-cache flush: initialization is not a cold-boot measurement.",
+    "Five trials give only a rough p95; use at least 20 for a larger follow-up.",
+    "WAVs are the first scheduled trial per case/mode, with no quality selection.",
+    "Voice naturalness needs listening tests; this script does not score it."
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "sampled_peak_worker_rss_mib": 268.0390625,
+  "sampling_interval_ms": 20,
+  "scope": "worker imports, model initialization, warmup, trials and reporting; excludes downloads and GPU memory"
+}

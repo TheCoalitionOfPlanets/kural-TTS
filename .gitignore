@@ -46,8 +46,8 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+/lib/
+/lib64/
 parts/
 sdist/
 var/
@@ -246,3 +246,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Kural browser application and local tooling
+node_modules/
+*.tsbuildinfo
+.env*
+!.env.example
+*.onnx
+kitten_benchmark_*/
+
+# Keep the reviewed baseline listening samples with their published report.
+!benchmark-results/nano-cpu-20260908-112635/audio/*.wav
