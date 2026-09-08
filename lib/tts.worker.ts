@@ -4,7 +4,8 @@ import { unzipSync } from 'fflate';
 import { planText } from './text';
 import { shapePhrase } from './prosody';
 import { phonemesWithPunctuation } from './phonemes';
-import type { EngineInfo, WorkerReply } from './types';
+import { LatestJobQueue } from './latest-job';
+import type { EngineInfo, GenerateRequest, WorkerReply } from './types';
 
 const scope=self as unknown as {postMessage:(data:WorkerReply,transfer?:Transferable[])=>void;onmessage:((event:MessageEvent)=>void)|null};
 const REVISION='7a1db645b1f3ab9420761d87428e042b9cec3f26';
@@ -12,7 +13,7 @@ const MODEL='KittenML/kitten-tts-nano-0.8';
 const BASE=`https://huggingface.co/${MODEL}/resolve/${REVISION}/`;
 const SR=24000;
 const aliases:Record<string,string>={Bella:'expr-voice-2-f',Jasper:'expr-voice-2-m',Luna:'expr-voice-3-f',Bruno:'expr-voice-3-m',Rosie:'expr-voice-4-f',Hugo:'expr-voice-4-m',Kiki:'expr-voice-5-f',Leo:'expr-voice-5-m'};
-let session:ort.InferenceSession; let voices:Record<string,Float32Array>={}; let loading:Promise<void>|undefined;let running=false;
+let session:ort.InferenceSession; let voices:Record<string,Float32Array>={}; let loading:Promise<void>|undefined;
 const symbols='$'+';:,.!?¡¿—…"«»"" '+'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'+"ɑɐɒæɓʙβɔɕçɗɖðʤəɘɚɛɜɝɞɟʄɡɠɢʛɦɧħɥʜɨɪʝɭɬɫɮʟɱɯɰŋɳɲɴøɵɸθœɶʘɹɺɾɻʀʁɽʂʃʈʧʉʊʋⱱʌɣɤʍχʎʏʑʐʒʔʡʕʢǀǁǂǃˈˌːˑʼʴʰʱʲʷˠˤ˞↓↑→↗↘'̩'ᵻ";
 const vocab=new Map(Array.from(symbols).map((s,i)=>[s,i]));
 const send=(data:WorkerReply)=>scope.postMessage(data);
@@ -77,26 +78,34 @@ async function initialize():Promise<void>{
   const info:EngineInfo={model:MODEL,revision:REVISION,provider:'WebAssembly CPU',threads:1,sampleRate:SR,loadMs:performance.now()-start,cached:model.cached&&archive.cached,warmed:true};
   send({type:'ready',info});
 }
-async function generate(message:{job:string;text:string;voice:string;speed:number}){
-  if(running)throw new Error('Speech is already being generated.');running=true;
-  try{
+async function generate(message:GenerateRequest,isCurrent:()=>boolean){
     if(!Number.isFinite(message.speed)||message.speed<.5||message.speed>2)throw new Error('Choose a speed between 0.5x and 2x.');
     const plan=planText(message.text,'enhanced');const pieces:Float32Array[]=[];
     for(let i=0;i<plan.chunks.length;i++){
+      if(!isCurrent())return;
       const phrase=plan.phrases[i];
       const raw=await infer(phrase.text,message.voice,message.speed);
+      // WASM can occupy this worker during a phrase. Process queued edits before publishing it.
+      await delay();
+      if(!isCurrent())return;
       const pcm=shapePhrase(raw,phrase.boundary,message.speed,i===plan.phrases.length-1);pieces.push(pcm);
       const chunk=pcm.slice();scope.postMessage({type:'chunk',job:message.job,chunk,index:i,count:plan.chunks.length},[chunk.buffer]);
       await delay();
     }
+    if(!isCurrent())return;
     const length=pieces.reduce((n,a)=>n+a.length,0);const joined=new Float32Array(length);let offset=0;
     for(const piece of pieces){joined.set(piece,offset);offset+=piece.length;}
     scope.postMessage({type:'complete',job:message.job,pcm:joined},[joined.buffer]);
-  }finally{running=false;}
 }
+const jobs=new LatestJobQueue<GenerateRequest>(async(message,isCurrent)=>{
+  if(!loading)throw new Error('The engine is not loaded.');
+  await loading;
+  if(isCurrent())await generate(message,isCurrent);
+},(error,message)=>send({type:'error',job:message.job,message:error instanceof Error?error.message:String(error)}));
 scope.onmessage=async(event)=>{
   try{
-    if(event.data.type==='load'){loading=initialize();await loading;}
-    if(event.data.type==='generate'){if(!loading)throw new Error('The engine is not loaded.');await loading;await generate(event.data);}
+    if(event.data.type==='load'){loading??=initialize();await loading;}
+    if(event.data.type==='generate')jobs.submit(event.data);
+    if(event.data.type==='cancel')jobs.cancel(event.data.job);
   }catch(error){send({type:'error',message:error instanceof Error?error.message:String(error)});}
 };

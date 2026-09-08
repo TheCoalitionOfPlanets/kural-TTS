@@ -36,6 +36,12 @@ flowchart TD
 8. `lib/prosody.ts` preserves quiet speech endings, trims excess near-silence, shapes pauses, and applies five-millisecond edge ramps. Processed phrases are transferred to the page as Float32Array buffers. Web Audio schedules them on its audio clock while the next phrase is being generated. This is **phrase streaming**, not sample-by-sample streaming from inside the model.
 9. The same processed phrases are joined for the WAV download. Selecting 44.1 or 48 kHz resamples the output locally; it does not add detail beyond the native 24 kHz model. Replaying unchanged text, voice, and speed reuses the completed in-memory clip. Closing/reloading the page discards that clip.
 
+## Auto-play while typing
+
+The Auto-play switch opts in for the current visit. Its click unlocks a reusable Web Audio context. Subsequent edits wait for 700 ms of typing inactivity before requesting speech for the latest full text. This is a debounce delay, not a promise of audio within 700 ms: model generation follows it. Input-method composition is allowed to finish first. While the model is loading, the newest edit waits until Ready.
+
+Typing again stops all scheduled audio sources immediately. The worker processes inference serially and keeps only the latest pending request. An already executing WASM phrase may need to finish, but its stale audio and errors are discarded. Stop, clearing text, and disabling Auto-play cancel their requests without terminating the worker or reloading model weights. Manual Play still works. The page closes the reusable audio context on unmount or replaces it when the selected sample rate changes.
+
 ## What changed for more natural delivery
 
 - **Punctuation reaches the neural model:** previously, the browser phonemizer silently stripped it. Question marks, commas, ellipses, and other supported punctuation now survive into the model input instead of every phrase losing these prosody cues. This fixes a functional difference from the Python pipeline.

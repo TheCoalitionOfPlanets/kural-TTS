@@ -3,6 +3,19 @@ import { readFile, writeFile } from 'node:fs/promises';
 
 test('single-card demo renders and plays real browser speech',async({page,context})=>{
   await context.grantPermissions(['clipboard-read','clipboard-write']);
+  await page.addInitScript(()=>{
+    const audit={workers:0,generations:[] as {job?:string;text?:string}[]};Object.assign(window,{__speechAudit:audit});
+    const NativeWorker=window.Worker;
+    window.Worker=class extends NativeWorker {
+      constructor(...args:ConstructorParameters<typeof Worker>){super(...args);audit.workers++;}
+      postMessage(message:unknown,options?:Transferable[]|StructuredSerializeOptions){
+        const data=message as {type?:string;job?:string;text?:string};
+        if(data?.type==='generate')audit.generations.push({job:data.job,text:data.text});
+        if(Array.isArray(options))super.postMessage(message,options);else super.postMessage(message,options);
+      }
+    };
+  });
+  const audit=()=>page.evaluate(()=>(window as unknown as {__speechAudit:{workers:number;generations:{job:string;text:string}[]}}).__speechAudit);
   const requests:{method:string;url:string}[]=[];
   context.on('request',request=>{const url=new URL(request.url());requests.push({method:request.method(),url:url.origin+url.pathname});});
   const errors:string[]=[];page.on('pageerror',e=>{errors.push(e.message);console.log('Page error:',e.message);});
@@ -13,6 +26,7 @@ test('single-card demo renders and plays real browser speech',async({page,contex
   await expect(page.getByTestId('character-count')).toHaveText('215');
   await expect(page.getByRole('button',{name:'Play',exact:true}).or(page.getByRole('alert'))).toBeVisible({timeout:240000});
   await expect(page.getByRole('button',{name:'Play',exact:true})).toBeEnabled();
+  const loadedWorkers=(await audit()).workers;
   await page.screenshot({path:'test-results/demo-desktop.png',fullPage:true});
   await page.getByRole('button',{name:'Copy text',exact:true}).click();
   await expect(page.getByRole('button',{name:'Text copied'})).toBeVisible();
@@ -56,6 +70,45 @@ test('single-card demo renders and plays real browser speech',async({page,contex
   await page.getByRole('button',{name:'Play',exact:true}).click();
   await page.getByRole('button',{name:'Stop playback'}).click();
   await expect(page.getByRole('button',{name:'Play',exact:true})).toBeEnabled({timeout:90000});
+  // Auto-play uses the real warmed worker, with no network and no model reload on edits.
+  await context.setOffline(true);
+  // Control the page's debounce clock; the real speech worker and audio still run normally.
+  await page.clock.install({time:new Date('2026-09-08T12:00:00Z')});
+  await page.clock.pauseAt(new Date('2026-09-08T12:00:01Z'));
+  const toggle=page.getByRole('switch',{name:'Auto-play while typing'}),input=page.getByLabel('Text to speak');
+  await expect(toggle).not.toBeChecked();
+  await toggle.click();await expect(toggle).toBeChecked();
+  const initialJobs=(await audit()).generations.length;
+  await input.fill('This is the first draft.');
+  await page.clock.runFor(180);
+  await input.fill('Hello from auto-play.');
+  await page.clock.runFor(701);
+  await expect.poll(async()=>(await audit()).generations.length).toBe(initialJobs+1);
+  expect((await audit()).generations.at(-1)?.text).toBe('Hello from auto-play.');
+  await expect(input).toBeEditable();
+  await input.fill('Only the latest words should play.');
+  await page.clock.runFor(701);
+  await expect.poll(async()=>(await audit()).generations.length).toBe(initialJobs+2);
+  await page.clock.resume();
+  await expect(page.getByRole('button',{name:'Download Audio'})).toBeEnabled({timeout:90000});
+  expect((await audit()).generations.at(-1)?.text).toBe('Only the latest words should play.');
+  await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+60000));
+  await input.fill('Cancel this pending text.');
+  await toggle.click();await expect(toggle).not.toBeChecked();
+  await page.clock.runFor(950);
+  expect((await audit()).generations.length).toBe(initialJobs+2);
+  await expect(page.getByRole('button',{name:'Play',exact:true})).toBeEnabled();
+  await toggle.click();
+  await input.fill('Clear this before speaking.');await input.fill('');
+  await page.clock.runFor(950);expect((await audit()).generations.length).toBe(initialJobs+2);
+  await input.dispatchEvent('compositionstart');await input.fill('Composing a sentence.');
+  await page.clock.runFor(950);expect((await audit()).generations.length).toBe(initialJobs+2);
+  await input.dispatchEvent('compositionend');
+  await page.clock.runFor(701);
+  await expect.poll(async()=>(await audit()).generations.length).toBe(initialJobs+3);
+  await toggle.click();
+  await page.clock.resume();
+  expect((await audit()).workers).toBe(loadedWorkers);
   await page.setViewportSize({width:390,height:844});
   await page.screenshot({path:'test-results/demo-mobile.png',fullPage:true});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

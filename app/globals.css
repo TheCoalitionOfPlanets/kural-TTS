@@ -87,8 +87,15 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 .copy-button:hover { color: var(--accent); background: var(--accent-soft); }
 .copy-button.copied { color: #32734f; }
+.text-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; margin: 12px 1px 24px; }
+.auto-play-toggle { display: inline-flex; align-items: center; gap: 9px; min-height: 36px; padding: 4px 0; border: 0; border-radius: 4px; background: transparent; color: var(--muted); font-size: 11px; }
+.auto-play-toggle:hover, .auto-play-toggle[aria-checked="true"] { color: var(--ink); }
+.toggle-track { display: inline-flex; align-items: center; width: 33px; height: 19px; padding: 3px; border-radius: 20px; background: #d7dbd1; transition: background .2s; }
+.toggle-track span { width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #26342f22; transition: transform .2s; }
+.auto-play-toggle[aria-checked="true"] .toggle-track { background: var(--accent); }
+.auto-play-toggle[aria-checked="true"] .toggle-track span { transform: translateX(14px); }
 .text-counts {
-  display: flex; justify-content: flex-end; gap: 23px; margin: 18px 1px 30px;
+  display: flex; justify-content: flex-end; gap: 23px; margin-left: auto;
   color: var(--muted); font-size: 11px; line-height: 1.5;
 }
 .text-counts b { color: #5e6959; margin-left: 5px; font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -160,6 +167,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .dark .text-input textarea:focus { border-color: #80956c; box-shadow: 0 0 0 3px #9bb0830a; }
 .dark .copy-button { color: #9bab8b; }
 .dark .copy-button.copied { color: #a2c794; }
+.dark .toggle-track { background: #536149; }
 .dark .control-group label, .dark .text-counts b, .dark .speed-control output { color: #adbba0; }
 .dark select { color-scheme: dark; }
 .dark .play-button { color: #2f241b; }
@@ -193,7 +201,9 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .input-label { left: 17px; top: 18px; font-size: 9px; }
   .text-input textarea { min-height: 270px; height: 270px; padding: 50px 17px 20px; font-size: 16px; line-height: 1.85; }
   .copy-button { top: 10px; right: 9px; }
-  .text-counts { margin: 17px 0 25px; gap: 18px; font-size: 10px; }
+  .text-meta { margin: 10px 0 20px; gap: 4px 12px; }
+  .text-counts { gap: 14px; font-size: 10px; }
+  .auto-play-toggle { font-size: 10px; }
   .voice-controls { display: grid; grid-template-columns: 1fr; gap: 20px; }
   .control-group { justify-content: space-between; }
   .control-group label { font-size: 12px; }

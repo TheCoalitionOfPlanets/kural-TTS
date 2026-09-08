@@ -18,6 +18,8 @@ The model generates at 24 kHz. The 44.1 kHz and 48 kHz settings resample output 
 
 Copy text with the upper-right icon. The moon/sun button switches between light and dark mode. There are no comparison panels, benchmark controls, or WebGPU options.
 
+Turn on **Auto-play** below the text box to hear the current text after a 700 ms typing pause, followed by model generation time. The text box remains editable during speech. New edits stop old audio and replace pending speech; clearing the text or turning the toggle off cancels it. Input-method composition finishes before synthesis begins. Auto-play starts off on each visit and enabling it arms the next edit. The model stays loaded when you stop or edit.
+
 Speech delivery now preserves sentence context, quoted questions, and paragraph pauses, with gentle audio joins and safer quiet endings. Read [how the complete browser pipeline works](docs/VOICE_PIPELINE.md), including network requests, latency tradeoffs, and the limits of naturalness improvements without retraining.
 
 ## Checks
@@ -47,6 +49,7 @@ Browser checks require an internet connection for the real model and can take se
 - `lib/audio.ts`: float WAV encoding and retained analysis helpers.
 - `lib/prosody.ts`: guarded silence trimming, punctuation-aware pauses, and edge smoothing.
 - `lib/phonemes.ts`: local phonemization that preserves punctuation in model input.
+- `lib/latest-job.ts`: serial inference with only the latest pending edit retained.
 
 `predev` and `prebuild` stage the ONNX runtime and bundle the worker. After changing worker code with the dev server running, execute `node scripts/build-engine.mjs` and reload the page.
 
