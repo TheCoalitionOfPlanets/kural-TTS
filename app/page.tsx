@@ -1,23 +1,23 @@
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Check, Copy, Download, ExternalLink, GitFork, Heart, LoaderCircle, Moon, Play, Square, Sun } from 'lucide-react';
+import { Check, Copy, Download, LoaderCircle, Moon, Play, Square, Sun } from 'lucide-react';
 import { wav } from '../lib/audio';
 import { planText } from '../lib/text';
 import type { WorkerReply } from '../lib/types';
 
 const INITIAL_TEXT='When I arrived at the station, the platform was unusually quiet and the little coffee shop beside the entrance had already closed for the evening. I checked my ticket and looked at the clock. Had I missed the train?';
-const VOICES=[['Bella','Voice 2 Female'],['Jasper','Voice 2 Male'],['Luna','Voice 3 Female'],['Bruno','Voice 3 Male'],['Rosie','Voice 4 Female'],['Hugo','Voice 4 Male'],['Kiki','Voice 5 Female'],['Leo','Voice 5 Male']];
+const VOICES=[['Bella','Bella · Female'],['Jasper','Jasper · Male'],['Luna','Luna · Female'],['Bruno','Bruno · Male'],['Rosie','Rosie · Female'],['Hugo','Hugo · Male'],['Kiki','Kiki · Female'],['Leo','Leo · Male']];
 type Clip={key:string;pcm:Float32Array;url:string;rate:number};
 let sessionTheme:boolean|undefined;
 function readTheme(){
   if(sessionTheme!==undefined)return sessionTheme;
-  try{return localStorage.getItem('kitten-demo-theme')==='dark';}catch{return false;}
+  try{return localStorage.getItem('kural-theme')==='dark';}catch{return false;}
 }
 function subscribeTheme(callback:()=>void){
   const changed=()=>{sessionTheme=undefined;callback();};
-  window.addEventListener('storage',changed);window.addEventListener('kitten-theme',callback);
-  return()=>{window.removeEventListener('storage',changed);window.removeEventListener('kitten-theme',callback);};
+  window.addEventListener('storage',changed);window.addEventListener('kural-theme',callback);
+  return()=>{window.removeEventListener('storage',changed);window.removeEventListener('kural-theme',callback);};
 }
 
 async function audioFile(pcm:Float32Array,rate:number):Promise<string>{
@@ -107,8 +107,8 @@ export default function Home(){
 
   function toggleTheme(){
     const next=!dark;sessionTheme=next;
-    try{localStorage.setItem('kitten-demo-theme',next?'dark':'light');}catch{/* The theme still works for this visit. */}
-    window.dispatchEvent(new Event('kitten-theme'));
+    try{localStorage.setItem('kural-theme',next?'dark':'light');}catch{/* The theme still works for this visit. */}
+    window.dispatchEvent(new Event('kural-theme'));
   }
   async function copyText(){
     try{await navigator.clipboard.writeText(text);setCopied(true);if(copyTimer.current)clearTimeout(copyTimer.current);copyTimer.current=setTimeout(()=>setCopied(false),1800);}
@@ -141,15 +141,15 @@ export default function Home(){
 
   return <div className={'demo-shell'+(dark?' dark':'')}>
     <header className="site-header"><div className="header-inner">
-      <div className="brand"><span className="kitten" aria-hidden="true">😻</span><div><h1>Kitten TTS Nano Demo</h1><p>Local text-to-speech in your browser</p></div></div>
-      <nav aria-label="Project links"><a className="sponsor-link" href="https://github.com/sponsors/clowerweb" target="_blank" rel="noreferrer" title="Support the original demo creator"><Heart size={19}/>Sponsor</a><a className="github-link" href="https://github.com/KittenML/KittenTTS" target="_blank" rel="noreferrer"><GitFork size={19}/>GitHub<ExternalLink size={14}/></a><button className="theme-button" onClick={toggleTheme} aria-label={dark?'Switch to light mode':'Switch to dark mode'}>{dark?<Sun size={23}/>:<Moon size={23}/>}</button></nav>
+      <div className="brand"><span className="brand-symbol" aria-hidden="true"><i/><i/><i/><i/></span><div><h1>Kural <span>TTS</span></h1><p>Give your words a voice.</p></div></div>
+      <button className="theme-button" onClick={toggleTheme} aria-label={dark?'Switch to light mode':'Switch to dark mode'} title={dark?'Switch to light mode':'Switch to dark mode'}>{dark?<Sun size={20}/>:<Moon size={20}/>}</button>
     </div></header>
     <main className="demo-main"><section className="speech-card" aria-label="Text to speech">
-      <div className="text-input"><label className="sr-only" htmlFor="speech-text">Text to speak</label><textarea id="speech-text" value={text} onChange={e=>{setText(e.target.value);setError('');}} disabled={busy} maxLength={1500} spellCheck={false} placeholder="Write something you’d like to hear…"/><button className={'copy-button'+(copied?' copied':'')} onClick={()=>void copyText()} aria-label={copied?'Text copied':'Copy text'} title={copied?'Copied!':'Copy text'}>{copied?<Check size={19}/>:<Copy size={19}/>}</button></div>
+      <div className="text-input"><label className="input-label" htmlFor="speech-text">Text to speak</label><textarea id="speech-text" value={text} onChange={e=>{setText(e.target.value);setError('');}} disabled={busy} maxLength={1500} spellCheck={false} placeholder="Write something you’d like to hear…"/><button className={'copy-button'+(copied?' copied':'')} onClick={()=>void copyText()} aria-label={copied?'Text copied':'Copy text'} title={copied?'Copied!':'Copy text'}>{copied?<Check size={18}/>:<Copy size={18}/>}</button></div>
       <div className="text-counts"><span>Words: <b data-testid="word-count">{words}</b></span><span>Characters: <b data-testid="character-count">{text.length}</b></span></div>
       <div className="voice-controls"><div className="control-group"><label htmlFor="voice">Voice:</label><select id="voice" value={voice} disabled={busy} onChange={e=>setVoice(e.target.value)}>{VOICES.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></div><div className="control-group speed-control"><label htmlFor="speed">Speed:</label><input id="speed" type="range" min="0.5" max="2" step="0.1" value={speed} disabled={busy} onChange={e=>setSpeed(Number(e.target.value))} aria-valuetext={speed+' times normal speed'}/><output htmlFor="speed">{speed}x</output></div><div className="control-group"><label htmlFor="sample-rate">Sample Rate:</label><select id="sample-rate" value={sampleRate} disabled={busy} onChange={e=>setSampleRate(Number(e.target.value))}><option value={24000}>24 kHz (Native)</option><option value={44100}>44.1 kHz</option><option value={48000}>48 kHz</option></select></div></div>
-      <div className="actions"><button className="play-button" onClick={()=>void play()} disabled={!ready} aria-label={busy?'Stop playback':ready?'Play':'Loading model'}>{busy?<Square size={21}/>:!ready?<LoaderCircle className="spinner" size={22}/>:<Play size={24}/>}<span>{busy?'Stop':ready?'Play':'Loading…'}</span></button><button className="download-button" disabled={!canDownload} onClick={()=>{if(!clip||!canDownload)return;const anchor=document.createElement('a');anchor.href=clip.url;anchor.download='kitten-'+voice.toLowerCase()+'.wav';anchor.click();}}><Download size={20}/>Download Audio</button><span className={ready&&!busy?'sr-only':'playback-status'} role="status" data-testid="engine-status">{!ready?`${loading} ${progress}%`:phase==='generating'?'Preparing your audio…':phase==='playing'?'Playing…':'Ready'}</span></div>
+      <div className="actions"><button className="play-button" onClick={()=>void play()} disabled={!ready} aria-label={busy?'Stop playback':ready?'Play':'Loading model'}>{busy?<Square size={19}/>:!ready?<LoaderCircle className="spinner" size={20}/>:<Play size={21}/>}<span>{busy?'Stop':ready?'Play':'Loading…'}</span></button><button className="download-button" disabled={!canDownload} onClick={()=>{if(!clip||!canDownload)return;const anchor=document.createElement('a');anchor.href=clip.url;anchor.download='kural-'+voice.toLowerCase()+'.wav';anchor.click();}}><Download size={19}/>Download Audio</button><span className={ready&&!busy?'sr-only':'playback-status'} role="status" data-testid="engine-status">{!ready?`${loading} ${progress}%`:phase==='generating'?'Preparing your audio…':phase==='playing'?'Playing…':'Ready'}</span></div>
       {error&&<p className="error-message" role="alert">{error}{!ready&&<button onClick={retry}>Retry</button>}</p>}
-    </section><p className="demo-footer">Want more TTS demos? Explore the <a href="https://clowerweb.github.io/piper-tts-web-demo/" target="_blank" rel="noreferrer">Piper TTS web demo.</a></p></main>
+    </section></main>
   </div>;
 }

@@ -1,6 +1,6 @@
-# Kitten TTS Nano Demo
+# Kural TTS
 
-A focused, single-card text-to-speech demo. The model loads automatically in your browser; speech runs on your device with no Python server or API key.
+Give your words a voice. A focused, single-card text-to-speech interface with warm ivory, forest green, and terracotta styling. The model loads automatically in your browser; speech runs on your device with no Python server or API key.
 
 ## Start on Windows
 
@@ -39,11 +39,11 @@ Browser checks require an internet connection for the real model and can take se
 ## Implementation
 
 - `app/page.tsx`: demo interface, state, streaming playback, resampling, and download.
-- `app/globals.css`: reference layout, responsive styling, and dark theme.
+- `app/globals.css`: Kural branding, responsive styling, and dark theme.
 - `lib/tts.worker.ts`: cached model download, phonemization, and WebAssembly CPU inference in a dedicated worker.
 - `lib/text.ts`: English normalization and phrase planning.
 - `lib/audio.ts`: float WAV encoding and retained analysis helpers.
 
 `predev` and `prebuild` stage the ONNX runtime and bundle the worker. After changing worker code with the dev server running, execute `node scripts/build-engine.mjs` and reload the page.
 
-The pinned KittenTTS Nano 0.8 model uses revision `7a1db645b1f3ab9420761d87428e042b9cec3f26`. Text and generated audio stay on your device. Model files download from Hugging Face. The interface follows the supplied demo reference; the Sponsor and Piper links lead to its original creator's pages. See [THIRD_PARTY.md](THIRD_PARTY.md) for component notices.
+The pinned KittenTTS Nano 0.8 model uses revision `7a1db645b1f3ab9420761d87428e042b9cec3f26`. Kural TTS is the platform name; the underlying model remains KittenTTS. Text and generated audio stay on your device. Model files download from Hugging Face. See [THIRD_PARTY.md](THIRD_PARTY.md) for component notices.

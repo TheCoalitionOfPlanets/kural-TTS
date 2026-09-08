@@ -5,8 +5,8 @@ test('single-card demo renders and plays real browser speech',async({page,contex
   await context.grantPermissions(['clipboard-read','clipboard-write']);
   const errors:string[]=[];page.on('pageerror',e=>{errors.push(e.message);console.log('Page error:',e.message);});
   await page.goto('/');
-  await expect(page.getByRole('heading',{name:'Kitten TTS Nano Demo'})).toBeVisible();
-  await expect(page.getByText(/WebGPU|comparison|benchmark|blind listening/i)).toHaveCount(0);
+  await expect(page.getByRole('heading',{name:'Kural TTS'})).toBeVisible();
+  await expect(page.getByText(/WebGPU|comparison|benchmark|blind listening|Sponsor|GitHub|Piper/i)).toHaveCount(0);
   await expect(page.getByTestId('word-count')).toHaveText('39');
   await expect(page.getByTestId('character-count')).toHaveText('215');
   await expect(page.getByRole('button',{name:'Play',exact:true}).or(page.getByRole('alert'))).toBeVisible({timeout:240000});
@@ -31,7 +31,7 @@ test('single-card demo renders and plays real browser speech',async({page,contex
   await expect(page.getByRole('button',{name:'Stop playback'})).toBeEnabled();
   await expect(page.getByRole('button',{name:'Download Audio'})).toBeEnabled({timeout:90000});
   const downloadPromise=page.waitForEvent('download');await page.getByRole('button',{name:'Download Audio'}).click();
-  const download=await downloadPromise;await download.saveAs('test-results/demo-speech.wav');
+  const download=await downloadPromise;expect(download.suggestedFilename()).toBe('kural-jasper.wav');await download.saveAs('test-results/demo-speech.wav');
   const data=await readFile('test-results/demo-speech.wav');
   const header=new DataView(data.buffer,data.byteOffset,data.byteLength);
   expect(new TextDecoder().decode(data.subarray(0,4))).toBe('RIFF');expect(header.getUint32(24,true)).toBe(48000);
