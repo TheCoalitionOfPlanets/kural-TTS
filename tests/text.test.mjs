@@ -29,6 +29,28 @@ test('normalization retains sentence punctuation around numbers and links',()=>{
   assert.equal(normalize('At 12, visit https://example.com. Thanks!','enhanced'),'At twelve, visit example dot com. Thanks!');
   assert.equal(normalize('It costs $12, thanks.','enhanced'),'It costs twelve dollars, thanks.');
 });
+test('speech planning preserves quoted questions, contractions, and paragraph pauses',()=>{
+  const input='"Are you ready?" I can\'t wait.\n\nLet\'s begin…';
+  const plan=planText(input,'enhanced');
+  assert.deepEqual(plan.phrases,[
+    {text:'"Are you ready?"',boundary:'question'},
+    {text:"I can't wait.",boundary:'paragraph'},
+    {text:"Let's begin…",boundary:'hesitation'},
+  ]);
+  assert.ok(plan.text.includes('\n\n'));
+});
+test('a sentence without a natural pause stays intact within the safe context limit',()=>{
+  const sentence='The beautiful little wooden music box reminded her of the quiet summer evenings spent listening to stories beside her grandmother.';
+  assert.ok(sentence.length>110);
+  assert.deepEqual(planText(sentence,'enhanced').chunks,[sentence]);
+});
+test('long speech stays bounded without dropping or duplicating words',()=>{
+  const sentence='These little words belong together in a flowing sentence '.repeat(15).trim()+'.';
+  const plan=planText(sentence,'enhanced');
+  assert.ok(plan.chunks.every(c=>c.length<=221));
+  const words=s=>s.replace(/[.,]/g,'').replace(/\s+/g,' ').trim();
+  assert.equal(words(plan.chunks.join(' ')),words(plan.text));
+});
 test('float WAV stores real samples and correct lengths',()=>{
   const input=Float32Array.of(-1.2,0,.8);const out=wav(input);const view=new DataView(out);
   assert.equal(out.byteLength,56);assert.equal(view.getUint16(20,true),3);assert.equal(view.getUint32(24,true),24000);

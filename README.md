@@ -18,6 +18,8 @@ The model generates at 24 kHz. The 44.1 kHz and 48 kHz settings resample output 
 
 Copy text with the upper-right icon. The moon/sun button switches between light and dark mode. There are no comparison panels, benchmark controls, or WebGPU options.
 
+Speech delivery now preserves sentence context, quoted questions, and paragraph pauses, with gentle audio joins and safer quiet endings. Read [how the complete browser pipeline works](docs/VOICE_PIPELINE.md), including network requests, latency tradeoffs, and the limits of naturalness improvements without retraining.
+
 ## Checks
 
 ```powershell
@@ -43,6 +45,8 @@ Browser checks require an internet connection for the real model and can take se
 - `lib/tts.worker.ts`: cached model download, phonemization, and WebAssembly CPU inference in a dedicated worker.
 - `lib/text.ts`: English normalization and phrase planning.
 - `lib/audio.ts`: float WAV encoding and retained analysis helpers.
+- `lib/prosody.ts`: guarded silence trimming, punctuation-aware pauses, and edge smoothing.
+- `lib/phonemes.ts`: local phonemization that preserves punctuation in model input.
 
 `predev` and `prebuild` stage the ONNX runtime and bundle the worker. After changing worker code with the dev server running, execute `node scripts/build-engine.mjs` and reload the page.
 

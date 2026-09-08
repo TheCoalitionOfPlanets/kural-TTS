@@ -1,8 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 
 test('single-card demo renders and plays real browser speech',async({page,context})=>{
   await context.grantPermissions(['clipboard-read','clipboard-write']);
+  const requests:{method:string;url:string}[]=[];
+  context.on('request',request=>{const url=new URL(request.url());requests.push({method:request.method(),url:url.origin+url.pathname});});
   const errors:string[]=[];page.on('pageerror',e=>{errors.push(e.message);console.log('Page error:',e.message);});
   await page.goto('/');
   await expect(page.getByRole('heading',{name:'Kural TTS'})).toBeVisible();
@@ -19,6 +21,8 @@ test('single-card demo renders and plays real browser speech',async({page,contex
   await expect(page.locator('.demo-shell')).toHaveClass('demo-shell dark');
   await page.screenshot({path:'test-results/demo-dark.png',fullPage:true});
   await page.getByRole('button',{name:'Switch to light mode'}).click();
+  // With the model ready, fresh synthesis and export must work with all networking disabled.
+  await context.setOffline(true);
   await page.getByLabel('Text to speak').fill('Hello there. Your voice is ready.');
   await expect(page.getByTestId('word-count')).toHaveText('6');
   await page.getByLabel('Voice:',{exact:true}).selectOption('Jasper');
@@ -36,6 +40,8 @@ test('single-card demo renders and plays real browser speech',async({page,contex
   const header=new DataView(data.buffer,data.byteOffset,data.byteLength);
   expect(new TextDecoder().decode(data.subarray(0,4))).toBe('RIFF');expect(header.getUint32(24,true)).toBe(48000);
   expect(data.length).toBeGreaterThan(48000*4);expect(header.getUint32(40,true)).toBe(data.length-44);
+  await writeFile('test-results/network-audit.json',JSON.stringify({offlineSynthesis:true,offlineWavExport:true,requests},null,2));
+  expect(requests.filter(r=>r.method==='POST')).toHaveLength(0);
   await expect(page.getByRole('button',{name:'Play',exact:true})).toBeEnabled({timeout:30000});
   // Replay uses the already generated speech; Stop halts the audio.
   await page.getByRole('button',{name:'Play',exact:true}).click();
@@ -45,6 +51,7 @@ test('single-card demo renders and plays real browser speech',async({page,contex
   await expect(page.getByRole('button',{name:'Download Audio'})).toBeDisabled();
   await page.getByRole('button',{name:'Play',exact:true}).click();
   await expect(page.getByRole('alert')).toContainText('Enter some text');
+  await context.setOffline(false);
   await page.getByLabel('Text to speak').fill('A little story begins with a single word.');
   await page.getByRole('button',{name:'Play',exact:true}).click();
   await page.getByRole('button',{name:'Stop playback'}).click();

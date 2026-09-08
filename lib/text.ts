@@ -62,7 +62,8 @@ export function normalize(text: string, pipeline: Pipeline): string {
   s=s.replace(/(?<![\w.])(-?)\.(\d+)/g,'$10.$2');
   s=s.replace(/(?<![a-zA-Z])(-?\d+(?:,\d{3})*(?:\.\d+)?)/g,(_,n)=>numberWords(n));
   if (!enhanced) s=s.replace(/\bcan't\b/gi,'cannot').replace(/\bwon't\b/gi,'will not').replace(/n't\b/g,' not').replace(/\bit's\b/gi,'it is').toLowerCase();
-  return s.replace(/\s+/g,' ').trim();
+  // Keep blank lines as paragraph boundaries; a wrapped line is still one thought.
+  return enhanced ? s.replace(/\r\n?/g,'\n').split(/\n[ \t]*\n+/).map(p=>p.replace(/\s+/g,' ').trim()).filter(Boolean).join('\n\n') : s.replace(/\s+/g,' ').trim();
 }
 function punctuate(s: string): string { return /[.!?,;:]$/.test(s) ? s : s+','; }
 export function sentenceChunks(text: string,maxLength=400): string[] {
@@ -91,25 +92,62 @@ export function sentenceChunks(text: string,maxLength=400): string[] {
   }
   return chunks;
 }
-export function planText(raw:string,pipeline:Pipeline):{text:string;chunks:string[]} {
-  if(!raw.trim())throw new Error('Enter some text to compare.');
-  if(raw.length>1500)throw new Error('Please use 1,500 characters or fewer per comparison.');
+export type Boundary = 'continuation' | 'clause' | 'sentence' | 'question' | 'hesitation' | 'paragraph' | 'end';
+export type SpeechPhrase = {text:string;boundary:Boundary};
+
+function ending(text:string):Boundary {
+  const tail=text.replace(/["')\]]+$/g,'');
+  if(/(?:\.{3}|…)$/.test(tail))return 'hesitation';
+  if(/\?$/.test(tail))return 'question';
+  if(/[.!]$/.test(tail))return 'sentence';
+  if(/[,;:—]$/.test(tail))return 'clause';
+  return 'end';
+}
+function naturalSentences(text:string):string[] {
+  const sentences:string[]=[];let start=0;
+  for(const match of text.matchAll(/[.!?…]+["')\]]*(?=\s|$)/g)){
+    const end=match.index!+match[0].length;
+    const prefix=text.slice(start,end);
+    // Initials and initialisms are not sentence boundaries.
+    if(match[0]==='.'&&/(?:\b[A-Z]\.|(?:[A-Za-z]\.){2,})$/.test(prefix))continue;
+    sentences.push(prefix.trim());start=end;
+  }
+  if(text.slice(start).trim())sentences.push(text.slice(start).trim());
+  return sentences;
+}
+function expressivePhrases(text:string):SpeechPhrase[] {
+  const phrases:SpeechPhrase[]=[];
+  const paragraphs=text.split('\n\n');
+  for(let p=0;p<paragraphs.length;p++){
+    for(const sentence of naturalSentences(paragraphs[p])){
+      let rest=sentence;
+      while(rest.length>(phrases.length===0?110:210)){
+        const first=phrases.length===0,min=first?40:85,max=first?125:210;
+        const punctuation=[...rest.matchAll(/[,;:—]\s+/g)].map(m=>m.index!+m[0].length).filter(i=>i>=min&&i<=max);
+        const clauses=[...rest.matchAll(/\s+(?=(?:and|but|because|while|so|although|where|which)\s)/gi)].map(m=>m.index!+m[0].length).filter(i=>i>=min&&i<=max);
+        let cut=punctuation.at(-1)??clauses.at(-1)??-1;
+        // Give intact sentences more context instead of forcing a short first chunk.
+        if(cut<0&&rest.length<=220)break;
+        const forced=cut<0;
+        if(forced)cut=rest.lastIndexOf(' ',210);
+        if(cut<1)break;
+        const piece=rest.slice(0,cut).trim();
+        phrases.push({text:punctuate(piece),boundary:forced?'continuation':'clause'});
+        rest=rest.slice(cut).trim();
+      }
+      if(rest){const boundary=ending(rest);phrases.push({text:boundary==='end'?rest+'.':rest,boundary});}
+    }
+    if(p<paragraphs.length-1&&phrases.length)phrases[phrases.length-1].boundary='paragraph';
+  }
+  return phrases;
+}
+export function planText(raw:string,pipeline:Pipeline):{text:string;chunks:string[];phrases:SpeechPhrase[]} {
+  if(!raw.trim())throw new Error('Enter some text to speak.');
+  if(raw.length>1500)throw new Error('Please use 1,500 characters or fewer.');
   if(/\S{180,}/u.test(raw))throw new Error('Please shorten the unbroken word or link (maximum 180 characters).');
   const text=normalize(raw,pipeline);
   if(!/[\p{L}\p{N}]/u.test(text))throw new Error('Enter at least one spoken word or number.');
-  const sentences=sentenceChunks(text);
-  if(pipeline==='original')return {text,chunks:sentences};
-  const chunks:string[]=[];
-  for(const sentence of sentences) {
-    let rest=sentence;
-    while(rest.length>(chunks.length===0?95:190)) {
-      const min=chunks.length===0?35:85; const max=chunks.length===0?105:195;
-      const candidates=[...rest.matchAll(/[,;:—]\s+|\s+(?=(?:and|but|because|while|so|although)\s)/g)].map(m=>m.index!+m[0].length).filter(i=>i>=min&&i<=max);
-      const cut=candidates.length?candidates[candidates.length-1]:rest.lastIndexOf(' ',max);
-      if(cut<min)break;
-      chunks.push(punctuate(rest.slice(0,cut).trim()));rest=rest.slice(cut).trim();
-    }
-    if(rest)chunks.push(punctuate(rest));
-  }
-  return {text,chunks};
+  if(pipeline==='original'){const chunks=sentenceChunks(text);return {text,chunks,phrases:chunks.map(text=>({text,boundary:ending(text)}))};}
+  const phrases=expressivePhrases(text);
+  return {text,chunks:phrases.map(p=>p.text),phrases};
 }

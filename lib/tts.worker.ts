@@ -2,7 +2,9 @@ import * as ort from 'onnxruntime-web/wasm';
 import { phonemize } from 'phonemizer';
 import { unzipSync } from 'fflate';
 import { planText } from './text';
-import type { EngineInfo, Mode, WorkerReply } from './types';
+import { shapePhrase } from './prosody';
+import { phonemesWithPunctuation } from './phonemes';
+import type { EngineInfo, WorkerReply } from './types';
 
 const scope=self as unknown as {postMessage:(data:WorkerReply,transfer?:Transferable[])=>void;onmessage:((event:MessageEvent)=>void)|null};
 const REVISION='7a1db645b1f3ab9420761d87428e042b9cec3f26';
@@ -44,39 +46,34 @@ function readVoices(buffer:ArrayBuffer):Record<string,Float32Array> {
   for(const name of Object.values(aliases))if(!result[name])throw new Error('Voice missing from the model archive.');
   return result;
 }
-async function infer(text:string,voice:string,mode:Mode,speed=1):Promise<Float32Array> {
+async function infer(text:string,voice:string,speed=1):Promise<Float32Array> {
   const id=aliases[voice];if(!id)throw new Error('Choose one of the eight available voices.');
-  const phones=(await phonemize(text,'en-us')).join(' ');
+  const phones=await phonemesWithPunctuation(text);
   const spaced=(phones.match(/[\p{L}\p{N}_]+|[^\p{L}\p{N}_\s]/gu)||[]).join(' ');
   const tokens=[0,...Array.from(spaced).filter(c=>vocab.has(c)).map(c=>vocab.get(c)!),10,0];
   if(tokens.length>510)throw new Error('This phrase has too many phonemes. Add punctuation or shorten the text.');
   const row=Math.min(text.length,399);const embedding=voices[id].slice(row*256,(row+1)*256);
   const feeds={input_ids:new ort.Tensor('int64',BigInt64Array.from(tokens.map(BigInt)),[1,tokens.length]),style:new ort.Tensor('float32',embedding,[1,256]),speed:new ort.Tensor('float32',Float32Array.of((id==='expr-voice-4-m'?.9:.8)*speed),[1])};
-  const outputs=await session.run(feeds);const raw=outputs[session.outputNames[0]].data as Float32Array;
-  let end=raw.length;
-  if(mode==='original')end=Math.max(0,raw.length-5000);
-  else {
-    // Remove only trailing low-energy windows, preserving 60 ms for the final phoneme.
-    let cursor=raw.length;
-    while(cursor>Math.max(0,raw.length-5000)+240){let energy=0;for(let i=cursor-240;i<cursor;i++)energy+=raw[i]*raw[i];if(Math.sqrt(energy/240)>.0008)break;cursor-=240;}
-    end=Math.min(raw.length,cursor+1440);
+  let outputs:ort.InferenceSession.OnnxValueMapType|undefined;
+  try{
+    outputs=await session.run(feeds);
+    return (outputs[session.outputNames[0]].data as Float32Array).slice();
+  }finally{
+    if(outputs)for(const tensor of Object.values(outputs))tensor.dispose();
+    for(const tensor of Object.values(feeds))tensor.dispose();
   }
-  const pcm=raw.slice(0,end);
-  for(const tensor of Object.values(outputs))tensor.dispose();for(const tensor of Object.values(feeds))tensor.dispose();
-  if(pcm.length===0||pcm.some(x=>!Number.isFinite(x)))throw new Error('The model returned empty or invalid audio. Try a complete spoken sentence.');
-  return pcm;
 }
 async function initialize():Promise<void>{
   const start=performance.now();let mp=0,vp=0;
   const progress=()=>send({type:'loading',progress:Math.round(mp*80+vp*8),message:'Downloading Nano model · about 60 MB on first visit'});
   send({type:'loading',progress:0,message:'Checking your browser’s model cache…'});
-  const [model,archive]=await Promise.all([download('kitten_tts_nano_v0_8.onnx',56767095,p=>{mp=p;progress();}),download('voices.npz',3278902,p=>{vp=p;progress();})]);
+  const [model,archive]=await Promise.all([download('kitten_tts_nano_v0_8.onnx',56767095,p=>{mp=p;progress();}),download('voices.npz',3278902,p=>{vp=p;progress();}),phonemize('Ready.','en-us')]);
   send({type:'loading',progress:89,message:'Preparing eight voices…'});voices=readVoices(archive.data);
   ort.env.wasm.numThreads=1;ort.env.wasm.wasmPaths=new URL('/ort/',self.location.origin).href;
   send({type:'loading',progress:92,message:'Starting the on-device speech engine…'});
   session=await ort.InferenceSession.create(model.data,{executionProviders:['wasm'],graphOptimizationLevel:'all'});
   send({type:'loading',progress:97,message:'Getting your voice ready…'});
-  await infer('Ready.','Jasper','original');
+  await infer('Ready.','Jasper');
   const info:EngineInfo={model:MODEL,revision:REVISION,provider:'WebAssembly CPU',threads:1,sampleRate:SR,loadMs:performance.now()-start,cached:model.cached&&archive.cached,warmed:true};
   send({type:'ready',info});
 }
@@ -86,7 +83,9 @@ async function generate(message:{job:string;text:string;voice:string;speed:numbe
     if(!Number.isFinite(message.speed)||message.speed<.5||message.speed>2)throw new Error('Choose a speed between 0.5x and 2x.');
     const plan=planText(message.text,'enhanced');const pieces:Float32Array[]=[];
     for(let i=0;i<plan.chunks.length;i++){
-      const pcm=await infer(plan.chunks[i],message.voice,'enhanced',message.speed);pieces.push(pcm);
+      const phrase=plan.phrases[i];
+      const raw=await infer(phrase.text,message.voice,message.speed);
+      const pcm=shapePhrase(raw,phrase.boundary,message.speed,i===plan.phrases.length-1);pieces.push(pcm);
       const chunk=pcm.slice();scope.postMessage({type:'chunk',job:message.job,chunk,index:i,count:plan.chunks.length},[chunk.buffer]);
       await delay();
     }
