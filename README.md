@@ -45,7 +45,7 @@ Open **http://localhost:3000**, or the Local URL printed by the server if that p
 
 The first visit downloads approximately **60.05 MB of model and voice assets**, plus application/runtime files. Cached visits can avoid those asset downloads but still initialize and warm the model. No `.env` file or inference API key is required.
 
-The hosted [Kural TTS demo](https://kitten-voice-lab.madhanxdev.chatgpt.site) currently requires owner access. Cloning and running locally does not require access to that hosted page.
+Open the public [Kural TTS demo](https://kural-tts.vercel.app). For your own Vercel deployment, import this repository with `voice-lab` as the Root Directory; its `vercel.json` configures the build automatically. See the [Vercel deployment guide](voice-lab/README.md#deploy-on-vercel).
 
 ### Build and run the production version locally
 
@@ -56,7 +56,7 @@ npm run build
 npm start
 ```
 
-Use the URL printed by the server. Stop the development server first if both commands would use the same port. The build uses vinext/Vite with the existing Cloudflare/Sites configuration; it is not a plain HTML-only export.
+Use the URL printed by the server. Stop the development server first if both commands would use the same port. These default commands use vinext/Vite with the existing Cloudflare/Sites configuration. Vercel uses the separate `npm run build:vercel` command to build the same app with Next.js; preview that build locally with `npx next start`.
 
 `predev` and `prebuild` copy the ONNX runtime assets into `public/ort/` and bundle the speech worker into `public/engine/`. If worker code changes while the development server is already running, rebuild it with `node scripts/build-engine.mjs` and reload the page.
 
@@ -65,7 +65,7 @@ Use the URL printed by the server. Stop the development server first if both com
 | Layer | Implementation | Responsibility |
 |---|---|---|
 | Interface | React 19, TypeScript, CSS | Text input, voice settings, state, Auto-play, playback controls |
-| Application build/hosting | vinext, Vite, Cloudflare/Sites integration | Serve the application and runtime assets |
+| Application build/hosting | Next.js on Vercel; vinext/Vite for Cloudflare/Sites | Serve the application and runtime assets |
 | Speech worker | Dedicated browser Web Worker | Load the model, prepare text, run serial inference |
 | Pronunciation | eSpeak NG through `phonemizer` | Convert English text into phonemes |
 | Neural inference | `onnxruntime-web`, WebAssembly CPU | Run the pinned KittenTTS Nano model |

@@ -27,6 +27,19 @@ Turn on **Auto-play** below the text box to hear the current text after a 700 ms
 
 Speech delivery now preserves sentence context, quoted questions, and paragraph pauses, with gentle audio joins and safer quiet endings. Read [how the complete browser pipeline works](docs/VOICE_PIPELINE.md), including network requests, latency tradeoffs, and the limits of naturalness improvements without retraining.
 
+## Deploy on Vercel
+
+Import `Madan94/kural-tts` in Vercel and select `voice-lab` as the **Root Directory**. The included `vercel.json` selects Next.js, installs with `npm ci`, and runs `npm run build:vercel`. No application environment variables or inference API keys are required.
+
+The Vercel build stages the speech worker and ONNX runtime, then builds the existing interface with Next.js. The default `npm run dev`, `npm run build`, and `npm start` commands retain the original vinext/Sites workflow.
+
+To validate the Vercel build locally:
+
+```powershell
+npm run build:vercel
+npx next start
+```
+
 ## Checks
 
 ```powershell
