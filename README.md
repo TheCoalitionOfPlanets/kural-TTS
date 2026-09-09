@@ -146,6 +146,14 @@ Last keystroke to first audible speech
 
 Manual Play does not add the typing-pause threshold. Device load, phrase length, and the selected voice affect actual response time.
 
+### Would WebGPU reduce latency?
+
+**Possibly, depending on the model, device, and sentence length. It does not make latency decrease continuously with use.** GPU acceleration can shorten model computation, but initialization, shader preparation, transfers between CPU and GPU, and returning audio to CPU memory add overhead. Short phrases can therefore see little benefit or become slower. Warmed inference must be measured separately from the first run. See [ONNX Runtime WebGPU guidance](https://onnxruntime.ai/docs/tutorials/web/ep-webgpu.html).
+
+The deployed worker currently imports `onnxruntime-web/wasm` and explicitly selects **one-thread WebAssembly CPU**. WebGPU would require its runtime build/assets and execution provider, operator-compatibility checks on the pinned model, and validation on real devices. Text normalization, eSpeak phonemization, pause shaping, and audio playback would still use their existing paths. ONNX's graph-capture optimization additionally requires static shapes and all computing kernels on WebGPU; the current variable-length speech pipeline does not establish those prerequisites. See [performance diagnosis](https://onnxruntime.ai/docs/tutorials/web/performance-diagnosis.html).
+
+**WebGPU is not enabled or benchmarked in the eight-voice results below.** Those results compare voice latency within the same current CPU pipeline. Adding WebGPU would be a separate implementation and controlled CPU-versus-GPU experiment; no speedup percentage is assumed.
+
 ## More natural speech delivery
 
 The delivery improvements operate before and after the existing neural model. They are intended to improve pronunciation cues, rhythm, and phrase transitions.
@@ -187,7 +195,43 @@ The integration test disables networking after **Ready**, then generates new tex
 
 ## Measured results
 
-The following are recorded engineering observations from **8 September 2026**, not guarantees for every device or the current Auto-play interaction. The native and browser experiments use different runtimes and workloads and should not be presented as a single direct competition.
+The following are recorded engineering observations from **8–9 September 2026**, not guarantees for every device or the current Auto-play interaction. The native and browser experiments use different runtimes and workloads and should not be presented as a single direct competition.
+
+### Current pipeline: latency across all eight voices
+
+Measured on **9 September 2026**, using this exact sentence for every voice:
+
+> The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.
+
+**Conditions:** current production worker from [commit `5e6049f`](https://github.com/Madan94/kural-tts/commit/5e6049f), pinned Nano 0.8 model, public speed **1x**, native **24 kHz** audio, **one WebAssembly CPU thread**, and **five measured runs per voice**. One shared model session was initialized, then each voice received one excluded warm-up on the same sentence. Voice order was shuffled in every round with seed `20260909`. All 40 measured requests invoked real inference directly, bypassing the page's replay cache; browser networking was disabled after initialization.
+
+The test ran in headless **Chromium 153.0.8010.12** on **Windows, Intel Core i5-1335U, 12 logical processors, about 16 GB RAM**. Vercel served the application assets; synthesis ran on the test laptop. Device activity and memory availability were not controlled, so the observed ranges are included.
+
+| Voice | First PCM, median (ms) | Total synthesis, median (ms) | Total synthesis, min–max (ms) | Output duration, median (s) |
+|---|---:|---:|---:|---:|
+| Bella | 8,917 | 8,918 | 8,101–10,587 | 7.785 |
+| Jasper | 6,921 | 6,921 | 6,141–8,108 | 5.615 |
+| Luna | 6,597 | 6,602 | 6,477–6,918 | 5.835 |
+| Bruno | 7,164 | 7,165 | 6,874–7,759 | 6.330 |
+| Rosie | 7,746 | 7,747 | 7,540–8,261 | 7.280 |
+| Hugo | 6,779 | 6,779 | 5,866–7,321 | 4.985 |
+| Kiki | 7,333 | 7,333 | 6,679–9,741 | 5.940 |
+| Leo | 8,273 | 8,273 | 8,099–12,636 | 7.200 |
+
+**How to read the table:** first PCM is the elapsed time from sending a generation request to receiving its first processed audio chunk. Total synthesis ends when the complete waveform reaches the page. This sentence produces **one chunk for every voice**, so those two times are almost equal. Model download, initialization, warm-ups, the Auto-play debounce, playback/device delay, and WAV encoding are excluded. Initial engine loading and its built-in warm-up took **16.30 seconds** in this fresh browser session, separately from the per-voice warm-ups and timed trials.
+
+Luna had the lowest median generation time in this run; this is not a universal voice ranking. Voices produce different durations, and public 1x retains the model's voice-specific speed priors (Hugo: 0.9; the others: 0.8). All median real-time factors were above 1 in this run: generating the sentence took longer than its output audio duration. Five runs on one sentence do not establish performance on other devices or texts, or a human-naturalness score. Compare these rows with each other; the historical experiments below use different workloads and conditions.
+
+[Raw trials, warm-ups, environment, worker SHA-256, and summaries](benchmark-results/voices-20260909/benchmark.json) · [Reproducible benchmark script](voice-lab/scripts/benchmark-voices.mjs)
+
+To repeat against the public deployment, run from `voice-lab/` after installing dependencies and Chromium:
+
+```powershell
+npx playwright install chromium
+node scripts/benchmark-voices.mjs --url https://kural-tts.vercel.app --repeats 5 --output test-results/voices
+```
+
+Use `--url http://localhost:3000` to measure a running local version instead. A later deployment may contain a different worker; the script records its SHA-256 in `benchmark.json`. Keep the browser and device conditions comparable and inspect all trials rather than selecting the fastest run.
 
 ### Earlier browser phrase-streaming experiment
 

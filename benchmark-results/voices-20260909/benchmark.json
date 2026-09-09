@@ -1,0 +1,1266 @@
+{
+  "schemaVersion": 1,
+  "startedAt": "2026-09-09T05:30:10.390Z",
+  "sourceUrl": "https://kural-tts.vercel.app",
+  "sentence": "The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.",
+  "voices": [
+    "Bella",
+    "Jasper",
+    "Luna",
+    "Bruno",
+    "Rosie",
+    "Hugo",
+    "Kiki",
+    "Leo"
+  ],
+  "repeats": 5,
+  "seed": 20260909,
+  "speed": 1,
+  "warmupsPerVoice": 1,
+  "methodology": {
+    "pipeline": "Unmodified current production worker; no original-pipeline or WebGPU comparison.",
+    "firstMs": "Request postMessage to first processed PCM chunk received on the page.",
+    "totalMs": "Request postMessage to complete joined PCM received on the page.",
+    "excluded": [
+      "Model download and initialization",
+      "Session and per-voice warmups",
+      "Audio playback and device latency",
+      "WAV encoding",
+      "Post-timing audio validation"
+    ],
+    "order": "One shuffled warmup round, then shuffled voice order within each measured round, using a seeded PRNG.",
+    "concurrency": "One resident worker and ONNX session; one request at a time; no UI worker or live playback.",
+    "networking": "Browser networking disabled after engine initialization.",
+    "interpretation": "Five runs and one sentence describe this device/run; not a general voice ranking or naturalness score. RTF depends on voice duration."
+  },
+  "environment": {
+    "platform": "win32",
+    "release": "10.0.26200",
+    "architecture": "x64",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+    "logicalProcessors": 12,
+    "totalMemoryBytes": 16786800640,
+    "node": "v24.19.0",
+    "memoryAtStart": {
+      "freeBytes": 2831896576,
+      "sampledAt": "2026-09-09T05:30:10.401Z"
+    },
+    "browser": "153.0.8010.12",
+    "browserPage": {
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+      "hardwareConcurrency": 12,
+      "deviceMemoryGiB": 16,
+      "crossOriginIsolated": false
+    },
+    "memoryAtEnd": {
+      "freeBytes": 2517090304,
+      "sampledAt": "2026-09-09T05:36:46.217Z"
+    }
+  },
+  "warmups": [
+    {
+      "voice": "Leo",
+      "firstMs": 10421.40000000596,
+      "totalMs": 10421.800000011921,
+      "durationSeconds": 7.2,
+      "rtf": 1.4474722222238778,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 10421.40000000596,
+          "samples": 172800
+        }
+      ],
+      "samples": 172800,
+      "peak": 0.8648557066917419,
+      "rms": 0.14858780512627892
+    },
+    {
+      "voice": "Kiki",
+      "firstMs": 8016.199999988079,
+      "totalMs": 8016.799999982119,
+      "durationSeconds": 5.94,
+      "rtf": 1.3496296296266193,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 8016.199999988079,
+          "samples": 142560
+        }
+      ],
+      "samples": 142560,
+      "peak": 0.6822735667228699,
+      "rms": 0.10349970900094695
+    },
+    {
+      "voice": "Jasper",
+      "firstMs": 6561.9000000059605,
+      "totalMs": 6562.300000011921,
+      "durationSeconds": 5.615,
+      "rtf": 1.1687088156744294,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 6561.9000000059605,
+          "samples": 134760
+        }
+      ],
+      "samples": 134760,
+      "peak": 0.8971154093742371,
+      "rms": 0.12143987440080348
+    },
+    {
+      "voice": "Luna",
+      "firstMs": 7371.699999988079,
+      "totalMs": 7371.899999976158,
+      "durationSeconds": 5.835,
+      "rtf": 1.2633933161912867,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 7371.699999988079,
+          "samples": 140040
+        }
+      ],
+      "samples": 140040,
+      "peak": 0.7999116778373718,
+      "rms": 0.11656321376653635
+    },
+    {
+      "voice": "Hugo",
+      "firstMs": 6767.0999999940395,
+      "totalMs": 6769.4000000059605,
+      "durationSeconds": 4.985,
+      "rtf": 1.3579538615859499,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 6767.0999999940395,
+          "samples": 119640
+        }
+      ],
+      "samples": 119640,
+      "peak": 1.1234750747680664,
+      "rms": 0.12608028347194464
+    },
+    {
+      "voice": "Rosie",
+      "firstMs": 8249.700000017881,
+      "totalMs": 8250,
+      "durationSeconds": 6.995,
+      "rtf": 1.1794138670478913,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 8249.700000017881,
+          "samples": 167880
+        }
+      ],
+      "samples": 167880,
+      "peak": 0.6197556853294373,
+      "rms": 0.11557655728415854
+    },
+    {
+      "voice": "Bella",
+      "firstMs": 9284.5,
+      "totalMs": 9285.199999988079,
+      "durationSeconds": 7.79,
+      "rtf": 1.19193838254019,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 9284.5,
+          "samples": 186960
+        }
+      ],
+      "samples": 186960,
+      "peak": 0.5511035323143005,
+      "rms": 0.10690901361143275
+    },
+    {
+      "voice": "Bruno",
+      "firstMs": 9918.40000000596,
+      "totalMs": 9918.800000011921,
+      "durationSeconds": 6.325,
+      "rtf": 1.5681897233220428,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 9918.40000000596,
+          "samples": 151800
+        }
+      ],
+      "samples": 151800,
+      "peak": 0.9802141785621643,
+      "rms": 0.1514851536351501
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "order": [
+        "Hugo",
+        "Luna",
+        "Bella",
+        "Kiki",
+        "Rosie",
+        "Jasper",
+        "Leo",
+        "Bruno"
+      ]
+    },
+    {
+      "round": 2,
+      "order": [
+        "Hugo",
+        "Rosie",
+        "Leo",
+        "Kiki",
+        "Luna",
+        "Jasper",
+        "Bruno",
+        "Bella"
+      ]
+    },
+    {
+      "round": 3,
+      "order": [
+        "Bella",
+        "Leo",
+        "Rosie",
+        "Hugo",
+        "Luna",
+        "Jasper",
+        "Kiki",
+        "Bruno"
+      ]
+    },
+    {
+      "round": 4,
+      "order": [
+        "Jasper",
+        "Hugo",
+        "Bruno",
+        "Kiki",
+        "Leo",
+        "Rosie",
+        "Luna",
+        "Bella"
+      ]
+    },
+    {
+      "round": 5,
+      "order": [
+        "Rosie",
+        "Leo",
+        "Jasper",
+        "Kiki",
+        "Bruno",
+        "Hugo",
+        "Luna",
+        "Bella"
+      ]
+    }
+  ],
+  "trials": [
+    {
+      "round": 1,
+      "voice": "Hugo",
+      "firstMs": 6182.300000011921,
+      "totalMs": 6182.700000017881,
+      "durationSeconds": 4.985,
+      "rtf": 1.2402607823506282,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 6182.300000011921,
+          "samples": 119640
+        }
+      ],
+      "samples": 119640,
+      "peak": 1.0579415559768677,
+      "rms": 0.12609573627167006,
+      "memoryAfter": {
+        "freeBytes": 2395844608,
+        "sampledAt": "2026-09-09T05:31:44.195Z"
+      }
+    },
+    {
+      "round": 1,
+      "voice": "Luna",
+      "firstMs": 6870,
+      "totalMs": 6870.299999982119,
+      "durationSeconds": 5.835,
+      "rtf": 1.177429305909532,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 6870,
+          "samples": 140040
+        }
+      ],
+      "samples": 140040,
+      "peak": 0.7867810726165771,
+      "rms": 0.11664205230919743,
+      "memoryAfter": {
+        "freeBytes": 2455400448,
+        "sampledAt": "2026-09-09T05:31:51.076Z"
+      }
+    },
+    {
+      "round": 1,
+      "voice": "Bella",
+      "firstMs": 8100.9000000059605,
+      "totalMs": 8101.4000000059605,
+      "durationSeconds": 7.785,
+      "rtf": 1.0406422607586334,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 8100.9000000059605,
+          "samples": 186840
+        }
+      ],
+      "samples": 186840,
+      "peak": 0.5498981475830078,
+      "rms": 0.10711005480137657,
+      "memoryAfter": {
+        "freeBytes": 2482323456,
+        "sampledAt": "2026-09-09T05:31:59.195Z"
+      }
+    },
+    {
+      "round": 1,
+      "voice": "Kiki",
+      "firstMs": 7357.5999999940395,
+      "totalMs": 7358.0999999940395,
+      "durationSeconds": 5.94,
+      "rtf": 1.2387373737363703,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 7357.5999999940395,
+          "samples": 142560
+        }
+      ],
+      "samples": 142560,
+      "peak": 0.6681376099586487,
+      "rms": 0.10372125814111421,
+      "memoryAfter": {
+        "freeBytes": 2460377088,
+        "sampledAt": "2026-09-09T05:32:06.564Z"
+      }
+    },
+    {
+      "round": 1,
+      "voice": "Rosie",
+      "firstMs": 8260.90000000596,
+      "totalMs": 8261.300000011921,
+      "durationSeconds": 7.28,
+      "rtf": 1.1347939560455935,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 8260.90000000596,
+          "samples": 174720
+        }
+      ],
+      "samples": 174720,
+      "peak": 0.6140886545181274,
+      "rms": 0.1133601363278029,
+      "memoryAfter": {
+        "freeBytes": 2463662080,
+        "sampledAt": "2026-09-09T05:32:14.836Z"
+      }
+    },
+    {
+      "round": 1,
+      "voice": "Jasper",
+      "firstMs": 8096.9000000059605,
+      "totalMs": 8107.800000011921,
+      "durationSeconds": 5.615,
+      "rtf": 1.4439536954607162,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 8096.9000000059605,
+          "samples": 134760
+        }
+      ],
+      "samples": 134760,
+      "peak": 0.8990623354911804,
+      "rms": 0.12126750100704045,
+      "memoryAfter": {
+        "freeBytes": 2274910208,
+        "sampledAt": "2026-09-09T05:32:22.985Z"
+      }
+    },
+    {
+      "round": 1,
+      "voice": "Leo",
+      "firstMs": 8272.699999988079,
+      "totalMs": 8273.299999982119,
+      "durationSeconds": 7.2,
+      "rtf": 1.149069444441961,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 8272.699999988079,
+          "samples": 172800
+        }
+      ],
+      "samples": 172800,
+      "peak": 0.8515371680259705,
+      "rms": 0.1484072035563488,
+      "memoryAfter": {
+        "freeBytes": 2419597312,
+        "sampledAt": "2026-09-09T05:32:31.284Z"
+      }
+    },
+    {
+      "round": 1,
+      "voice": "Bruno",
+      "firstMs": 7582.800000011921,
+      "totalMs": 7583.199999988079,
+      "durationSeconds": 6.33,
+      "rtf": 1.1979778830944832,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 7582.800000011921,
+          "samples": 151920
+        }
+      ],
+      "samples": 151920,
+      "peak": 0.9653135538101196,
+      "rms": 0.15134509152085335,
+      "memoryAfter": {
+        "freeBytes": 2405728256,
+        "sampledAt": "2026-09-09T05:32:38.880Z"
+      }
+    },
+    {
+      "round": 2,
+      "voice": "Hugo",
+      "firstMs": 7320.4000000059605,
+      "totalMs": 7321.300000011921,
+      "durationSeconds": 4.985,
+      "rtf": 1.4686659979963732,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 7320.4000000059605,
+          "samples": 119640
+        }
+      ],
+      "samples": 119640,
+      "peak": 1.115641713142395,
+      "rms": 0.12601799545287576,
+      "memoryAfter": {
+        "freeBytes": 2385981440,
+        "sampledAt": "2026-09-09T05:32:46.212Z"
+      }
+    },
+    {
+      "round": 2,
+      "voice": "Rosie",
+      "firstMs": 8135.5999999940395,
+      "totalMs": 8135.9000000059605,
+      "durationSeconds": 6.995,
+      "rtf": 1.1631022158693296,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 8135.5999999940395,
+          "samples": 167880
+        }
+      ],
+      "samples": 167880,
+      "peak": 0.6060305833816528,
+      "rms": 0.11560923197204208,
+      "memoryAfter": {
+        "freeBytes": 2393329664,
+        "sampledAt": "2026-09-09T05:32:54.360Z"
+      }
+    },
+    {
+      "round": 2,
+      "voice": "Leo",
+      "firstMs": 12634.799999982119,
+      "totalMs": 12635.5,
+      "durationSeconds": 7.2,
+      "rtf": 1.7549305555555557,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 12634.799999982119,
+          "samples": 172800
+        }
+      ],
+      "samples": 172800,
+      "peak": 0.8629659414291382,
+      "rms": 0.14863932892158374,
+      "memoryAfter": {
+        "freeBytes": 2336518144,
+        "sampledAt": "2026-09-09T05:33:07.022Z"
+      }
+    },
+    {
+      "round": 2,
+      "voice": "Kiki",
+      "firstMs": 7123.199999988079,
+      "totalMs": 7123.5,
+      "durationSeconds": 5.94,
+      "rtf": 1.1992424242424242,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 7123.199999988079,
+          "samples": 142560
+        }
+      ],
+      "samples": 142560,
+      "peak": 0.6818865537643433,
+      "rms": 0.10338155958194752,
+      "memoryAfter": {
+        "freeBytes": 2521288704,
+        "sampledAt": "2026-09-09T05:33:14.178Z"
+      }
+    },
+    {
+      "round": 2,
+      "voice": "Luna",
+      "firstMs": 6597.200000017881,
+      "totalMs": 6601.600000023842,
+      "durationSeconds": 5.835,
+      "rtf": 1.1313796058309926,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 6597.200000017881,
+          "samples": 140040
+        }
+      ],
+      "samples": 140040,
+      "peak": 0.7869808077812195,
+      "rms": 0.11664390952380035,
+      "memoryAfter": {
+        "freeBytes": 2634801152,
+        "sampledAt": "2026-09-09T05:33:20.796Z"
+      }
+    },
+    {
+      "round": 2,
+      "voice": "Jasper",
+      "firstMs": 6691.5999999940395,
+      "totalMs": 6692.199999988079,
+      "durationSeconds": 5.615,
+      "rtf": 1.1918432769346534,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 6691.5999999940395,
+          "samples": 134760
+        }
+      ],
+      "samples": 134760,
+      "peak": 0.9311774969100952,
+      "rms": 0.12142304266663785,
+      "memoryAfter": {
+        "freeBytes": 2676854784,
+        "sampledAt": "2026-09-09T05:33:27.500Z"
+      }
+    },
+    {
+      "round": 2,
+      "voice": "Bruno",
+      "firstMs": 7759.0999999940395,
+      "totalMs": 7759.399999976158,
+      "durationSeconds": 6.33,
+      "rtf": 1.22581358609418,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 7759.0999999940395,
+          "samples": 151920
+        }
+      ],
+      "samples": 151920,
+      "peak": 0.9606221914291382,
+      "rms": 0.1514703741049729,
+      "memoryAfter": {
+        "freeBytes": 2593320960,
+        "sampledAt": "2026-09-09T05:33:35.269Z"
+      }
+    },
+    {
+      "round": 2,
+      "voice": "Bella",
+      "firstMs": 10023.700000017881,
+      "totalMs": 10027.90000000596,
+      "durationSeconds": 7.79,
+      "rtf": 1.287278562260072,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 10023.700000017881,
+          "samples": 186960
+        }
+      ],
+      "samples": 186960,
+      "peak": 0.5471088290214539,
+      "rms": 0.1070626736026751,
+      "memoryAfter": {
+        "freeBytes": 2317803520,
+        "sampledAt": "2026-09-09T05:33:45.319Z"
+      }
+    },
+    {
+      "round": 3,
+      "voice": "Bella",
+      "firstMs": 10586.5,
+      "totalMs": 10587.299999982119,
+      "durationSeconds": 7.79,
+      "rtf": 1.3590885750939818,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 10586.5,
+          "samples": 186960
+        }
+      ],
+      "samples": 186960,
+      "peak": 0.5562806725502014,
+      "rms": 0.10714540307944119,
+      "memoryAfter": {
+        "freeBytes": 2351616000,
+        "sampledAt": "2026-09-09T05:33:55.943Z"
+      }
+    },
+    {
+      "round": 3,
+      "voice": "Leo",
+      "firstMs": 8251.09999999404,
+      "totalMs": 8257.199999988079,
+      "durationSeconds": 7.2,
+      "rtf": 1.1468333333316776,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 8251.09999999404,
+          "samples": 172800
+        }
+      ],
+      "samples": 172800,
+      "peak": 0.8864604830741882,
+      "rms": 0.14840732088884512,
+      "memoryAfter": {
+        "freeBytes": 2568937472,
+        "sampledAt": "2026-09-09T05:34:04.213Z"
+      }
+    },
+    {
+      "round": 3,
+      "voice": "Rosie",
+      "firstMs": 7662.799999982119,
+      "totalMs": 7663.5,
+      "durationSeconds": 7.28,
+      "rtf": 1.0526785714285714,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 7662.799999982119,
+          "samples": 174720
+        }
+      ],
+      "samples": 174720,
+      "peak": 0.6177800893783569,
+      "rms": 0.11329417146555451,
+      "memoryAfter": {
+        "freeBytes": 2590674944,
+        "sampledAt": "2026-09-09T05:34:11.894Z"
+      }
+    },
+    {
+      "round": 3,
+      "voice": "Hugo",
+      "firstMs": 7225.9000000059605,
+      "totalMs": 7226.5,
+      "durationSeconds": 4.985,
+      "rtf": 1.4496489468405216,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 7225.9000000059605,
+          "samples": 119640
+        }
+      ],
+      "samples": 119640,
+      "peak": 1.0848573446273804,
+      "rms": 0.12590691761976877,
+      "memoryAfter": {
+        "freeBytes": 2616590336,
+        "sampledAt": "2026-09-09T05:34:19.137Z"
+      }
+    },
+    {
+      "round": 3,
+      "voice": "Luna",
+      "firstMs": 6475.300000011921,
+      "totalMs": 6476.5,
+      "durationSeconds": 5.835,
+      "rtf": 1.1099400171379605,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 6475.300000011921,
+          "samples": 140040
+        }
+      ],
+      "samples": 140040,
+      "peak": 0.7978435158729553,
+      "rms": 0.11656332790802633,
+      "memoryAfter": {
+        "freeBytes": 2664673280,
+        "sampledAt": "2026-09-09T05:34:25.627Z"
+      }
+    },
+    {
+      "round": 3,
+      "voice": "Jasper",
+      "firstMs": 6920.699999988079,
+      "totalMs": 6921.199999988079,
+      "durationSeconds": 5.615,
+      "rtf": 1.232626892250771,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 6920.699999988079,
+          "samples": 134760
+        }
+      ],
+      "samples": 134760,
+      "peak": 0.9092997312545776,
+      "rms": 0.12134683933375924,
+      "memoryAfter": {
+        "freeBytes": 2669985792,
+        "sampledAt": "2026-09-09T05:34:32.558Z"
+      }
+    },
+    {
+      "round": 3,
+      "voice": "Kiki",
+      "firstMs": 9740.59999999404,
+      "totalMs": 9741.299999982119,
+      "durationSeconds": 5.94,
+      "rtf": 1.6399494949464846,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 9740.59999999404,
+          "samples": 142560
+        }
+      ],
+      "samples": 142560,
+      "peak": 0.6584863662719727,
+      "rms": 0.10347584691099489,
+      "memoryAfter": {
+        "freeBytes": 2627973120,
+        "sampledAt": "2026-09-09T05:34:42.312Z"
+      }
+    },
+    {
+      "round": 3,
+      "voice": "Bruno",
+      "firstMs": 6873.4000000059605,
+      "totalMs": 6873.9000000059605,
+      "durationSeconds": 6.33,
+      "rtf": 1.0859241706170553,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 6873.4000000059605,
+          "samples": 151920
+        }
+      ],
+      "samples": 151920,
+      "peak": 0.9603293538093567,
+      "rms": 0.1511897290333754,
+      "memoryAfter": {
+        "freeBytes": 2632523776,
+        "sampledAt": "2026-09-09T05:34:49.198Z"
+      }
+    },
+    {
+      "round": 4,
+      "voice": "Jasper",
+      "firstMs": 6140.5999999940395,
+      "totalMs": 6141.200000017881,
+      "durationSeconds": 5.615,
+      "rtf": 1.0937132680352415,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 6140.5999999940395,
+          "samples": 134760
+        }
+      ],
+      "samples": 134760,
+      "peak": 0.913711428642273,
+      "rms": 0.12131204402008411,
+      "memoryAfter": {
+        "freeBytes": 2622787584,
+        "sampledAt": "2026-09-09T05:34:55.352Z"
+      }
+    },
+    {
+      "round": 4,
+      "voice": "Hugo",
+      "firstMs": 6779,
+      "totalMs": 6779.200000017881,
+      "durationSeconds": 4.985,
+      "rtf": 1.3599197592814205,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 6779,
+          "samples": 119640
+        }
+      ],
+      "samples": 119640,
+      "peak": 1.1066789627075195,
+      "rms": 0.1259904969791837,
+      "memoryAfter": {
+        "freeBytes": 2687995904,
+        "sampledAt": "2026-09-09T05:35:02.143Z"
+      }
+    },
+    {
+      "round": 4,
+      "voice": "Bruno",
+      "firstMs": 7163.799999982119,
+      "totalMs": 7164.9000000059605,
+      "durationSeconds": 6.33,
+      "rtf": 1.131895734598098,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 7163.799999982119,
+          "samples": 151920
+        }
+      ],
+      "samples": 151920,
+      "peak": 0.984623372554779,
+      "rms": 0.1512239178481463,
+      "memoryAfter": {
+        "freeBytes": 2718527488,
+        "sampledAt": "2026-09-09T05:35:09.320Z"
+      }
+    },
+    {
+      "round": 4,
+      "voice": "Kiki",
+      "firstMs": 7333.100000023842,
+      "totalMs": 7333.4000000059605,
+      "durationSeconds": 5.94,
+      "rtf": 1.234579124580128,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 7333.100000023842,
+          "samples": 142560
+        }
+      ],
+      "samples": 142560,
+      "peak": 0.679503321647644,
+      "rms": 0.10367491001534045,
+      "memoryAfter": {
+        "freeBytes": 2714951680,
+        "sampledAt": "2026-09-09T05:35:16.669Z"
+      }
+    },
+    {
+      "round": 4,
+      "voice": "Leo",
+      "firstMs": 8283.799999982119,
+      "totalMs": 8284.299999982119,
+      "durationSeconds": 7.2,
+      "rtf": 1.1505972222197387,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 8283.799999982119,
+          "samples": 172800
+        }
+      ],
+      "samples": 172800,
+      "peak": 0.8613285422325134,
+      "rms": 0.14859529761471704,
+      "memoryAfter": {
+        "freeBytes": 2687758336,
+        "sampledAt": "2026-09-09T05:35:24.966Z"
+      }
+    },
+    {
+      "round": 4,
+      "voice": "Rosie",
+      "firstMs": 7746.199999988079,
+      "totalMs": 7746.5999999940395,
+      "durationSeconds": 7.28,
+      "rtf": 1.0640934065925878,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 7746.199999988079,
+          "samples": 174720
+        }
+      ],
+      "samples": 174720,
+      "peak": 0.6151034235954285,
+      "rms": 0.11335692555548288,
+      "memoryAfter": {
+        "freeBytes": 2815569920,
+        "sampledAt": "2026-09-09T05:35:32.724Z"
+      }
+    },
+    {
+      "round": 4,
+      "voice": "Luna",
+      "firstMs": 6916.4000000059605,
+      "totalMs": 6917.600000023842,
+      "durationSeconds": 5.835,
+      "rtf": 1.185535561272295,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 6916.4000000059605,
+          "samples": 140040
+        }
+      ],
+      "samples": 140040,
+      "peak": 0.7856779098510742,
+      "rms": 0.11648814347821834,
+      "memoryAfter": {
+        "freeBytes": 2833108992,
+        "sampledAt": "2026-09-09T05:35:39.652Z"
+      }
+    },
+    {
+      "round": 4,
+      "voice": "Bella",
+      "firstMs": 8562.800000011921,
+      "totalMs": 8563.200000017881,
+      "durationSeconds": 7.785,
+      "rtf": 1.0999614643568247,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 8562.800000011921,
+          "samples": 186840
+        }
+      ],
+      "samples": 186840,
+      "peak": 0.5524590611457825,
+      "rms": 0.10713672875975867,
+      "memoryAfter": {
+        "freeBytes": 2815242240,
+        "sampledAt": "2026-09-09T05:35:48.229Z"
+      }
+    },
+    {
+      "round": 5,
+      "voice": "Rosie",
+      "firstMs": 7538.699999988079,
+      "totalMs": 7540.0999999940395,
+      "durationSeconds": 7.28,
+      "rtf": 1.0357280219772032,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 7538.699999988079,
+          "samples": 174720
+        }
+      ],
+      "samples": 174720,
+      "peak": 0.6156098246574402,
+      "rms": 0.11337542637146453,
+      "memoryAfter": {
+        "freeBytes": 2811219968,
+        "sampledAt": "2026-09-09T05:35:55.782Z"
+      }
+    },
+    {
+      "round": 5,
+      "voice": "Leo",
+      "firstMs": 8098.200000017881,
+      "totalMs": 8099.100000023842,
+      "durationSeconds": 7.2,
+      "rtf": 1.1248750000033114,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 8098.200000017881,
+          "samples": 172800
+        }
+      ],
+      "samples": 172800,
+      "peak": 0.8640877604484558,
+      "rms": 0.14850711880168774,
+      "memoryAfter": {
+        "freeBytes": 2808401920,
+        "sampledAt": "2026-09-09T05:36:03.904Z"
+      }
+    },
+    {
+      "round": 5,
+      "voice": "Jasper",
+      "firstMs": 7287.800000011921,
+      "totalMs": 7288.9000000059605,
+      "durationSeconds": 5.615,
+      "rtf": 1.2981121994667784,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 7287.800000011921,
+          "samples": 134760
+        }
+      ],
+      "samples": 134760,
+      "peak": 0.9155188202857971,
+      "rms": 0.1213101142355157,
+      "memoryAfter": {
+        "freeBytes": 2801836032,
+        "sampledAt": "2026-09-09T05:36:11.205Z"
+      }
+    },
+    {
+      "round": 5,
+      "voice": "Kiki",
+      "firstMs": 6678.200000017881,
+      "totalMs": 6679,
+      "durationSeconds": 5.94,
+      "rtf": 1.1244107744107743,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 6678.200000017881,
+          "samples": 142560
+        }
+      ],
+      "samples": 142560,
+      "peak": 0.6780491471290588,
+      "rms": 0.1035315725825086,
+      "memoryAfter": {
+        "freeBytes": 2784133120,
+        "sampledAt": "2026-09-09T05:36:17.895Z"
+      }
+    },
+    {
+      "round": 5,
+      "voice": "Bruno",
+      "firstMs": 6952.200000017881,
+      "totalMs": 6952.800000011921,
+      "durationSeconds": 6.33,
+      "rtf": 1.0983886255943003,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 6952.200000017881,
+          "samples": 151920
+        }
+      ],
+      "samples": 151920,
+      "peak": 0.9814995527267456,
+      "rms": 0.1516344142641466,
+      "memoryAfter": {
+        "freeBytes": 2784018432,
+        "sampledAt": "2026-09-09T05:36:24.858Z"
+      }
+    },
+    {
+      "round": 5,
+      "voice": "Hugo",
+      "firstMs": 5865.9000000059605,
+      "totalMs": 5866.200000017881,
+      "durationSeconds": 4.985,
+      "rtf": 1.1767703109363854,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 5865.9000000059605,
+          "samples": 119640
+        }
+      ],
+      "samples": 119640,
+      "peak": 1.0814199447631836,
+      "rms": 0.1260052762984522,
+      "memoryAfter": {
+        "freeBytes": 2812284928,
+        "sampledAt": "2026-09-09T05:36:30.733Z"
+      }
+    },
+    {
+      "round": 5,
+      "voice": "Luna",
+      "firstMs": 6538.4000000059605,
+      "totalMs": 6538.5999999940395,
+      "durationSeconds": 5.835,
+      "rtf": 1.12058269065879,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 6538.4000000059605,
+          "samples": 140040
+        }
+      ],
+      "samples": 140040,
+      "peak": 0.7932878732681274,
+      "rms": 0.11656942035128265,
+      "memoryAfter": {
+        "freeBytes": 2802933760,
+        "sampledAt": "2026-09-09T05:36:37.284Z"
+      }
+    },
+    {
+      "round": 5,
+      "voice": "Bella",
+      "firstMs": 8916.800000011921,
+      "totalMs": 8917.59999999404,
+      "durationSeconds": 7.785,
+      "rtf": 1.1454849068714246,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 8916.800000011921,
+          "samples": 186840
+        }
+      ],
+      "samples": 186840,
+      "peak": 0.5526251792907715,
+      "rms": 0.10705957590882272,
+      "memoryAfter": {
+        "freeBytes": 2509680640,
+        "sampledAt": "2026-09-09T05:36:46.214Z"
+      }
+    }
+  ],
+  "workerSha256": "c8359b3a44da6f0f4c4613dbb49ecf9a24ba3aa51d79be980e33f50057d3ddd7",
+  "engine": {
+    "model": "KittenML/kitten-tts-nano-0.8",
+    "revision": "7a1db645b1f3ab9420761d87428e042b9cec3f26",
+    "provider": "WebAssembly CPU",
+    "threads": 1,
+    "sampleRate": 24000,
+    "loadMs": 16303.90000000596,
+    "cached": false,
+    "warmed": true
+  },
+  "summary": [
+    {
+      "voice": "Bella",
+      "trials": 5,
+      "firstMs": 8916.800000011921,
+      "totalMs": 8917.59999999404,
+      "totalMinMs": 8101.4000000059605,
+      "totalMaxMs": 10587.299999982119,
+      "durationSeconds": 7.785,
+      "rtf": 1.1454849068714246,
+      "chunkCounts": [
+        1
+      ]
+    },
+    {
+      "voice": "Jasper",
+      "trials": 5,
+      "firstMs": 6920.699999988079,
+      "totalMs": 6921.199999988079,
+      "totalMinMs": 6141.200000017881,
+      "totalMaxMs": 8107.800000011921,
+      "durationSeconds": 5.615,
+      "rtf": 1.232626892250771,
+      "chunkCounts": [
+        1
+      ]
+    },
+    {
+      "voice": "Luna",
+      "trials": 5,
+      "firstMs": 6597.200000017881,
+      "totalMs": 6601.600000023842,
+      "totalMinMs": 6476.5,
+      "totalMaxMs": 6917.600000023842,
+      "durationSeconds": 5.835,
+      "rtf": 1.1313796058309926,
+      "chunkCounts": [
+        1
+      ]
+    },
+    {
+      "voice": "Bruno",
+      "trials": 5,
+      "firstMs": 7163.799999982119,
+      "totalMs": 7164.9000000059605,
+      "totalMinMs": 6873.9000000059605,
+      "totalMaxMs": 7759.399999976158,
+      "durationSeconds": 6.33,
+      "rtf": 1.131895734598098,
+      "chunkCounts": [
+        1
+      ]
+    },
+    {
+      "voice": "Rosie",
+      "trials": 5,
+      "firstMs": 7746.199999988079,
+      "totalMs": 7746.5999999940395,
+      "totalMinMs": 7540.0999999940395,
+      "totalMaxMs": 8261.300000011921,
+      "durationSeconds": 7.28,
+      "rtf": 1.0640934065925878,
+      "chunkCounts": [
+        1
+      ]
+    },
+    {
+      "voice": "Hugo",
+      "trials": 5,
+      "firstMs": 6779,
+      "totalMs": 6779.200000017881,
+      "totalMinMs": 5866.200000017881,
+      "totalMaxMs": 7321.300000011921,
+      "durationSeconds": 4.985,
+      "rtf": 1.3599197592814205,
+      "chunkCounts": [
+        1
+      ]
+    },
+    {
+      "voice": "Kiki",
+      "trials": 5,
+      "firstMs": 7333.100000023842,
+      "totalMs": 7333.4000000059605,
+      "totalMinMs": 6679,
+      "totalMaxMs": 9741.299999982119,
+      "durationSeconds": 5.94,
+      "rtf": 1.234579124580128,
+      "chunkCounts": [
+        1
+      ]
+    },
+    {
+      "voice": "Leo",
+      "trials": 5,
+      "firstMs": 8272.699999988079,
+      "totalMs": 8273.299999982119,
+      "totalMinMs": 8099.100000023842,
+      "totalMaxMs": 12635.5,
+      "durationSeconds": 7.2,
+      "rtf": 1.149069444441961,
+      "chunkCounts": [
+        1
+      ]
+    }
+  ],
+  "finishedAt": "2026-09-09T05:36:46.217Z",
+  "status": "complete"
+}
