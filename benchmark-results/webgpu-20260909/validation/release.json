@@ -35,9 +35,9 @@
   },
   "rebuiltWorkersMatchSmoke": true,
   "uploadAudit": {
-    "includedFiles": 81,
+    "includedFiles": 82,
     "prohibitedFiles": 0,
-    "note": "Vercel dry run excludes credentials, model caches, benchmark recordings, dependencies and local build output"
+    "note": "Corrected Vercel dry run excludes credentials, model caches, benchmark recordings, dependencies and local build output. It includes the existing non-secret hosting metadata required by Vite config type checking. The first cloud build exposed this omitted-file packaging error; the fifth release commit corrects the upload list."
   },
   "benchmarkNote": "Original 92-trial paired results retain their original worker hashes; release smoke is a separate validation."
 }

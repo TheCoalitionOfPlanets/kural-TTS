@@ -1,0 +1,21 @@
+# Deploy only the browser application from the repository root.
+*
+!voice-lab
+!voice-lab/**
+
+# Keep local credentials, dependencies, builds and test output out of uploads.
+voice-lab/.env*
+voice-lab/.vercel/**
+voice-lab/node_modules/**
+voice-lab/.next/**
+voice-lab/.vinext/**
+voice-lab/.wrangler/**
+voice-lab/dist/**
+voice-lab/out/**
+voice-lab/outputs/**
+voice-lab/work/**
+voice-lab/test-results/**
+voice-lab/playwright-report/**
+voice-lab/public/engine/**
+voice-lab/public/ort/**
+voice-lab/*.tsbuildinfo

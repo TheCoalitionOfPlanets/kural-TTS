@@ -23,7 +23,9 @@ All eight voices start at **1.2x** for faster speech, and switching voices keeps
 
 The model generates at 24 kHz. The 44.1 kHz and 48 kHz settings resample output for playback and export; they do not increase the model's original audio detail. Speed controls model generation rather than pitch-shifting saved audio. Playback of unchanged text, voice, and speed reuses the completed clip.
 
-Copy text with the upper-right icon. The moon/sun button switches between light and dark mode. There are no comparison panels, benchmark controls, or WebGPU options.
+Copy text with the upper-right icon. The moon/sun button switches between light and dark mode. Enable **Use GPU acceleration (experimental)** below the playback controls to try WebGPU. The app displays **GPU acceleration active** or **Using CPU fallback**. CPU remains the default; changing the backend stops playback and clears the previous clip. Switching backends may fetch runtime assets, so do it while online. Once the selected engine is ready, synthesis and WAV export work without networking.
+
+WebGPU has been tested locally on Intel Iris Xe graphics with Chrome. It uses the original FP32 model and shared speech pipeline; speed and startup overhead vary by device. Read the [CPU/GPU benchmark tables and recovery checks](../benchmark-results/webgpu-20260909/REPORT.md).
 
 Turn on **Auto-play** below the text box to hear the current text after a 700 ms typing pause, followed by model generation time. The text box remains editable during speech. New edits stop old audio and replace pending speech; clearing the text or turning the toggle off cancels it. Input-method composition finishes before synthesis begins. Auto-play starts off on each visit and enabling it arms the next edit. The model stays loaded when you stop or edit.
 
@@ -35,7 +37,7 @@ Speech delivery now preserves sentence context, quoted questions, and paragraph 
 
 Import `Madan94/kural-tts` in Vercel and select `voice-lab` as the **Root Directory**. The included `vercel.json` selects Next.js, installs with `npm ci`, and runs `npm run build:vercel`. Browser mode requires no application environment variables or inference API keys. The optional [native service guide](native/README.md) describes the separate persistent CPU process and private server configuration; the current native candidate is not approved by its latency gate.
 
-Automatic deployments from `main` are currently disabled in `vercel.json` using `git.deploymentEnabled.main: false`. This allows source and benchmark publication while preserving the deployment gate. Remove that guard only when the agreed latency and quality checks pass and deployment is authorized. It does not prevent an explicit CLI deployment. See [Vercel's Git configuration](https://vercel.com/docs/project-configuration/git-configuration#gitdeploymentenabled).
+Automatic deployments from `main` are disabled in `vercel.json` using `git.deploymentEnabled.main: false`. Releases use an explicitly authorized CLI deployment. From the linked repository root, run `vercel deploy --prod --yes`; the Vercel project's Root Directory is `voice-lab`. CPU remains the default and the native service stays disabled. See [Vercel's Git configuration](https://vercel.com/docs/project-configuration/git-configuration#gitdeploymentenabled).
 
 The Vercel build stages the speech worker and ONNX runtime, then builds the existing interface with Next.js. The default `npm run dev`, `npm run build`, and `npm start` commands retain the original vinext/Sites workflow.
 
@@ -85,7 +87,9 @@ The earlier [native CPU feasibility study](../benchmark-results/native-cpu-feasi
 
 - `app/page.tsx`: demo interface, state, streaming playback, resampling, and download.
 - `app/globals.css`: Kural branding, responsive styling, and dark theme.
-- `lib/tts.worker.ts`: cached model download, phonemization, and WebAssembly CPU inference in a dedicated worker.
+- `lib/tts.worker.ts` and `lib/webgpu.worker.ts`: CPU and GPU runtime entry points.
+- `lib/tts-engine.ts`: shared cached model loading, phonemization, inference, audio validation and CPU fallback.
+- `scripts/benchmark-webgpu.mjs`: paired real-model CPU/GPU measurements, GPU dispatch audit and recovery checks.
 - `lib/speech-inputs.ts`: shared phonemization, token tensors and voice embeddings for both runtimes.
 - `lib/native.worker.ts`: server-mode requests, complete PCM validation and cancellation.
 - `app/api/tts/route.ts`: runtime selection and same-origin proxy with private backend credentials.

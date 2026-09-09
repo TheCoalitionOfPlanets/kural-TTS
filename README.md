@@ -14,7 +14,7 @@ By default the model runs on the visitor's device, with no Python server, infere
 
 ## Features
 
-- **On-device inference:** ONNX Runtime Web executes KittenTTS through WebAssembly on the CPU.
+- **On-device inference:** ONNX Runtime Web executes KittenTTS through WebAssembly on the CPU, with an opt-in WebGPU acceleration path and CPU fallback.
 - **Automatic model loading:** assets load when the page opens and are cached where browser storage is available.
 - **Phrase streaming:** playback begins when the first processed phrase is available, while later phrases are generated.
 - **Auto-play while typing:** an optional 700 ms typing-pause trigger with cancellation and only the newest pending request retained.
@@ -48,7 +48,7 @@ The first visit downloads approximately **60.05 MB of model and voice assets**, 
 
 Open the public [Kural TTS demo](https://kural-tts.vercel.app). For your own Vercel deployment, import this repository with `voice-lab` as the Root Directory; its `vercel.json` configures the build automatically. See the [Vercel deployment guide](voice-lab/README.md#deploy-on-vercel).
 
-Automatic Vercel deployments from `main` remain disabled while the latency gate is failing. The browser CPU app has been published through an explicitly authorized production deployment; a Git push alone does not update it. The optional native backend is not enabled on the public demo.
+Automatic Vercel deployments from `main` remain disabled. Production releases use an explicit Vercel CLI deployment; a Git push alone does not update the demo. Browser CPU inference remains the default, with experimental GPU acceleration available on supported devices. The optional native backend is not enabled on the public demo.
 
 ### Build and run the production version locally
 
@@ -73,7 +73,7 @@ The following table and flow describe default browser mode. With `KURAL_NATIVE_U
 | Application build/hosting | Next.js on Vercel; vinext/Vite for Cloudflare/Sites | Serve the application and runtime assets |
 | Speech worker | Dedicated browser Web Worker | Load the model, prepare text, run serial inference |
 | Pronunciation | eSpeak NG through `phonemizer` | Convert English text into phonemes |
-| Neural inference | `onnxruntime-web`, WebAssembly CPU | Run the pinned KittenTTS Nano model |
+| Neural inference | `onnxruntime-web`, WebAssembly CPU or optional WebGPU + WASM | Run the pinned KittenTTS Nano model |
 | Asset storage | Browser Cache Storage | Retain downloaded model and voice files |
 | Playback/export | Web Audio, `OfflineAudioContext`, Blob APIs | Schedule audio, resample, and create WAV downloads |
 
@@ -137,7 +137,7 @@ Different optimizations address different waits. Earlier playback, faster total 
 | Replay the completed clip | Skips inference for unchanged text, voice, and speed | Only the current completed clip is cached in memory |
 | Cancel stale requests and retain only the newest pending edit | Prevents an obsolete Auto-play backlog | An active WASM phrase may finish before cancellation is processed |
 
-The Web Worker improves interface responsiveness; it does not make the model intrinsically faster. Graph optimizations are enabled, but their isolated contribution has not been benchmarked. No custom quantization, pruning, distillation, retraining, or GPU acceleration was added to this browser pipeline.
+The Web Worker improves interface responsiveness; it does not make the model intrinsically faster. Graph optimizations are enabled, but their isolated contribution has not been benchmarked. The app uses the original FP32 model without custom quantization, pruning, distillation or retraining. Optional GPU acceleration is described below.
 
 For an initialized engine and a new Auto-play request:
 
@@ -165,9 +165,9 @@ Duration rounding, minimum durations, fixed computation, and quiet-edge shaping 
 
 **Possibly, depending on the model, device, and sentence length. It does not make latency decrease continuously with use.** GPU acceleration can shorten model computation, but initialization, shader preparation, transfers between CPU and GPU, and returning audio to CPU memory add overhead. Short phrases can therefore see little benefit or become slower. Warmed inference must be measured separately from the first run. See [ONNX Runtime WebGPU guidance](https://onnxruntime.ai/docs/tutorials/web/ep-webgpu.html).
 
-The deployed worker currently imports `onnxruntime-web/wasm` and explicitly selects **one-thread WebAssembly CPU**. WebGPU would require its runtime build/assets and execution provider, operator-compatibility checks on the pinned model, and validation on real devices. Text normalization, eSpeak phonemization, pause shaping, and audio playback would still use their existing paths. ONNX's graph-capture optimization additionally requires static shapes and all computing kernels on WebGPU; the current variable-length speech pipeline does not establish those prerequisites. See [performance diagnosis](https://onnxruntime.ai/docs/tutorials/web/performance-diagnosis.html).
+The app includes **Use GPU acceleration (experimental)**. CPU remains the default. Selecting GPU starts a separate worker importing `onnxruntime-web/webgpu`, with the matching ORT 1.29.0 Asyncify assets and `['webgpu', 'wasm']` providers. Both workers share `lib/tts-engine.ts`, including the original model, normalization, phonemization and audio shaping. Unsupported operations can run on WASM; unavailable hardware and recoverable GPU errors fall back to a CPU session. The UI reports when CPU fallback is active.
 
-**WebGPU is not enabled or benchmarked in the eight-voice results below.** Those results compare voice latency within the same current CPU pipeline. Adding WebGPU would be a separate implementation and controlled CPU-versus-GPU experiment; no speedup percentage is assumed.
+The new [WebGPU benchmark report](benchmark-results/webgpu-20260909/REPORT.md) contains paired CPU/GPU tables for all eight voices, text-length comparisons, raw timings, GPU execution evidence, recovery checks and limitations. Its benchmark speed is **1.2x**. The older eight-voice and CPU optimization tables below are historical CPU-only results. Graph capture remains disabled because this speech model uses variable shapes and CPU operations; see [performance diagnosis](https://onnxruntime.ai/docs/tutorials/web/performance-diagnosis.html).
 
 ## More natural speech delivery
 
@@ -301,7 +301,7 @@ An additional **9 September 2026** experiment ran the original Kural input and a
 
 Native totals include text/phoneme preparation, local subprocess transport, inference, shaping and complete PCM assembly. They exclude startup/warmup, HTTP/internet transfer, codec encoding and playback. The slowest request left only **107 ms** under the target; **33/80** exceeded the proposed 1,300 ms inference budget. A 41-word passage took **4.623 s for Bella** and **3.406 s for Jasper** at the median.
 
-**These are historical local feasibility measurements.** The subsequent HTTP prototype did not sustain the two-second constraint; see the latest API results below. The prototype now includes a resident native service, Vercel-compatible proxy, server worker and explicit browser fallback. The public demo still uses browser WASM; no WebGPU was added and the prototype has not been deployed. Read the [full native feasibility report and raw trials](benchmark-results/native-cpu-feasibility-20260909/REPORT.md).
+**These are historical local feasibility measurements.** The subsequent HTTP prototype did not sustain the two-second constraint; see the latest API results below. The prototype now includes a resident native service, Vercel-compatible proxy, server worker and explicit browser fallback. The native prototype is not enabled on the public demo. WebGPU was evaluated separately in the report linked above. Read the [full native feasibility report and raw trials](benchmark-results/native-cpu-feasibility-20260909/REPORT.md).
 
 ### Native CPU API: implemented locally, release gate failed
 
@@ -454,7 +454,9 @@ kural-tts/
 ├── voice-lab/                 Browser application
 │   ├── app/                  Interface, styling, and metadata
 │   ├── lib/
-│   │   ├── tts.worker.ts     Model loading and ONNX inference
+│   │   ├── tts.worker.ts     CPU worker entry point
+│   │   ├── webgpu.worker.ts  Optional GPU worker entry point
+│   │   ├── tts-engine.ts     Shared model loading, inference and CPU fallback
 │   │   ├── text.ts           English normalization and phrase planning
 │   │   ├── phonemes.ts       Punctuation-preserving phonemization
 │   │   ├── prosody.ts        Silence guards, pauses, and audio ramps
