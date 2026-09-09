@@ -19,7 +19,7 @@ const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: 'Kural TTS',
-  description: 'Give your words a voice with Kural TTS. Create and download speech directly in your browser.',
+  description: 'Give your words a voice with Kural TTS. Create and download speech with eight voices.',
   openGraph: {
     title: 'Kural TTS',
     description: 'Give your words a voice.',

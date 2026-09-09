@@ -1,13 +1,28 @@
 import { test, expect } from '@playwright/test';
 import { readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { createHash } from 'node:crypto';
 
 test('single-card demo renders and plays real browser speech',async({page,context})=>{
+  // Optional pinned fixtures isolate UI/inference checks from asset-host availability.
+  // Without this explicit setting, this test still exercises real model downloads.
+  if(process.env.KURAL_TEST_MODEL_DIR){
+    const expected:Record<string,string>={
+      'kitten_tts_nano_v0_8.onnx':'320564d2615f235de972ca27a7f39551c94185cfa24ca85b07a29084135f1e5e',
+      'voices.npz':'8aa7cee235abb0739cb51e6559685f65a4dacd95568833d05699b1633f519b3f',
+    };
+    for(const [filename,sha256] of Object.entries(expected)){
+      const bytes=await readFile(resolve(process.env.KURAL_TEST_MODEL_DIR,filename));
+      expect(createHash('sha256').update(bytes).digest('hex')).toBe(sha256);
+      await context.route('https://huggingface.co/KittenML/kitten-tts-nano-0.8/resolve/7a1db645b1f3ab9420761d87428e042b9cec3f26/'+filename,route=>route.fulfill({contentType:'application/octet-stream',headers:{'Access-Control-Allow-Origin':'*'},body:bytes}));
+    }
+  }
   await context.grantPermissions(['clipboard-read','clipboard-write']);
   await page.addInitScript(()=>{
-    const audit={workers:0,generations:[] as {job?:string;text?:string}[]};Object.assign(window,{__speechAudit:audit});
+    const audit={workers:0,generations:[] as {job?:string;text?:string}[],engine:null as {threads:number;isolated:boolean}|null};Object.assign(window,{__speechAudit:audit});
     const NativeWorker=window.Worker;
     window.Worker=class extends NativeWorker {
-      constructor(...args:ConstructorParameters<typeof Worker>){super(...args);audit.workers++;}
+      constructor(...args:ConstructorParameters<typeof Worker>){super(...args);audit.workers++;this.addEventListener('message',({data})=>{if(data.type==='ready')audit.engine=data.info;});}
       postMessage(message:unknown,options?:Transferable[]|StructuredSerializeOptions){
         const data=message as {type?:string;job?:string;text?:string};
         if(data?.type==='generate')audit.generations.push({job:data.job,text:data.text});
@@ -15,7 +30,7 @@ test('single-card demo renders and plays real browser speech',async({page,contex
       }
     };
   });
-  const audit=()=>page.evaluate(()=>(window as unknown as {__speechAudit:{workers:number;generations:{job:string;text:string}[]}}).__speechAudit);
+  const audit=()=>page.evaluate(()=>(window as unknown as {__speechAudit:{workers:number;generations:{job:string;text:string}[];engine:{threads:number;isolated:boolean}|null}}).__speechAudit);
   const requests:{method:string;url:string}[]=[];
   context.on('request',request=>{const url=new URL(request.url());requests.push({method:request.method(),url:url.origin+url.pathname});});
   const errors:string[]=[];page.on('pageerror',e=>{errors.push(e.message);console.log('Page error:',e.message);});
@@ -24,8 +39,11 @@ test('single-card demo renders and plays real browser speech',async({page,contex
   await expect(page.getByText(/WebGPU|comparison|benchmark|blind listening|Sponsor|GitHub|Piper/i)).toHaveCount(0);
   await expect(page.getByTestId('word-count')).toHaveText('39');
   await expect(page.getByTestId('character-count')).toHaveText('215');
-  await expect(page.getByRole('button',{name:'Play',exact:true}).or(page.getByRole('alert'))).toBeVisible({timeout:240000});
+  // Next.js also exposes a route-announcer alert outside the application.
+  await expect(page.getByRole('button',{name:'Play',exact:true}).or(page.locator('main').getByRole('alert'))).toBeVisible({timeout:240000});
   await expect(page.getByRole('button',{name:'Play',exact:true})).toBeEnabled();
+  expect(await page.evaluate(()=>crossOriginIsolated)).toBe(true);
+  expect((await audit()).engine).toMatchObject({threads:1,isolated:true});
   const loadedWorkers=(await audit()).workers;
   await page.screenshot({path:'test-results/demo-desktop.png',fullPage:true});
   await page.getByRole('button',{name:'Copy text',exact:true}).click();
@@ -64,7 +82,7 @@ test('single-card demo renders and plays real browser speech',async({page,contex
   await page.getByLabel('Text to speak').fill('');
   await expect(page.getByRole('button',{name:'Download Audio'})).toBeDisabled();
   await page.getByRole('button',{name:'Play',exact:true}).click();
-  await expect(page.getByRole('alert')).toContainText('Enter some text');
+  await expect(page.locator('main').getByRole('alert')).toContainText('Enter some text');
   await context.setOffline(false);
   await page.getByLabel('Text to speak').fill('A little story begins with a single word.');
   await page.getByRole('button',{name:'Play',exact:true}).click();
@@ -113,4 +131,44 @@ test('single-card demo renders and plays real browser speech',async({page,contex
   await page.screenshot({path:'test-results/demo-mobile.png',fullPage:true});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   expect(errors).toEqual([]);
+});
+
+test('a page without isolation falls back to one thread and generates fresh speech',async({page,context})=>{
+  await page.route('**/__fallback_check',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>CPU fallback check</title>'}));
+  await page.goto('/__fallback_check');
+  expect(await page.evaluate(()=>crossOriginIsolated)).toBe(false);
+  const engine=await page.evaluate(async()=>{
+    const worker=new Worker('/engine/tts.worker.js',{type:'module'});
+    Object.assign(window,{fallbackWorker:worker});
+    return await new Promise<{threads:number;isolated:boolean}>((resolve,reject)=>{
+      worker.onerror=event=>reject(new Error(event.message));
+      worker.onmessage=({data})=>{
+        if(data.type==='ready')resolve(data.info);
+        if(data.type==='error')reject(new Error(data.message));
+      };
+      worker.postMessage({type:'load',threads:4});
+    });
+  });
+  expect(engine).toMatchObject({threads:1,isolated:false});
+  await context.setOffline(true);
+  const audio=await page.evaluate(async()=>{
+    const worker=(window as unknown as {fallbackWorker:Worker}).fallbackWorker;
+    return await new Promise<{samples:number;finite:boolean;peak:number;chunks:number}>((resolve,reject)=>{
+      let chunks=0;
+      worker.onmessage=({data})=>{
+        if(data.type==='error'){worker.terminate();reject(new Error(data.message));}
+        if(data.type==='chunk')chunks++;
+        if(data.type==='complete'){
+          let peak=0;for(const sample of data.pcm)peak=Math.max(peak,Math.abs(sample));
+          const result={samples:data.pcm.length,finite:data.pcm.every(Number.isFinite),peak,chunks};
+          worker.terminate();resolve(result);
+        }
+      };
+      worker.postMessage({type:'generate',job:'fallback',text:'Are you coming? Please wait for me.',voice:'Luna',speed:1});
+    });
+  });
+  expect(audio.finite).toBe(true);
+  expect(audio.samples).toBeGreaterThan(24000);
+  expect(audio.peak).toBeGreaterThan(0.001);
+  expect(audio.chunks).toBeGreaterThan(1);
 });

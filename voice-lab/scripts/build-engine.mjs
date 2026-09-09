@@ -7,3 +7,4 @@ await build({
   define:{'process.versions.node':'undefined'},
   legalComments:'eof',logLevel:'info',
 });
+await build({entryPoints:['lib/native.worker.ts'],outfile:'public/engine/native.worker.js',bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true,legalComments:'eof',logLevel:'info'});

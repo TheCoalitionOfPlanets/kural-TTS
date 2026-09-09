@@ -1,7 +1,7 @@
-// Measure the unmodified production worker with one sentence and every voice.
+// Measure complete worker synthesis, without replay caching or audio playback.
 import { chromium } from '@playwright/test';
 import { parseArgs } from 'node:util';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import os from 'node:os';
@@ -9,19 +9,36 @@ import { median } from '../lib/audio.ts';
 
 const { values } = parseArgs({ options: {
   url: { type: 'string', default: 'http://localhost:3000' },
-  output: { type: 'string', default: 'test-results/voices' },
+  backend: { type: 'string', default: 'browser' },
+  output: { type: 'string', default: 'outputs/benchmarks/voices' },
   repeats: { type: 'string', default: '5' },
   seed: { type: 'string', default: '20260909' },
+  threads: { type: 'string' },
+  voices: { type: 'string' },
+  sentence: { type: 'string' },
+  profile: { type: 'boolean', default: false },
+  audio: { type: 'boolean', default: false },
+  model: { type: 'string' },
+  'no-spinning': { type: 'boolean', default: false },
+  'enforce-gate': { type: 'boolean', default: false },
 } });
 const repeats = Number(values.repeats);
+if(!['browser','native'].includes(values.backend))throw new Error('Use browser or native backend.');
+const native=values.backend==='native';
+if(native&&(values.model||values['no-spinning']))throw new Error('Configure model and spinning on the native service before benchmarking.');
+const workerPath=native?'/engine/native.worker.js':'/engine/tts.worker.js';
 const seed = Number(values.seed);
+const threads = values.threads === undefined ? undefined : Number(values.threads);
+if (threads !== undefined && (!Number.isInteger(threads) || threads < 1 || threads > 8)) throw new Error('Use 1 to 8 threads.');
 if (!Number.isInteger(repeats) || repeats < 3 || repeats > 20) throw new Error('Use 3 to 20 repeats.');
 if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) throw new Error('Seed must be an unsigned 32-bit integer.');
 const origin = new URL(values.url).origin;
 const output = resolve(values.output);
 await mkdir(output, { recursive: true });
-const sentence = 'The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.';
-const voices = ['Bella', 'Jasper', 'Luna', 'Bruno', 'Rosie', 'Hugo', 'Kiki', 'Leo'];
+const sentence = values.sentence ?? 'The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.';
+const allVoices = ['Bella', 'Jasper', 'Luna', 'Bruno', 'Rosie', 'Hugo', 'Kiki', 'Leo'];
+const voices = values.voices?.split(',') ?? allVoices;
+if (!voices.length || new Set(voices).size !== voices.length || voices.some(voice => !allVoices.includes(voice))) throw new Error('Select unique available voices.');
 let randomState = seed;
 function shuffle(items) {
   const shuffled = [...items];
@@ -34,23 +51,27 @@ function shuffle(items) {
 }
 const memorySample = () => ({ freeBytes: os.freemem(), sampledAt: new Date().toISOString() });
 const result = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   startedAt: new Date().toISOString(),
   sourceUrl: origin,
+  backend:values.backend,
   sentence,
   voices,
   repeats,
   seed,
   speed: 1,
   warmupsPerVoice: 1,
+  requestedThreads: threads ?? (native?'service configuration':'default'),
+  profiling: values.profile,
+  requestedAllowSpinning: native?'service configuration':!values['no-spinning'],
   methodology: {
-    pipeline: 'Unmodified current production worker; no original-pipeline or WebGPU comparison.',
+    pipeline: native?'Browser native worker -> same-origin API proxy -> persistent native CPU service -> complete decoded PCM. No WebGPU.':'Worker served by sourceUrl, identified by SHA256; requested CPU threads recorded separately. No WebGPU.',
     firstMs: 'Request postMessage to first processed PCM chunk received on the page.',
     totalMs: 'Request postMessage to complete joined PCM received on the page.',
     excluded: ['Model download and initialization', 'Session and per-voice warmups', 'Audio playback and device latency', 'WAV encoding', 'Post-timing audio validation'],
     order: 'One shuffled warmup round, then shuffled voice order within each measured round, using a seeded PRNG.',
     concurrency: 'One resident worker and ONNX session; one request at a time; no UI worker or live playback.',
-    networking: 'Browser networking disabled after engine initialization.',
+    networking: native?'Networking remains enabled; includes HTTP transport through the supplied frontend URL.':'Browser networking disabled after engine initialization.',
     interpretation: 'Repeated runs of one sentence describe this device/run; not a general voice ranking or naturalness score. RTF depends on voice duration.',
   },
   environment: {
@@ -64,15 +85,40 @@ const result = {
   trials: [],
 };
 const checkpoint = () => writeFile(resolve(output, 'benchmark.json'), JSON.stringify(result, null, 2) + '\n');
+const summarize = () => voices.map(voice => {
+  const trials = result.trials.filter(trial => trial.voice === voice);
+  if (!trials.length) return {voice,trials:0};
+  const totals = trials.map(trial => trial.totalMs).sort((a,b)=>a-b);
+  return {voice,trials:trials.length,
+    firstMs:median(trials.map(trial=>trial.firstMs)),totalMs:median(totals),
+    totalMinMs:totals[0],totalMaxMs:totals.at(-1),totalP95Ms:totals[Math.ceil(totals.length*0.95)-1],
+    durationSeconds:median(trials.map(trial=>trial.durationSeconds)),rtf:median(trials.map(trial=>trial.rtf)),
+    chunkCounts:[...new Set(trials.map(trial=>trial.chunkCount))],
+  };
+});
 const browser = await chromium.launch();
 try {
   const context = await browser.newContext();
+  if (values.model) {
+    const modelBytes = await readFile(resolve(values.model));
+    result.modelOverride = { file: values.model, sha256: createHash('sha256').update(modelBytes).digest('hex'), bytes: modelBytes.length };
+    await context.route('https://huggingface.co/KittenML/kitten-tts-nano-0.8/resolve/7a1db645b1f3ab9420761d87428e042b9cec3f26/kitten_tts_nano_v0_8.onnx', route => route.fulfill({
+      contentType: 'application/octet-stream', body: modelBytes,
+      headers: { 'Access-Control-Allow-Origin': origin },
+    }));
+  }
   const page = await context.newPage();
+  const rootResponse = await context.request.get(origin);
+  const rootHeaders = rootResponse.headers();
+  const isolationHeaders = Object.fromEntries(['cross-origin-opener-policy', 'cross-origin-embedder-policy']
+    .filter(name => rootHeaders[name]).map(name => [name, rootHeaders[name]]));
+  result.environment.isolationHeaders = isolationHeaders;
   await page.route('**/__voice_benchmark', route => route.fulfill({
+    headers: isolationHeaders,
     contentType: 'text/html', body: '<!doctype html><title>Kural voice benchmark</title>',
   }));
   await page.goto(origin + '/__voice_benchmark');
-  const workerResponse = await context.request.get(origin + '/engine/tts.worker.js');
+  const workerResponse = await context.request.get(origin + workerPath);
   if (!workerResponse.ok()) throw new Error('Production worker download failed: ' + workerResponse.status());
   const workerBytes = await workerResponse.body();
   result.workerSha256 = createHash('sha256').update(workerBytes).digest('hex');
@@ -84,8 +130,8 @@ try {
     crossOriginIsolated,
   }));
   console.log('Loading production worker', result.workerSha256);
-  result.engine = await page.evaluate(async () => {
-    const worker = new Worker('/engine/tts.worker.js', { type: 'module' });
+  result.engine = await page.evaluate(async ({threads,allowSpinning,workerPath}) => {
+    const worker = new Worker(workerPath, { type: 'module' });
     window.benchmarkWorker = worker;
     return await new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error('Engine load timed out')), 300000);
@@ -94,13 +140,14 @@ try {
         if (data.type === 'ready') { clearTimeout(timer); resolve(data.info); }
         if (data.type === 'error') { clearTimeout(timer); reject(new Error(data.message)); }
       };
-      worker.postMessage({ type: 'load' });
+      worker.postMessage({ type: 'load', threads, allowSpinning });
     });
-  });
+  }, {threads,allowSpinning:!values['no-spinning'],workerPath});
+  if (threads !== undefined && result.engine.threads !== threads) throw new Error(`Requested ${threads} threads, engine selected ${result.engine.threads}.`);
   console.log('Ready', JSON.stringify(result.engine));
-  await context.setOffline(true);
-  async function measure(voice) {
-    return await page.evaluate(async ({ voice, text }) => {
+  if(!native)await context.setOffline(true);
+  async function measure(voice, captureAudio = false) {
+    return await page.evaluate(async ({ voice, text, profile, captureAudio }) => {
       const worker = window.benchmarkWorker;
       const job = crypto.randomUUID();
       return await new Promise((resolve, reject) => {
@@ -131,18 +178,33 @@ try {
               reject(new Error('No valid speech returned: ' + voice)); return;
             }
             const durationSeconds = pcm.length / 24000;
+            let audioBase64;
+            if (captureAudio) {
+              const bytes = new Uint8Array(pcm.buffer, pcm.byteOffset, pcm.byteLength);
+              const parts = [];
+              for (let i = 0; i < bytes.length; i += 8192) parts.push(String.fromCharCode(...bytes.subarray(i, i + 8192)));
+              audioBase64 = btoa(parts.join(''));
+            }
             resolve({ voice, firstMs, totalMs, durationSeconds, rtf: totalMs / (1000 * durationSeconds),
-              chunkCount: chunks.length, chunks, samples: pcm.length, peak, rms: Math.sqrt(energy / pcm.length) });
+              chunkCount: chunks.length, chunks, samples: pcm.length, peak, rms: Math.sqrt(energy / pcm.length), timings: data.timings, audioBase64 });
           }
         };
         started = performance.now();
-        worker.postMessage({ type: 'generate', job, text, voice, speed: 1 });
+        worker.postMessage({ type: 'generate', job, text, voice, speed: 1, measure: profile });
       });
-    }, { voice, text: sentence });
+    }, { voice, text: sentence, profile: values.profile, captureAudio });
   }
   for (const voice of shuffle(voices)) {
-    const warmup = await measure(voice);
+    result.activeRequest = {kind:'warmup',voice};
+    const warmup = await measure(voice, values.audio);
+    if (warmup.audioBase64) {
+      const audio = Buffer.from(warmup.audioBase64, 'base64');
+      await writeFile(resolve(output, `${voice}.f32`), audio);
+      warmup.audioSha256 = createHash('sha256').update(audio).digest('hex');
+      delete warmup.audioBase64;
+    }
     result.warmups.push(warmup);
+    delete result.activeRequest;
     console.log('Warmup', voice, Math.round(warmup.totalMs) + ' ms');
     await checkpoint();
   }
@@ -150,31 +212,36 @@ try {
     const order = shuffle(voices);
     result.rounds.push({ round, order });
     for (const voice of order) {
+      result.activeRequest = {kind:'measured',round,voice};
       const trial = await measure(voice);
       result.trials.push({ round, ...trial, memoryAfter: memorySample() });
+      delete result.activeRequest;
       console.log('Trial', round, voice, JSON.stringify({ firstMs: Math.round(trial.firstMs), totalMs: Math.round(trial.totalMs), durationSeconds: trial.durationSeconds }));
       await checkpoint();
     }
   }
-  result.summary = voices.map(voice => {
-    const trials = result.trials.filter(trial => trial.voice === voice);
-    return { voice, trials: trials.length,
-      firstMs: median(trials.map(trial => trial.firstMs)),
-      totalMs: median(trials.map(trial => trial.totalMs)),
-      totalMinMs: Math.min(...trials.map(trial => trial.totalMs)),
-      totalMaxMs: Math.max(...trials.map(trial => trial.totalMs)),
-      durationSeconds: median(trials.map(trial => trial.durationSeconds)),
-      rtf: median(trials.map(trial => trial.rtf)),
-      chunkCounts: [...new Set(trials.map(trial => trial.chunkCount))],
-    };
-  });
+  result.summary = summarize();
   result.finishedAt = new Date().toISOString();
+  result.latencyGate = {
+    targetTotalMs: 2000,
+    allEightVoices: voices.length === allVoices.length,
+    minimumTrialsPerVoice: 5,
+    measuredFailures: result.trials.filter(trial => trial.totalMs >= 2000).length,
+    passed: voices.length === allVoices.length && repeats >= 5 && result.trials.every(trial => trial.totalMs < 2000),
+    scope: 'Complete warmed PCM delivery only; cold start, playback and speech-quality acceptance are separate requirements.',
+  };
   result.environment.memoryAtEnd = memorySample();
   result.status = 'complete';
   await checkpoint();
   console.log(JSON.stringify(result.summary, null, 2));
+  console.log('Latency gate', JSON.stringify(result.latencyGate));
+  if (values['enforce-gate'] && !result.latencyGate.passed) process.exitCode = 2;
 } catch (error) {
   result.status = 'failed';
+  result.finishedAt = new Date().toISOString();
+  result.summary = summarize();
+  result.summaryScope = 'Completed trials only; the activeRequest failed and is not included in timing medians.';
+  result.latencyGate = {targetTotalMs:2000,passed:false,reason:'Benchmark did not complete successfully.'};
   result.error = error instanceof Error ? error.message : String(error);
   await checkpoint();
   throw error;
