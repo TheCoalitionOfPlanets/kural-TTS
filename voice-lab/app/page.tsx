@@ -51,6 +51,8 @@ export default function Home(){
   const [engineVersion,setEngineVersion]=useState(0);
   const [serverMode,setServerMode]=useState(false);
   const [forceBrowser,setForceBrowser]=useState(false);
+  const [gpuAcceleration,setGpuAcceleration]=useState(false);
+  const [accelerationStatus,setAccelerationStatus]=useState('');
   const [autoPlay,setAutoPlay]=useState(false);
   const [liveStreaming,setLiveStreaming]=useState(false);
   const [liveTyping,setLiveTyping]=useState(false);
@@ -147,9 +149,10 @@ export default function Home(){
     }
     if(controller.signal.aborted)return;
     setServerMode(configuration.mode==='native');
-    instance=new Worker(configuration.mode==='native'?'/engine/native.worker.js':'/engine/tts.worker.js',{type:'module'});engine.current=instance;
+    instance=new Worker(configuration.mode==='native'?'/engine/native.worker.js':gpuAcceleration?'/engine/webgpu.worker.js':'/engine/tts.worker.js',{type:'module'});engine.current=instance;
     instance.onmessage=async(event:MessageEvent<WorkerReply>)=>{
       const data=event.data;
+      if(data.type==='ready'||data.type==='backend')setAccelerationStatus(data.info.fallbackReason?'Using CPU fallback':data.info.provider==='WebGPU + WebAssembly'?'GPU acceleration active':'');
       if(data.type==='loading'){setLoading(data.message);setProgress(data.progress);}
       if(data.type==='ready'){readyRef.current=true;setReady(true);setLoading('Ready');setProgress(100);}
       if(data.type==='error'){
@@ -173,7 +176,7 @@ export default function Home(){
     instance.postMessage({type:'load',info:configuration.info});
     })().catch(error=>{if(controller.signal.aborted)return;readyRef.current=false;setReady(false);setError(error instanceof Error?error.message:'The speech engine could not load. Please retry.');});
     return()=>{controller.abort();instance?.terminate();engine.current=null;readyRef.current=false;};
-  },[engineVersion,forceBrowser,pumpLive,queueAudio,requestAuto,saveClip,stop]);
+  },[engineVersion,forceBrowser,gpuAcceleration,pumpLive,queueAudio,requestAuto,saveClip,stop]);
   useEffect(()=>{
     return()=>{
       const stream=live.current;live.current=null;
@@ -279,6 +282,7 @@ export default function Home(){
       <div className="text-meta"><button className="auto-play-toggle" type="button" role="switch" aria-checked={autoPlay} aria-label="Auto-play while typing" disabled={liveStreaming} title="Speak the text after a short typing pause" onClick={toggleAutoPlay}><span className="toggle-track" aria-hidden="true"><span/></span>Auto-play</button><div className="text-counts"><span>Words: <b data-testid="word-count">{words}</b></span><span>Characters: <b data-testid="character-count">{text.length}</b></span></div></div>
       <div className="voice-controls"><div className="control-group"><label htmlFor="voice">Voice:</label><select id="voice" value={voice} disabled={busy} onChange={e=>changeVoice(e.target.value)}>{VOICES.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></div><div className="control-group speed-control"><label htmlFor="speed">Speed:</label><input id="speed" type="range" min="0.5" max="2" step="0.1" value={speed} disabled={busy} onChange={e=>changeSpeed(Number(e.target.value))} aria-valuetext={speed+' times normal speed'}/><output htmlFor="speed">{speed}x</output></div><div className="control-group"><label htmlFor="sample-rate">Sample Rate:</label><select id="sample-rate" value={sampleRate} disabled={busy} onChange={e=>changeSampleRate(Number(e.target.value))}><option value={24000}>24 kHz (Native)</option><option value={44100}>44.1 kHz</option><option value={48000}>48 kHz</option></select></div></div>
       <div className="actions"><button className="play-button" onClick={play} disabled={!ready} aria-label={busy?'Stop playback':ready?'Play':'Loading model'}>{busy?<Square size={19}/>:!ready?<LoaderCircle className="spinner" size={20}/>:<Play size={21}/>}<span>{busy?'Stop':ready?'Play':'Loading…'}</span></button><button className="download-button" disabled={!canDownload} onClick={()=>{if(!clip||!canDownload)return;const anchor=document.createElement('a');anchor.href=clip.url;anchor.download='kural-'+voice.toLowerCase()+'.wav';anchor.click();}}><Download size={19}/>Download Audio</button><span className={ready&&!busy&&!autoRequest?'sr-only':'playback-status'} role="status" data-testid="engine-status">{!ready?`${loading} ${progress}%`:liveStreaming?(liveTyping?(phase==='generating'?'Typing and preparing audio…':'Typing and streaming…'):'Finishing the streamed audio…'):phase==='generating'?'Preparing your audio…':phase==='playing'?'Playing…':autoRequest?'Waiting for a typing pause…':'Ready'}</span></div>
+      {!serverMode&&<p className="service-note"><label><input type="checkbox" checked={gpuAcceleration} onChange={event=>{setGpuAcceleration(event.target.checked);setAccelerationStatus('');setClip(null);retry();}}/> Use GPU acceleration (experimental)</label>{gpuAcceleration&&ready&&<span role="status"> · {accelerationStatus}</span>}</p>}
       {serverMode&&<p className="service-note">Speech is generated on the server and requires an internet connection. <button type="button" onClick={()=>{setForceBrowser(true);retry();}}>Use on-device speech</button></p>}
       {error&&<p className="error-message" role="alert">{error}{!ready&&<button onClick={retry}>Retry</button>}</p>}
     </section></main>
