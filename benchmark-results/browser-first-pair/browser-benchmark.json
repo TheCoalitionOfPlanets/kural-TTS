@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-09-08T06:39:34.797Z",
+  "engine": {
+    "model": "KittenML/kitten-tts-nano-0.8",
+    "revision": "7a1db645b1f3ab9420761d87428e042b9cec3f26",
+    "provider": "WebAssembly CPU",
+    "threads": 1,
+    "sampleRate": 24000,
+    "loadMs": 13826.20000000298,
+    "cached": false,
+    "warmed": true
+  },
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+    "logicalProcessors": 12
+  },
+  "settings": {
+    "id": "aa29334e-5a88-4ecd-8cea-dcfc8a82cbe1",
+    "text": "When I arrived at the station, the platform was unusually quiet and the little coffee shop beside the entrance had already closed for the evening. I checked my ticket and looked at the clock. Had I missed the train?",
+    "voice": "Jasper",
+    "repeats": 1,
+    "live": false,
+    "startedAt": "2026-09-08T06:39:06.963Z"
+  },
+  "measurement": {
+    "firstAudio": "Time until the first PCM chunk is ready in the worker; excludes model loading, playback and device output latency.",
+    "total": "Normalization, phonemization and sequential model generation; WAV encoding excluded.",
+    "order": "Randomized per pair; shared warmed session; one WASM thread.",
+    "baseline": "Browser adaptation of original sentence strategy, not an exact Python runtime benchmark.",
+    "quality": "One subjective preference for this pair. No MOS or general quality score is inferred."
+  },
+  "results": {
+    "original": {
+      "firstMs": 9498.89999999106,
+      "totalMs": 13857.70000000298,
+      "duration": 13.95,
+      "rtf": 0.9933835125450166,
+      "trials": [
+        {
+          "mode": "original",
+          "repeat": 1,
+          "firstMs": 9498.89999999106,
+          "totalMs": 13857.70000000298,
+          "duration": 13.95,
+          "rtf": 0.9933835125450166,
+          "chunkCount": 3,
+          "queueGapMs": 0,
+          "text": "when i arrived at the station, the platform was unusually quiet and the little coffee shop beside the entrance had already closed for the evening. i checked my ticket and looked at the clock. had i missed the train?",
+          "chunks": [
+            "when i arrived at the station, the platform was unusually quiet and the little coffee shop beside the entrance had already closed for the evening.",
+            "i checked my ticket and looked at the clock.",
+            "had i missed the train?"
+          ]
+        }
+      ]
+    },
+    "enhanced": {
+      "firstMs": 3894.7000000029802,
+      "totalMs": 13412,
+      "duration": 14.18,
+      "rtf": 0.9458392101551482,
+      "trials": [
+        {
+          "mode": "enhanced",
+          "repeat": 1,
+          "firstMs": 3894.7000000029802,
+          "totalMs": 13412,
+          "duration": 14.18,
+          "rtf": 0.9458392101551482,
+          "chunkCount": 4,
+          "queueGapMs": 1647.2999999970207,
+          "text": "When I arrived at the station, the platform was unusually quiet and the little coffee shop beside the entrance had already closed for the evening. I checked my ticket and looked at the clock. Had I missed the train?",
+          "chunks": [
+            "When I arrived at the station, the platform was unusually quiet,",
+            "and the little coffee shop beside the entrance had already closed for the evening.",
+            "I checked my ticket and looked at the clock.",
+            "Had I missed the train?"
+          ]
+        }
+      ]
+    }
+  },
+  "listeningVote": null
+}

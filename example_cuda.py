@@ -18,7 +18,6 @@ text ="""One day, a little girl named Lily found a needle in her room. She knew 
 voice = 'Bruno'
 
 
-
 audio = m.generate(text=text, voice=voice )
 
 # Save the audio
