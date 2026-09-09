@@ -1,0 +1,591 @@
+{
+  "native": {
+    "workers": 1,
+    "engine": {
+      "model": "KittenML/kitten-tts-nano-0.8",
+      "revision": "7a1db645b1f3ab9420761d87428e042b9cec3f26",
+      "modelSha256": "320564d2615f235de972ca27a7f39551c94185cfa24ca85b07a29084135f1e5e",
+      "voicesSha256": "8aa7cee235abb0739cb51e6559685f65a4dacd95568833d05699b1633f519b3f",
+      "provider": "Native CPU",
+      "threads": 4,
+      "spinning": false,
+      "sampleRate": 24000,
+      "loadMs": 6908.6237,
+      "sessionLoadMs": 1324.0067000006093,
+      "cached": true,
+      "warmed": true,
+      "voices": [
+        "Bella",
+        "Jasper",
+        "Luna",
+        "Bruno",
+        "Rosie",
+        "Hugo",
+        "Kiki",
+        "Leo"
+      ],
+      "runtime": "1.29.0"
+    },
+    "requests": [
+      {
+        "text": "Welcome!",
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome!",
+        "at": 611.6550000011921,
+        "continuation": true
+      },
+      {
+        "text": "The morning light",
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light",
+        "at": 1339.769999999553,
+        "continuation": true
+      },
+      {
+        "text": "fills the garden with",
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with",
+        "at": 2043.925000000745,
+        "continuation": true
+      },
+      {
+        "text": "warmth.",
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle",
+        "at": 2661.625,
+        "continuation": true
+      },
+      {
+        "text": "A gentle breeze moves through the",
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the",
+        "at": 3656.3800000008196,
+        "continuation": true
+      },
+      {
+        "text": "trees,",
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing",
+        "at": 4350.714999999851,
+        "continuation": true
+      },
+      {
+        "text": "and birds sing above the quiet",
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet",
+        "at": 5108.5649999994785,
+        "continuation": true
+      },
+      {
+        "text": "path.",
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a",
+        "at": 5839.6699999999255,
+        "continuation": true
+      },
+      {
+        "text": "We take a moment to listen,",
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen,",
+        "at": 6409.515000000596,
+        "continuation": true
+      },
+      {
+        "text": "then follow the path toward the",
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the",
+        "at": 7824.5600000005215,
+        "continuation": true
+      },
+      {
+        "text": "river.",
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound",
+        "at": 8604.84500000067,
+        "continuation": true
+      },
+      {
+        "text": "Every small sound becomes part of",
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of",
+        "at": 9289.550000000745,
+        "continuation": true
+      },
+      {
+        "text": "the story.",
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each",
+        "at": 10024.685000000522,
+        "continuation": true
+      },
+      {
+        "text": "With each new sentence,",
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence,",
+        "at": 10476.070000000298,
+        "continuation": true
+      },
+      {
+        "text": "the story continues to unfold,",
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues to unfold,",
+        "at": 11411.589999999851,
+        "continuation": true
+      },
+      {
+        "text": "one word at a time.",
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues to unfold, one word at a time.",
+        "at": 12441.25500000082,
+        "continuation": false
+      }
+    ],
+    "cancels": [],
+    "chunks": [
+      {
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The",
+        "at": 970.7000000011176
+      },
+      {
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden",
+        "at": 1870.035000000149
+      },
+      {
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle",
+        "at": 2661.1150000002235
+      },
+      {
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves",
+        "at": 3192.0649999994785
+      },
+      {
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing",
+        "at": 4349.720000000671
+      },
+      {
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the",
+        "at": 4857.730000000447
+      },
+      {
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a",
+        "at": 5839.089999999851
+      },
+      {
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to",
+        "at": 6263.280000001192
+      },
+      {
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the",
+        "at": 7049.179999999702
+      },
+      {
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound",
+        "at": 8603.915000000969
+      },
+      {
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part",
+        "at": 8990.425000000745
+      },
+      {
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each",
+        "at": 10023.910000000149
+      },
+      {
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence,",
+        "at": 10475.564999999478
+      },
+      {
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues",
+        "at": 11025.415000000969
+      },
+      {
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues to unfold, one word at a",
+        "at": 12258.63000000082
+      },
+      {
+        "job": "bbc30967-f880-4f14-b8c8-947901302f78",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues to unfold, one word at a time.",
+        "at": 13195.044999999925
+      }
+    ],
+    "starts": [
+      {
+        "at": 0.127,
+        "duration": 1.265,
+        "visible": "Welcome! The",
+        "wall": 986.5250000003725,
+        "signal": 1043.1916666670393
+      },
+      {
+        "at": 1.392,
+        "duration": 1.365,
+        "visible": "Welcome! The morning light fills the garden",
+        "wall": 2248.8266666668155,
+        "signal": 2327.535000000149
+      },
+      {
+        "at": 2.7569999999999997,
+        "duration": 1.64,
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle",
+        "wall": 3615.798333333184,
+        "signal": 3676.5899999998505
+      },
+      {
+        "at": 4.396999999999999,
+        "duration": 1.15,
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves",
+        "wall": 5258.803333334003,
+        "signal": 5312.636666667336
+      },
+      {
+        "at": 5.546999999999999,
+        "duration": 2.045,
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing",
+        "wall": 6403.90666666689,
+        "signal": 6520.78166666689
+      },
+      {
+        "at": 7.591999999999999,
+        "duration": 1.11,
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the",
+        "wall": 8449.974999999626,
+        "signal": 8561.18333333296
+      },
+      {
+        "at": 8.701999999999998,
+        "duration": 1.89,
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a",
+        "wall": 9560.106666666143,
+        "signal": 9629.106666666143
+      },
+      {
+        "at": 10.591999999999999,
+        "duration": 1.09,
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to",
+        "wall": 11442.146666667113,
+        "signal": 11508.43833333378
+      },
+      {
+        "at": 11.681999999999999,
+        "duration": 1.785,
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the",
+        "wall": 12539.505000000818,
+        "signal": 12583.546666667484
+      },
+      {
+        "at": 13.466999999999999,
+        "duration": 2.165,
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound",
+        "wall": 14316.803333334003,
+        "signal": 14373.511666667337
+      },
+      {
+        "at": 15.631999999999998,
+        "duration": 1.045,
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part",
+        "wall": 16489.361666666962,
+        "signal": 16566.736666666962
+      },
+      {
+        "at": 16.677,
+        "duration": 2.32,
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each",
+        "wall": 17527.956666667633,
+        "signal": 17596.2483333343
+      },
+      {
+        "at": 18.997,
+        "duration": 1.36,
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence,",
+        "wall": 19851.481666666143,
+        "signal": 19912.731666666143
+      },
+      {
+        "at": 20.357,
+        "duration": 1.765,
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues",
+        "wall": 21212.1233333343,
+        "signal": 21278.9983333343
+      },
+      {
+        "at": 22.122,
+        "duration": 2.535,
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues to unfold, one word at a",
+        "wall": 22978.268333333857,
+        "signal": 23031.310000000525
+      },
+      {
+        "at": 24.657,
+        "duration": 1.915,
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues to unfold, one word at a time.",
+        "wall": 25510.981666666146,
+        "signal": 25556.273333332814
+      }
+    ],
+    "samples": 634680,
+    "finite": true,
+    "sha256": "91ced7b25fdd9cf3b481614b28f0ddcedd0cf08ec959e14dd4fdab72f624c346",
+    "latency": {
+      "firstWordToRequestMs": 0.8000000007450581,
+      "clickToFirstPcmMs": 365.5200000014156,
+      "clickToScheduledAudioMs": 381.34500000067055,
+      "clickToFirstSignalMs": 438.0116666673373,
+      "maxQueueGapMs": 1.7763568394002505e-12
+    }
+  },
+  "wasm": {
+    "workers": 1,
+    "engine": {
+      "model": "KittenML/kitten-tts-nano-0.8",
+      "revision": "7a1db645b1f3ab9420761d87428e042b9cec3f26",
+      "provider": "WebAssembly CPU",
+      "threads": 1,
+      "sampleRate": 24000,
+      "loadMs": 5014.144999999553,
+      "cached": false,
+      "warmed": true,
+      "isolated": true
+    },
+    "requests": [
+      {
+        "text": "Welcome!",
+        "job": "bbbc2baa-dfb9-454e-bbb3-2338663333b5",
+        "visible": "Welcome!",
+        "at": 6340.230000000447,
+        "continuation": true
+      },
+      {
+        "text": "The morning light fills the garden",
+        "job": "bbbc2baa-dfb9-454e-bbb3-2338663333b5",
+        "visible": "Welcome! The morning light fills the garden",
+        "at": 7602.1850000005215,
+        "continuation": true
+      },
+      {
+        "text": "with warmth.",
+        "job": "bbbc2baa-dfb9-454e-bbb3-2338663333b5",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing",
+        "at": 10131.455000000075,
+        "continuation": true
+      },
+      {
+        "text": "A gentle breeze moves through the trees,",
+        "job": "bbbc2baa-dfb9-454e-bbb3-2338663333b5",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a",
+        "at": 11609.115000000224,
+        "continuation": true
+      },
+      {
+        "text": "and birds sing above the quiet path.",
+        "job": "bbbc2baa-dfb9-454e-bbb3-2338663333b5",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes",
+        "at": 14520.599999999627,
+        "continuation": true
+      },
+      {
+        "text": "We take a moment to listen,",
+        "job": "bbbc2baa-dfb9-454e-bbb3-2338663333b5",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new",
+        "at": 17208.640000000596,
+        "continuation": true
+      },
+      {
+        "text": "then follow the path toward the river.",
+        "job": "bbbc2baa-dfb9-454e-bbb3-2338663333b5",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues to unfold,",
+        "at": 19412.009999999776,
+        "continuation": true
+      },
+      {
+        "text": "Every small sound becomes part of the story.",
+        "job": "bbbc2baa-dfb9-454e-bbb3-2338663333b5",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues to unfold, one word at a time.",
+        "at": 21858.22000000067,
+        "continuation": true
+      },
+      {
+        "text": "With each new sentence,",
+        "job": "bbbc2baa-dfb9-454e-bbb3-2338663333b5",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues to unfold, one word at a time.",
+        "at": 24925.144999999553,
+        "continuation": true
+      },
+      {
+        "text": "the story continues to unfold,",
+        "job": "bbbc2baa-dfb9-454e-bbb3-2338663333b5",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues to unfold, one word at a time.",
+        "at": 26846.019999999553,
+        "continuation": true
+      },
+      {
+        "text": "one word at a time.",
+        "job": "bbbc2baa-dfb9-454e-bbb3-2338663333b5",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues to unfold, one word at a time.",
+        "at": 29398.40499999933,
+        "continuation": false
+      }
+    ],
+    "cancels": [],
+    "chunks": [
+      {
+        "job": "bbbc2baa-dfb9-454e-bbb3-2338663333b5",
+        "visible": "Welcome! The morning light fills the garden",
+        "at": 7600.3849999997765
+      },
+      {
+        "job": "bbbc2baa-dfb9-454e-bbb3-2338663333b5",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing",
+        "at": 10130.88000000082
+      },
+      {
+        "job": "bbbc2baa-dfb9-454e-bbb3-2338663333b5",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a",
+        "at": 11608.679999999702
+      },
+      {
+        "job": "bbbc2baa-dfb9-454e-bbb3-2338663333b5",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes",
+        "at": 14520.080000000075
+      },
+      {
+        "job": "bbbc2baa-dfb9-454e-bbb3-2338663333b5",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new",
+        "at": 17207.33999999985
+      },
+      {
+        "job": "bbbc2baa-dfb9-454e-bbb3-2338663333b5",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues to unfold,",
+        "at": 19411.400000000373
+      },
+      {
+        "job": "bbbc2baa-dfb9-454e-bbb3-2338663333b5",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues to unfold, one word at a time.",
+        "at": 21857.675000000745
+      },
+      {
+        "job": "bbbc2baa-dfb9-454e-bbb3-2338663333b5",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues to unfold, one word at a time.",
+        "at": 24924.634999999776
+      },
+      {
+        "job": "bbbc2baa-dfb9-454e-bbb3-2338663333b5",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues to unfold, one word at a time.",
+        "at": 26845.199999999255
+      },
+      {
+        "job": "bbbc2baa-dfb9-454e-bbb3-2338663333b5",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues to unfold, one word at a time.",
+        "at": 29397.72000000067
+      },
+      {
+        "job": "bbbc2baa-dfb9-454e-bbb3-2338663333b5",
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues to unfold, one word at a time.",
+        "at": 31335.789999999106
+      }
+    ],
+    "starts": [
+      {
+        "at": 1.0496666666666665,
+        "duration": 1.265,
+        "visible": "Welcome! The morning light fills the garden",
+        "wall": 7616.4550000000745,
+        "signal": 7673.1633333334075
+      },
+      {
+        "at": 3.577666666666667,
+        "duration": 2.09,
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing",
+        "wall": 10146.140000000596,
+        "signal": 10199.265000000596
+      },
+      {
+        "at": 5.667666666666667,
+        "duration": 1.27,
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a",
+        "wall": 12241.910000000149,
+        "signal": 12303.243333333483
+      },
+      {
+        "at": 7.956333333333333,
+        "duration": 2.585,
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes",
+        "wall": 14535.339999999851,
+        "signal": 14652.214999999851
+      },
+      {
+        "at": 10.649666666666667,
+        "duration": 2.54,
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new",
+        "wall": 17222.585000000894,
+        "signal": 17329.293333334226
+      },
+      {
+        "at": 13.189666666666668,
+        "duration": 1.785,
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues to unfold,",
+        "wall": 19758.77999999933,
+        "signal": 19802.73833333266
+      },
+      {
+        "at": 15.295,
+        "duration": 2.515,
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues to unfold, one word at a time.",
+        "wall": 21873,
+        "signal": 21923.5
+      },
+      {
+        "at": 18.367,
+        "duration": 2.91,
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues to unfold, one word at a time.",
+        "wall": 24939.949999999255,
+        "signal": 24996.616666665923
+      },
+      {
+        "at": 21.277,
+        "duration": 1.765,
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues to unfold, one word at a time.",
+        "wall": 27850.55000000075,
+        "signal": 27917.42500000075
+      },
+      {
+        "at": 23.042,
+        "duration": 2.535,
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues to unfold, one word at a time.",
+        "wall": 29618.676666666448,
+        "signal": 29671.718333333116
+      },
+      {
+        "at": 25.577,
+        "duration": 1.915,
+        "visible": "Welcome! The morning light fills the garden with warmth. A gentle breeze moves through the trees, and birds sing above the quiet path. We take a moment to listen, then follow the path toward the river. Every small sound becomes part of the story. With each new sentence, the story continues to unfold, one word at a time.",
+        "wall": 32150.353333332885,
+        "signal": 32195.603333332885
+      }
+    ],
+    "samples": 556200,
+    "finite": true,
+    "sha256": "bbd44f638000b93772da1d35c7a7908cacd434cc968e4f0e879585beac217268",
+    "latency": {
+      "firstWordToRequestMs": 1.1349999997764826,
+      "clickToFirstPcmMs": 1268.3499999996275,
+      "clickToScheduledAudioMs": 1284.4199999999255,
+      "clickToFirstSignalMs": 1341.1283333332585,
+      "maxQueueGapMs": 1263.0000000000005
+    }
+  }
+}

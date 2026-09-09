@@ -18,7 +18,7 @@ By default the model runs on the visitor's device, with no Python server, infere
 - **Automatic model loading:** assets load when the page opens and are cached where browser storage is available.
 - **Phrase streaming:** playback begins when the first processed phrase is available, while later phrases are generated.
 - **Auto-play while typing:** an optional 700 ms typing-pause trigger with cancellation and only the newest pending request retained.
-- **Live Streaming demo:** a button inside the text box types a sample paragraph word by word and queues each completed sentence for speech without restarting earlier audio.
+- **Live Streaming demo:** a button inside the text box types a sample paragraph word by word and starts synthesis on the first word, then streams short phrases without restarting earlier audio.
 - **Eight pretrained voices:** Bella, Jasper, Luna, Bruno, Rosie, Hugo, Kiki, and Leo.
 - **Speaking controls:** faster **1.2x default for all eight voices**, adjustable from 0.5x–2x, Stop, replay, and WAV download.
 - **Natural speech preparation:** English text normalization, preserved punctuation and contractions, contextual phrase boundaries, and deliberate pauses.
@@ -202,13 +202,13 @@ An executing WASM phrase may finish before the worker handles cancellation. Its 
 
 ## Live Streaming demo
 
-Select **Live Streaming** inside the text box after the engine is ready. It replaces the current text with a built-in sample paragraph, revealing a word every **200 ms** while the speech queue has room. Typing pauses at a sentence boundary when three sentences are outstanding and resumes as synthesis catches up. Each completed sentence is submitted once to the already loaded speech worker. Incoming words continue appearing while inference and playback run. The selected voice, speed and sample rate apply to the whole stream.
+Select **Live Streaming** inside the text box after the engine is ready. It replaces the current text with a built-in sample paragraph, revealing a word every **200 ms** while the speech queue has room. The first word is submitted immediately. Later words are grouped at punctuation or four available words, with a 300 ms deadline when playback headroom is low. When audio is already queued, batching uses up to eight words and up to 1,200 ms of lookahead to preserve more context; it tightens again as headroom falls. Each request contains at most 12 words. A 24-word backlog pauses typing until synthesis catches up. Incoming words continue appearing while inference and playback run. The selected voice, speed and sample rate apply to the whole stream.
 
-Live Streaming has its own ordered sentence queue. It permits one synthesis request at a time and retains later sentences when inference falls behind typing. It does not send the growing paragraph repeatedly through Auto-play's replacement queue. All sentence requests share one playback-session identity, so subsequent words do not cancel scheduled audio. Finished sentence PCM is joined in order for **Download Audio** and cached replay.
+Live Streaming has its own ordered phrase queue. It permits one synthesis request at a time and retains later words when inference falls behind typing. It does not send the growing paragraph repeatedly through Auto-play's replacement queue. All phrase requests share one playback-session identity, so subsequent words do not cancel scheduled audio. Finished phrase PCM is joined in order for **Download Audio** and cached replay.
 
 **Stop streaming** or the main **Stop** button cancels typing, discards queued sentences and stops playback. Text already typed stays visible. The text box is read-only during the stream; voice controls are locked, and Auto-play is switched off to prevent conflicting requests. Once playback finishes or is stopped, the controls are available again.
 
-This is a demonstration of incoming text using a built-in paragraph, not an LLM connection or a microphone stream. Playback starts after at least **three seconds of generated audio** have accumulated, or after synthesis finishes if the entire output is shorter. This initial buffer trades some startup delay for smoother sentence handoffs while typing and inference continue. Subsequent audio is scheduled consecutively when ready. A slow device can still have gaps while waiting for the next sentence; this feature does not establish gap-free playback or change the recorded inference latency limits.
+This is a demonstration of incoming text using a built-in paragraph, not an LLM connection or a microphone stream. There is **no initial PCM buffer or sentence wait**. The first returned audio is scheduled immediately with 15 ms of scheduling lead; later chunks use the same audio timeline. An unfinished phrase carries a continuation flag through both runtimes so it does not gain an artificial full stop. No future paragraph text is synthesized in advance and no first-word recording is cached. Small chunks trade some prosodic context for earlier delivery. Slow inference can still cause gaps; batching deadlines do not bound model inference or physical speaker latency.
 
 ## Network behavior and privacy
 
@@ -219,6 +219,24 @@ The page reads `GET /api/tts` to select its runtime. In browser mode, speech req
 The integration test disables networking after **Ready**, then generates new text and exports a real WAV. This demonstrates local synthesis after initialization. It does not guarantee that a fresh page, private-site sign-in, or missing application assets can load offline. File hosts still receive ordinary request metadata such as IP addresses.
 
 ## Measured results
+
+### First-word Live Streaming: local native CPU
+
+The local first-word streaming update starts fresh inference as soon as the opening word appears and schedules each returned chunk without the former three-second PCM buffer. All 24 warmed native trials completed; first signal was scheduled between 363 and 683 ms after clicking Live Streaming. These are local scheduling measurements, excluding physical speaker/headphone latency, not a production latency guarantee.
+
+| Voice | First PCM, median | Scheduled playback, median | First signal, median | First signal, maximum |
+|---|---:|---:|---:|---:|
+| Bella | 485 ms | 501 ms | 585 ms | 683 ms |
+| Jasper | 335 ms | 350 ms | 407 ms | 472 ms |
+| Luna | 409 ms | 425 ms | 480 ms | 509 ms |
+| Bruno | 323 ms | 338 ms | 385 ms | 397 ms |
+| Rosie | 380 ms | 395 ms | 456 ms | 464 ms |
+| Hugo | 326 ms | 341 ms | 378 ms | 383 ms |
+| Kiki | 358 ms | 374 ms | 436 ms | 577 ms |
+| Leo | 403 ms | 418 ms | 469 ms | 486 ms |
+
+The complete Jasper paragraph had zero scheduling underruns in the measured native run. The WASM fallback still had gaps. See [conditions, full-stream results, raw measurements and reproduction](benchmark-results/live-stream-20260909/REPORT.md).
+
 
 ### Faster speech: paired 1.0x versus 1.2x comparison
 

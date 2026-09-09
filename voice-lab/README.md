@@ -27,7 +27,7 @@ Copy text with the upper-right icon. The moon/sun button switches between light 
 
 Turn on **Auto-play** below the text box to hear the current text after a 700 ms typing pause, followed by model generation time. The text box remains editable during speech. New edits stop old audio and replace pending speech; clearing the text or turning the toggle off cancels it. Input-method composition finishes before synthesis begins. Auto-play starts off on each visit and enabling it arms the next edit. The model stays loaded when you stop or edit.
 
-Select **Live Streaming** inside the text box to type a sample paragraph word by word and hear it as sentences become available. It uses your selected voice and speed. Each sentence is synthesized once, while subsequent words keep appearing. Typing pauses at sentence boundaries if three sentences are still awaiting completion. Playback begins with an initial buffer of at least three seconds of audio to smooth sentence handoffs. **Stop streaming** or **Stop** cancels typing and queued speech. The full completed stream supports replay and WAV download. Live Streaming switches Auto-play off and temporarily locks editing and voice settings. It simulates incoming text locally; playback may pause if inference cannot keep up.
+Select **Live Streaming** inside the text box to type a sample paragraph word by word. Its first word starts fresh synthesis immediately. Later text streams as short phrases, normally flushed at punctuation, four words, or a 300 ms deadline when the worker is free. When audio is already queued, adaptive batching can wait for eight words or up to 1,200 ms of context; it shortens that wait as playback headroom falls. The first audio plays without an initial buffer; later chunks are scheduled consecutively. It uses your selected voice and speed. A 24-word backlog pauses typing under slow inference. **Stop streaming** or **Stop** cancels typing and queued speech. The completed stream supports replay and WAV download. It switches Auto-play off and temporarily locks editing and voice settings. This simulates incoming text locally; it is not an LLM connection. Small chunks reduce context, and a slow engine can still cause playback gaps.
 
 Speech delivery now preserves sentence context, quoted questions, and paragraph pauses, with gentle audio joins and safer quiet endings. Read [how the complete browser pipeline works](docs/VOICE_PIPELINE.md), including network requests, latency tradeoffs, and the limits of naturalness improvements without retraining.
 
@@ -96,7 +96,7 @@ The earlier [native CPU feasibility study](../benchmark-results/native-cpu-feasi
 - `lib/prosody.ts`: guarded silence trimming, punctuation-aware pauses, and edge smoothing.
 - `lib/phonemes.ts`: local phonemization that preserves punctuation in model input.
 - `lib/latest-job.ts`: serial inference with only the latest pending edit retained.
-- `lib/live-stream.ts`: built-in paragraph, word timing, and an ordered sentence queue for the Live Streaming demo.
+- `lib/live-stream.ts`: built-in paragraph, word timing, and an ordered phrase queue for the Live Streaming demo.
 - `scripts/benchmark-voices.mjs`: repeatable complete-generation measurements and the two-second latency gate.
 - `scripts/benchmark-native.mjs`: native CPU feasibility measurements with model/input hashes, all trial timings and configurable threads.
 - `scripts/native-pipeline.mjs`: compiles shared application inputs and shaping for parity and benchmark comparisons.

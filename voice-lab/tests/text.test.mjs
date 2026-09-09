@@ -59,3 +59,8 @@ test('float WAV stores real samples and correct lengths',()=>{
 test('medians handle odd and even trial counts without mutating input',()=>{
   const input=[7,1,5];assert.equal(median(input),5);assert.deepEqual(input,[7,1,5]);assert.equal(median([6,2]),4);
 });
+test('live continuations retain open phrasing without changing explicit sentence endings',()=>{
+  assert.deepEqual(planText('The morning light','enhanced',true).phrases,[{text:'The morning light,',boundary:'continuation'}]);
+  assert.deepEqual(planText('The morning light','enhanced').phrases,[{text:'The morning light.',boundary:'end'}]);
+  assert.deepEqual(planText('Ready?','enhanced',true).phrases,[{text:'Ready?',boundary:'question'}]);
+});

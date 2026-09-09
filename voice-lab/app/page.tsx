@@ -11,9 +11,8 @@ const INITIAL_TEXT='When I arrived at the station, the platform was unusually qu
 const VOICES=[['Bella','Bella · Female'],['Jasper','Jasper · Male'],['Luna','Luna · Female'],['Bruno','Bruno · Male'],['Rosie','Rosie · Female'],['Hugo','Hugo · Male'],['Kiki','Kiki · Female'],['Leo','Leo · Male']];
 type Clip={key:string;pcm:Float32Array;url:string;rate:number};
 type SpeechInput={text:string;voice:string;speed:number;sampleRate:number};
-type LiveSession={id:string;queue:LiveTextQueue;voice:string;speed:number;pieces:Float32Array[];playback:Float32Array[];bufferedSamples:number;playbackStarted:boolean;timer:ReturnType<typeof setTimeout>|null};
+type LiveSession={id:string;queue:LiveTextQueue;voice:string;speed:number;pieces:Float32Array[];timer:ReturnType<typeof setTimeout>|null;flushTimer:ReturnType<typeof setTimeout>|null};
 const AUTO_PLAY_DELAY=700;
-const LIVE_BUFFER_SAMPLES=24000*3;
 let sessionTheme:boolean|undefined;
 function readTheme(){
   if(sessionTheme!==undefined)return sessionTheme;
@@ -86,14 +85,15 @@ export default function Home(){
     const context=player.current;if(!context||jobId!==job.current)return;
     const buffer=context.createBuffer(1,pcm.length,24000);buffer.getChannelData(0).set(pcm);
     const source=context.createBufferSource();source.buffer=buffer;source.connect(context.destination);
-    const at=Math.max(context.currentTime+.04,scheduledUntil.current);scheduledUntil.current=at+buffer.duration;
+    const lead=live.current?.id===jobId ? .015 : .04;
+    const at=Math.max(context.currentTime+lead,scheduledUntil.current);scheduledUntil.current=at+buffer.duration;
     sources.current.add(source);
     pendingSources.current++;source.onended=()=>{sources.current.delete(source);source.disconnect();if(jobId!==job.current)return;pendingSources.current--;finishIfDone();};
     source.start(at);setPhase('playing');
   },[finishIfDone]);
   const stop=useCallback(()=>{
     const stream=live.current;live.current=null;
-    if(stream){if(stream.timer!==null)clearTimeout(stream.timer);stream.queue.cancel();}
+    if(stream){if(stream.timer!==null)clearTimeout(stream.timer);if(stream.flushTimer!==null)clearTimeout(stream.flushTimer);stream.queue.cancel();}
     setLiveStreaming(false);setLiveTyping(false);
     const previousJob=job.current;job.current='';generating.current=false;active.current=false;pendingSources.current=0;scheduledUntil.current=0;
     for(const source of sources.current){try{source.stop();}catch{/* A source may already have ended. */}source.disconnect();}sources.current.clear();
@@ -102,7 +102,7 @@ export default function Home(){
   },[]);
   const getPlayer=useCallback((rate:number)=>{
     if(!player.current||player.current.state==='closed'||player.current.sampleRate!==rate){
-      void player.current?.close();player.current=new AudioContext({sampleRate:rate});
+      void player.current?.close();player.current=new AudioContext({sampleRate:rate,latencyHint:'interactive'});
     }
     return player.current;
   },[]);
@@ -116,25 +116,23 @@ export default function Home(){
     }catch{if(job.current===id)setError('Audio played, but the download could not be prepared. Try the native sample rate.');}
     if(job.current===id)finishIfDone();
   },[finishIfDone]);
-  const flushLiveAudio=useCallback((stream:LiveSession)=>{
-    stream.playbackStarted=true;
-    for(const pcm of stream.playback)queueAudio(pcm,stream.id);
-    stream.playback=[];
-  },[queueAudio]);
-  const pumpLive=useCallback(()=>{
+  const pumpLive=useCallback(function pump(){
     const stream=live.current;
     if(!stream||job.current!==stream.id)return;
-    const phrase=stream.queue.takePhrase();
+    if(stream.flushTimer!==null){clearTimeout(stream.flushTimer);stream.flushTimer=null;}
+    const now=performance.now(),ahead=Math.max(0,scheduledUntil.current-(player.current?.currentTime??0))*1000;
+    const phrase=stream.queue.takePhrase(now,ahead);
     if(phrase!==null){
-      engine.current?.postMessage({type:'generate',job:stream.id,text:phrase,voice:stream.voice,speed:stream.speed});
+      engine.current?.postMessage({type:'generate',job:stream.id,text:phrase,voice:stream.voice,speed:stream.speed,continuation:stream.queue.hasMoreText});
     }else if(stream.queue.done){
-      if(!stream.playbackStarted)flushLiveAudio(stream);
       live.current=null;generating.current=false;
       const pcm=new Float32Array(stream.pieces.reduce((sum,piece)=>sum+piece.length,0));
       let offset=0;for(const piece of stream.pieces){pcm.set(piece,offset);offset+=piece.length;}
       void saveClip(pcm,stream.id);
+    }else if(stream.queue.waiting){
+      stream.flushTimer=setTimeout(pump,Math.max(1,Math.min(100,stream.queue.waitMs(now,ahead))));
     }
-  },[saveClip,flushLiveAudio]);
+  },[saveClip]);
   useEffect(()=>{
     const controller=new AbortController();let instance:Worker|undefined;
     void(async()=>{
@@ -160,11 +158,7 @@ export default function Home(){
         if(!data.job){readyRef.current=false;setReady(false);}
       }
       if(data.type==='chunk'&&data.job===job.current){
-        const stream=live.current;
-        if(stream?.id===data.job&&!stream.playbackStarted){
-          stream.playback.push(data.chunk);stream.bufferedSamples+=data.chunk.length;
-          if(stream.bufferedSamples>=LIVE_BUFFER_SAMPLES)flushLiveAudio(stream);
-        }else queueAudio(data.chunk,data.job);
+        queueAudio(data.chunk,data.job);
       }
       if(data.type==='complete'&&data.job===job.current){
         const stream=live.current;
@@ -179,11 +173,11 @@ export default function Home(){
     instance.postMessage({type:'load',info:configuration.info});
     })().catch(error=>{if(controller.signal.aborted)return;readyRef.current=false;setReady(false);setError(error instanceof Error?error.message:'The speech engine could not load. Please retry.');});
     return()=>{controller.abort();instance?.terminate();engine.current=null;readyRef.current=false;};
-  },[engineVersion,forceBrowser,flushLiveAudio,pumpLive,queueAudio,requestAuto,saveClip,stop]);
+  },[engineVersion,forceBrowser,pumpLive,queueAudio,requestAuto,saveClip,stop]);
   useEffect(()=>{
     return()=>{
       const stream=live.current;live.current=null;
-      if(stream){if(stream.timer!==null)clearTimeout(stream.timer);stream.queue.cancel();}
+      if(stream){if(stream.timer!==null)clearTimeout(stream.timer);if(stream.flushTimer!==null)clearTimeout(stream.flushTimer);stream.queue.cancel();}
       objectUrls.current.forEach(URL.revokeObjectURL);void player.current?.close();if(copyTimer.current)clearTimeout(copyTimer.current);
     };
   },[]);
@@ -240,7 +234,7 @@ export default function Home(){
     requestAuto(null);setAutoPlay(false);stop();setClip(null);setError('');setText('');
     const id=crypto.randomUUID();job.current=id;active.current=true;generating.current=true;
     outputRate.current=sampleRate;outputKey.current=JSON.stringify([LIVE_PARAGRAPH,voice,speed]);
-    const stream:LiveSession={id,queue:new LiveTextQueue(LIVE_PARAGRAPH),voice,speed,pieces:[],playback:[],bufferedSamples:0,playbackStarted:false,timer:null};
+    const stream:LiveSession={id,queue:new LiveTextQueue(LIVE_PARAGRAPH),voice,speed,pieces:[],timer:null,flushTimer:null};
     live.current=stream;setLiveStreaming(true);setLiveTyping(true);setPhase('generating');
     try{
       await getPlayer(sampleRate).resume();

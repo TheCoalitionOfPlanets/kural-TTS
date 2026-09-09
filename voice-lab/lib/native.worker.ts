@@ -22,7 +22,7 @@ const jobs=new LatestJobQueue<GenerateRequest>(async(message,isCurrent)=>{
   const controller=new AbortController();active={job:message.job,controller};
   try{
     const started=performance.now();
-    const response=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:message.text,voice:message.voice,speed:message.speed,format:'f32'}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(60000)])});
+    const response=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:message.text,voice:message.voice,speed:message.speed,format:'f32',continuation:message.continuation}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(60000)])});
     if(!response.ok){const body=await response.json() as {error?:string};throw new Error(body.error??'Speech generation failed. Please retry.');}
     const bytes=await readLimitedBody(response,MAX_AUDIO_BYTES);
     const pcm=decodePcm(bytes,response.headers.get('x-speech-format')??'',Number(response.headers.get('x-speech-samples')),Number(response.headers.get('x-speech-sample-rate')));

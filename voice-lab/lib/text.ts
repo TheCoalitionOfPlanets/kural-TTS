@@ -141,7 +141,7 @@ function expressivePhrases(text:string):SpeechPhrase[] {
   }
   return phrases;
 }
-export function planText(raw:string,pipeline:Pipeline):{text:string;chunks:string[];phrases:SpeechPhrase[]} {
+export function planText(raw:string,pipeline:Pipeline,continuation=false):{text:string;chunks:string[];phrases:SpeechPhrase[]} {
   if(!raw.trim())throw new Error('Enter some text to speak.');
   if(raw.length>1500)throw new Error('Please use 1,500 characters or fewer.');
   if(/\S{180,}/u.test(raw))throw new Error('Please shorten the unbroken word or link (maximum 180 characters).');
@@ -149,5 +149,10 @@ export function planText(raw:string,pipeline:Pipeline):{text:string;chunks:strin
   if(!/[\p{L}\p{N}]/u.test(text))throw new Error('Enter at least one spoken word or number.');
   if(pipeline==='original'){const chunks=sentenceChunks(text);return {text,chunks,phrases:chunks.map(text=>({text,boundary:ending(text)}))};}
   const phrases=expressivePhrases(text);
+  // An unfinished live phrase is continuing speech, not an invented sentence end.
+  const last=phrases.at(-1);
+  if(continuation&&last?.boundary==='end'){
+    last.text=last.text.slice(0,-1)+',';last.boundary='continuation';
+  }
   return {text,chunks:phrases.map(p=>p.text),phrases};
 }

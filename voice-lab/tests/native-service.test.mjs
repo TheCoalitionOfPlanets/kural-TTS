@@ -9,6 +9,11 @@ import {decodePcm} from '../outputs/native/pipeline.mjs';
 
 const deferred=()=>{let resolve;const promise=new Promise(r=>{resolve=r;});return {promise,resolve};};
 const input={text:'Hello there.',voice:'Bella',speed:1};
+test('the speech API validates and preserves live continuation boundaries',()=>{
+  assert.equal(validateRequest({...input,text:'The morning light',continuation:true}).plan.phrases[0].boundary,'continuation');
+  assert.equal(validateRequest({...input,text:'The morning light'}).plan.phrases[0].boundary,'end');
+  for(const continuation of ['true',1,null,{}])assert.throws(()=>validateRequest({...input,continuation}),{status:400});
+});
 const pcm=Float32Array.of(-.5,0,.25,.8);
 const fakeEngine=()=>({healthy:true,info:{provider:'Native CPU',sampleRate:24000,warmed:true},calls:0,async synthesize(){this.calls++;return {pcm,phrases:1,timings:{phonemizeMs:0,tensorMs:0,inferenceMs:1,ipcMs:0,shapeMs:0,assemblyMs:0}};}});
 async function service(t,options){const engine=fakeEngine();const {server,metrics}=createSpeechServer(engine,validateRequest,options);server.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>{server.closeAllConnections();server.close();});return {engine,metrics,url:'http://127.0.0.1:'+server.address().port};}

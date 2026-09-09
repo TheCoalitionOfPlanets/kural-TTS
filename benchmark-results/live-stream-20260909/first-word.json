@@ -1,0 +1,229 @@
+{
+  "at": "2026-09-09T12:54:17.641Z",
+  "url": "http://localhost:3010",
+  "info": {
+    "model": "KittenML/kitten-tts-nano-0.8",
+    "revision": "7a1db645b1f3ab9420761d87428e042b9cec3f26",
+    "modelSha256": "320564d2615f235de972ca27a7f39551c94185cfa24ca85b07a29084135f1e5e",
+    "voicesSha256": "8aa7cee235abb0739cb51e6559685f65a4dacd95568833d05699b1633f519b3f",
+    "provider": "Native CPU",
+    "threads": 4,
+    "spinning": false,
+    "sampleRate": 24000,
+    "loadMs": 6908.6237,
+    "sessionLoadMs": 1324.0067000006093,
+    "cached": true,
+    "warmed": true,
+    "voices": [
+      "Bella",
+      "Jasper",
+      "Luna",
+      "Bruno",
+      "Rosie",
+      "Hugo",
+      "Kiki",
+      "Leo"
+    ],
+    "runtime": "1.29.0"
+  },
+  "openingWord": "Welcome!",
+  "speed": 1.2,
+  "repeats": 3,
+  "notes": "Fresh first-word synthesis in a warmed native service. Scheduled audio/signal timings exclude physical output-device latency. Full-stream continuity is checked separately.",
+  "results": [
+    {
+      "voice": "Bella",
+      "repeat": 1,
+      "firstWordToRequestMs": 0.8699999991804361,
+      "clickToFirstPcmMs": 582.6150000002235,
+      "clickToScheduledAudioMs": 598.390000000596,
+      "clickToFirstSignalMs": 682.5983333339294
+    },
+    {
+      "voice": "Jasper",
+      "repeat": 1,
+      "firstWordToRequestMs": 0.19500000029802322,
+      "clickToFirstPcmMs": 391.0499999988824,
+      "clickToScheduledAudioMs": 406.23000000044703,
+      "clickToFirstSignalMs": 471.8133333337803
+    },
+    {
+      "voice": "Luna",
+      "repeat": 1,
+      "firstWordToRequestMs": 0.19500000029802322,
+      "clickToFirstPcmMs": 409.4950000010431,
+      "clickToScheduledAudioMs": 424.64000000059605,
+      "clickToFirstSignalMs": 480.4316666672628
+    },
+    {
+      "voice": "Bruno",
+      "repeat": 1,
+      "firstWordToRequestMs": 0.19500000029802322,
+      "clickToFirstPcmMs": 307.9150000009686,
+      "clickToScheduledAudioMs": 323.410000000149,
+      "clickToFirstSignalMs": 379.7016666668155
+    },
+    {
+      "voice": "Rosie",
+      "repeat": 1,
+      "firstWordToRequestMs": 0.19500000029802322,
+      "clickToFirstPcmMs": 380.214999999851,
+      "clickToScheduledAudioMs": 395.34999999962747,
+      "clickToFirstSignalMs": 456.09999999962747
+    },
+    {
+      "voice": "Hugo",
+      "repeat": 1,
+      "firstWordToRequestMs": 0.17999999970197678,
+      "clickToFirstPcmMs": 310.9550000000745,
+      "clickToScheduledAudioMs": 326.25500000081956,
+      "clickToFirstSignalMs": 363.25500000081956
+    },
+    {
+      "voice": "Kiki",
+      "repeat": 1,
+      "firstWordToRequestMs": 0.5899999998509884,
+      "clickToFirstPcmMs": 358.304999999702,
+      "clickToScheduledAudioMs": 373.5800000000745,
+      "clickToFirstSignalMs": 436.2050000000745
+    },
+    {
+      "voice": "Leo",
+      "repeat": 1,
+      "firstWordToRequestMs": 0.5399999991059303,
+      "clickToFirstPcmMs": 403.1499999985099,
+      "clickToScheduledAudioMs": 418.39499999955297,
+      "clickToFirstSignalMs": 469.14499999955297
+    },
+    {
+      "voice": "Bruno",
+      "repeat": 2,
+      "firstWordToRequestMs": 0.43500000052154064,
+      "clickToFirstPcmMs": 322.50500000081956,
+      "clickToScheduledAudioMs": 337.75,
+      "clickToFirstSignalMs": 385.41666666666697
+    },
+    {
+      "voice": "Rosie",
+      "repeat": 2,
+      "firstWordToRequestMs": 0.39499999955296516,
+      "clickToFirstPcmMs": 387.625,
+      "clickToScheduledAudioMs": 402.85999999940395,
+      "clickToFirstSignalMs": 463.6516666660709
+    },
+    {
+      "voice": "Hugo",
+      "repeat": 2,
+      "firstWordToRequestMs": 0.5049999989569187,
+      "clickToFirstPcmMs": 330.52500000037253,
+      "clickToScheduledAudioMs": 345.7549999989569,
+      "clickToFirstSignalMs": 383.4216666656239
+    },
+    {
+      "voice": "Kiki",
+      "repeat": 2,
+      "firstWordToRequestMs": 0.5549999997019768,
+      "clickToFirstPcmMs": 356.21000000089407,
+      "clickToScheduledAudioMs": 371.4500000011176,
+      "clickToFirstSignalMs": 427.7833333344506
+    },
+    {
+      "voice": "Leo",
+      "repeat": 2,
+      "firstWordToRequestMs": 0.35500000044703484,
+      "clickToFirstPcmMs": 392.5099999997765,
+      "clickToScheduledAudioMs": 407.76999999955297,
+      "clickToFirstSignalMs": 458.56166666621993
+    },
+    {
+      "voice": "Bella",
+      "repeat": 2,
+      "firstWordToRequestMs": 0.525000000372529,
+      "clickToFirstPcmMs": 485.375,
+      "clickToScheduledAudioMs": 500.5750000011176,
+      "clickToFirstSignalMs": 584.7416666677846
+    },
+    {
+      "voice": "Jasper",
+      "repeat": 2,
+      "firstWordToRequestMs": 0.5050000008195639,
+      "clickToFirstPcmMs": 325.66499999910593,
+      "clickToScheduledAudioMs": 340.86999999918044,
+      "clickToFirstSignalMs": 397.57833333251347
+    },
+    {
+      "voice": "Luna",
+      "repeat": 2,
+      "firstWordToRequestMs": 0.6799999997019768,
+      "clickToFirstPcmMs": 407.5449999999255,
+      "clickToScheduledAudioMs": 422.72499999962747,
+      "clickToFirstSignalMs": 478.51666666629444
+    },
+    {
+      "voice": "Kiki",
+      "repeat": 3,
+      "firstWordToRequestMs": 1.0199999995529652,
+      "clickToFirstPcmMs": 499.2299999985844,
+      "clickToScheduledAudioMs": 514.484999999404,
+      "clickToFirstSignalMs": 577.109999999404
+    },
+    {
+      "voice": "Leo",
+      "repeat": 3,
+      "firstWordToRequestMs": 0.4449999984353781,
+      "clickToFirstPcmMs": 420.035000000149,
+      "clickToScheduledAudioMs": 435.31000000052154,
+      "clickToFirstSignalMs": 486.1016666671876
+    },
+    {
+      "voice": "Bella",
+      "repeat": 3,
+      "firstWordToRequestMs": 0.7400000002235174,
+      "clickToFirstPcmMs": 465.2050000000745,
+      "clickToScheduledAudioMs": 480.464999999851,
+      "clickToFirstSignalMs": 564.631666666517
+    },
+    {
+      "voice": "Jasper",
+      "repeat": 3,
+      "firstWordToRequestMs": 0.5600000005215406,
+      "clickToFirstPcmMs": 334.84999999962747,
+      "clickToScheduledAudioMs": 350.0949999988079,
+      "clickToFirstSignalMs": 406.80333333214185
+    },
+    {
+      "voice": "Luna",
+      "repeat": 3,
+      "firstWordToRequestMs": 0.5950000006705523,
+      "clickToFirstPcmMs": 438.15499999932945,
+      "clickToScheduledAudioMs": 453.43999999947846,
+      "clickToFirstSignalMs": 509.2316666661445
+    },
+    {
+      "voice": "Bruno",
+      "repeat": 3,
+      "firstWordToRequestMs": 0.48000000044703484,
+      "clickToFirstPcmMs": 326.0100000016391,
+      "clickToScheduledAudioMs": 341.2600000016391,
+      "clickToFirstSignalMs": 396.9266666683052
+    },
+    {
+      "voice": "Rosie",
+      "repeat": 3,
+      "firstWordToRequestMs": 0.5199999995529652,
+      "clickToFirstPcmMs": 348.8849999997765,
+      "clickToScheduledAudioMs": 364.1399999987334,
+      "clickToFirstSignalMs": 419.2649999987334
+    },
+    {
+      "voice": "Hugo",
+      "repeat": 3,
+      "firstWordToRequestMs": 0.5549999997019768,
+      "clickToFirstPcmMs": 325.86999999918044,
+      "clickToScheduledAudioMs": 341.09999999962747,
+      "clickToFirstSignalMs": 378.14166666629353
+    }
+  ],
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "source": "Local branch live-stream-low-latency, based on b94bd79105bc1d850f848909f46315e511691771; WebGPU excluded."
+}

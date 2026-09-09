@@ -3,6 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {LIVE_PARAGRAPH} from '../../lib/live-stream';
+type StreamAudit={workers:number;engine:{provider:string;threads:number}|null;clickAt:number;wordAt:number;requests:{text:string;job:string;visible:string;at:number;continuation?:boolean}[];cancels:string[];chunks:{job:string;visible:string;at:number}[];completed:Float32Array[];starts:{at:number;duration:number;visible:string;wall:number;signal:number}[]};
 
 test.beforeEach(async({page,context})=>{
   if(process.env.KURAL_TEST_MODEL_DIR){
@@ -17,20 +18,26 @@ test.beforeEach(async({page,context})=>{
     }
   }
   await page.addInitScript(()=>{
-    const audit={workers:0,requests:[] as {text:string;job:string;visible:string}[],cancels:[] as string[],chunks:[] as {job:string;visible:string}[],completed:[] as Float32Array[],starts:[] as {at:number;duration:number;visible:string}[]};
+    const audit:StreamAudit={workers:0,engine:null,clickAt:0,wordAt:0,requests:[],cancels:[],chunks:[],completed:[],starts:[]};
     Object.assign(window,{streamAudit:audit});
+    document.addEventListener('click',event=>{
+      if((event.target as Element)?.closest('button')?.textContent?.trim()==='Live Streaming'){audit.clickAt=performance.now();audit.wordAt=0;}
+    },true);
+    const value=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value')!;
+    Object.defineProperty(HTMLTextAreaElement.prototype,'value',{...value,set(next:string){value.set!.call(this,next);if(next==='Welcome!')audit.wordAt=performance.now();}});
     const NativeWorker=window.Worker;
     window.Worker=class extends NativeWorker{
       constructor(...args:ConstructorParameters<typeof Worker>){
         super(...args);audit.workers++;
         this.addEventListener('message',({data})=>{
-          if(data.type==='chunk')audit.chunks.push({job:data.job,visible:document.querySelector('textarea')?.value??''});
+          if(data.type==='ready')audit.engine=data.info;
+          if(data.type==='chunk')audit.chunks.push({job:data.job,visible:document.querySelector('textarea')?.value??'',at:performance.now()});
           if(data.type==='complete')audit.completed.push(data.pcm);
         });
       }
       postMessage(message:unknown,options?:Transferable[]|StructuredSerializeOptions){
-        const data=message as {type:string;text:string;job:string};
-        if(data.type==='generate')audit.requests.push({text:data.text,job:data.job,visible:document.querySelector('textarea')?.value??''});
+        const data=message as {type:string;text:string;job:string;continuation?:boolean};
+        if(data.type==='generate')audit.requests.push({text:data.text,job:data.job,visible:document.querySelector('textarea')?.value??'',at:performance.now(),continuation:data.continuation});
         if(data.type==='cancel')audit.cancels.push(data.job);
         if(Array.isArray(options))super.postMessage(message,options);else super.postMessage(message,options);
       }
@@ -39,7 +46,9 @@ test.beforeEach(async({page,context})=>{
     AudioContext.prototype.createBufferSource=function(){
       const source=createSource.call(this),start=source.start.bind(source);
       source.start=(at=0,offset=0,duration?:number)=>{
-        audit.starts.push({at,duration:source.buffer?.duration??0,visible:document.querySelector('textarea')?.value??''});
+        const wall=performance.now()+Math.max(0,at-this.currentTime)*1000;
+        const pcm=source.buffer?.getChannelData(0),onset=pcm?.findIndex(sample=>Math.abs(sample)>.001)??-1;
+        audit.starts.push({at,duration:source.buffer?.duration??0,visible:document.querySelector('textarea')?.value??'',wall,signal:wall+Math.max(0,onset)/(source.buffer?.sampleRate??24000)*1000});
         if(duration===undefined)start(at,offset);else start(at,offset,duration);
       };
       return source;
@@ -48,10 +57,10 @@ test.beforeEach(async({page,context})=>{
   await page.goto('/');
   await expect(page.getByRole('button',{name:'Live Streaming',exact:true})).toBeEnabled({timeout:240000});
   await page.getByLabel('Voice:',{exact:true}).selectOption('Jasper');
-  await context.setOffline(true);
+  if(await page.evaluate(()=>(window as unknown as {streamAudit:StreamAudit}).streamAudit.engine?.provider==='WebAssembly CPU'))await context.setOffline(true);
 });
 
-test('live streaming speaks arriving sentences once and exports the complete streamed audio',async({page},testInfo)=>{
+test('live streaming starts with the first word and exports every arriving phrase exactly once',async({page},testInfo)=>{
   const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
   // Starting a live demo must disarm edit-based Auto-play.
   const toggle=page.getByRole('switch',{name:'Auto-play while typing'});
@@ -64,13 +73,16 @@ test('live streaming speaks arriving sentences once and exports the complete str
   await expect(page.getByRole('button',{name:'Download Audio'})).toBeEnabled({timeout:240000});
   await expect(input).toHaveValue(LIVE_PARAGRAPH);
   const report=await page.evaluate(async()=>{
-    const a=(window as unknown as {streamAudit:{workers:number;requests:{text:string;job:string;visible:string}[];cancels:string[];chunks:{job:string;visible:string}[];completed:Float32Array[];starts:{at:number;duration:number;visible:string}[]}}).streamAudit;
+    const a=(window as unknown as {streamAudit:StreamAudit}).streamAudit;
     const joined=new Float32Array(a.completed.reduce((sum,pcm)=>sum+pcm.length,0));
     let offset=0;for(const pcm of a.completed){joined.set(pcm,offset);offset+=pcm.length;}
     const sha256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',joined.buffer)),n=>n.toString(16).padStart(2,'0')).join('');
-    return {workers:a.workers,requests:a.requests,cancels:a.cancels,chunks:a.chunks,starts:a.starts,samples:joined.length,finite:joined.every(Number.isFinite),sha256};
+    return {workers:a.workers,engine:a.engine,requests:a.requests,cancels:a.cancels,chunks:a.chunks,starts:a.starts,samples:joined.length,finite:joined.every(Number.isFinite),sha256,
+      latency:{firstWordToRequestMs:a.requests[0].at-a.wordAt,clickToFirstPcmMs:a.chunks[0].at-a.clickAt,clickToScheduledAudioMs:a.starts[0].wall-a.clickAt,clickToFirstSignalMs:a.starts[0].signal-a.clickAt,maxQueueGapMs:Math.max(0,...a.starts.slice(1).map((start,i)=>(start.at-a.starts[i].at-a.starts[i].duration)*1000))}};
   });
-  expect(report.workers).toBe(1);expect(report.requests).toHaveLength(6);
+  expect(report.workers).toBe(1);expect(report.requests.length).toBeGreaterThan(6);
+  expect(report.requests[0]).toMatchObject({text:'Welcome!',visible:'Welcome!',continuation:true});
+  expect(report.requests.at(-1)?.continuation).toBe(false);
   expect(report.requests.map(r=>r.text).join(' ')).toBe(LIVE_PARAGRAPH);
   expect(new Set(report.requests.map(r=>r.job)).size).toBe(1);
   for(let i=0;i<report.requests.length;i++)expect(report.requests[i].visible.startsWith(report.requests.slice(0,i+1).map(r=>r.text).join(' '))).toBe(true);
@@ -78,6 +90,8 @@ test('live streaming speaks arriving sentences once and exports the complete str
   expect(report.chunks[0].visible.length).toBeLessThan(LIVE_PARAGRAPH.length);
   expect(report.starts[0].visible.length).toBeLessThan(LIVE_PARAGRAPH.length);
   expect(report.starts).toHaveLength(report.chunks.length);
+  expect(report.starts[0].wall-report.chunks[0].at).toBeLessThan(200);
+  console.log('Streaming measurements:',JSON.stringify(report.latency));
   for(let i=1;i<report.starts.length;i++)expect(report.starts[i].at+.001).toBeGreaterThanOrEqual(report.starts[i-1].at+report.starts[i-1].duration);
   expect(report.finite).toBe(true);expect(report.samples).toBeGreaterThan(24000);
   const downloadPromise=page.waitForEvent('download');await page.getByRole('button',{name:'Download Audio'}).click();
@@ -92,7 +106,7 @@ test('live streaming speaks arriving sentences once and exports the complete str
   await expect(input).toBeEditable();
   // Replay uses the combined clip, not another full-paragraph synthesis.
   await page.getByRole('button',{name:'Play',exact:true}).click();await page.getByRole('button',{name:'Stop playback'}).click();
-  expect(await page.evaluate(()=>(window as unknown as {streamAudit:{requests:unknown[]}}).streamAudit.requests.length)).toBe(6);
+  expect(await page.evaluate(()=>(window as unknown as {streamAudit:{requests:unknown[]}}).streamAudit.requests.length)).toBe(report.requests.length);
   await page.screenshot({path:testInfo.outputPath('live-desktop.png'),fullPage:true});
   await page.setViewportSize({width:390,height:844});await page.screenshot({path:testInfo.outputPath('live-mobile.png'),fullPage:true});
   const textBounds=await input.boundingBox(),buttonBounds=await page.getByRole('button',{name:'Live Streaming',exact:true}).boundingBox();
@@ -106,12 +120,12 @@ test('Stop clears typing and queued speech, and a fresh request recovers after c
   const input=page.getByLabel('Text to speak');
   await page.getByRole('button',{name:'Live Streaming',exact:true}).click();
   await page.clock.runFor(401);
-  const partial=await input.inputValue();expect(partial).toBe('A new day');
+  const partial=await input.inputValue();expect(partial).toBe('Welcome! The morning');
   await page.getByRole('button',{name:'Stop streaming',exact:true}).click();
   await page.clock.runFor(2000);await expect(input).toHaveValue(partial);await expect(input).toBeEditable();
-  expect(await page.evaluate(()=>(window as unknown as {streamAudit:{requests:unknown[]}}).streamAudit.requests.length)).toBe(0);
+  expect(await page.evaluate(()=>(window as unknown as {streamAudit:{requests:unknown[]}}).streamAudit.requests.length)).toBe(1);
   await page.getByRole('button',{name:'Live Streaming',exact:true}).click();
-  // Fill the bounded sentence backlog while inference is pending, then discard it.
+  // Fill the bounded phrase backlog while inference is pending, then discard it.
   await page.clock.runFor(15000);expect((await input.inputValue()).length).toBeGreaterThan(partial.length);
   await page.getByRole('button',{name:'Stop playback'}).click();
   const before=await page.evaluate(()=>(window as unknown as {streamAudit:{requests:{text:string;job:string}[]}}).streamAudit.requests);

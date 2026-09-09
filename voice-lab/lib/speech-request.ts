@@ -11,9 +11,11 @@ export function parseSpeechRequest(value:unknown){
   if(typeof input.voice!=='string'||!Object.hasOwn(aliases,input.voice))throw new Error('Choose one of the eight available voices.');
   if(typeof input.speed!=='number'||!Number.isFinite(input.speed)||input.speed<.5||input.speed>2)throw new Error('Choose a speed between 0.5x and 2x.');
   if(input.format!==undefined&&input.format!=='f32'&&input.format!=='pcm16')throw new Error('Choose f32 or pcm16 audio.');
-  const plan=planText(input.text,'enhanced');
+  if(input.continuation!==undefined&&typeof input.continuation!=='boolean')throw new Error('Continuation must be a boolean.');
+  const continuation=input.continuation===true;
+  const plan=planText(input.text,'enhanced',continuation);
   if(plan.phrases.length>32)throw new Error('Please use 32 speech phrases or fewer.');
-  return {text:input.text,voice:input.voice,speed:input.speed,format:(input.format??'f32') as AudioFormat,plan};
+  return {text:input.text,voice:input.voice,speed:input.speed,format:(input.format??'f32') as AudioFormat,continuation,plan};
 }
 
 export async function readLimitedBody(response:Response|Request,limit:number):Promise<ArrayBuffer>{

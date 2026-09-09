@@ -48,7 +48,7 @@ export class NativeEngine {
       const bytes=Buffer.from(result.pcm,'base64');
       const raw=new Float32Array(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
       timings.inferenceMs+=result.inferenceMs;timings.ipcMs+=performance.now()-rpcStart-result.inferenceMs;
-      const shapeStart=performance.now();pieces.push(shapePhrase(raw,phrase.boundary,input.speed,index===input.plan.phrases.length-1));timings.shapeMs+=performance.now()-shapeStart;
+      const shapeStart=performance.now();pieces.push(shapePhrase(raw,phrase.boundary,input.speed,!input.continuation&&index===input.plan.phrases.length-1));timings.shapeMs+=performance.now()-shapeStart;
     }
     throwIfCancelled(signal);
     const assemblyStart=performance.now();

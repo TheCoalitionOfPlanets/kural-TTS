@@ -32,7 +32,7 @@ export async function POST(request:Request){
   let body;
   try{
     const parsed=parseSpeechRequest(JSON.parse(new TextDecoder().decode(await readLimitedBody(request,MAX_REQUEST_BYTES))));
-    body=JSON.stringify({text:parsed.text,voice:parsed.voice,speed:parsed.speed,format:parsed.format});
+    body=JSON.stringify({text:parsed.text,voice:parsed.voice,speed:parsed.speed,format:parsed.format,continuation:parsed.continuation});
   }catch(error){return json({error:error instanceof Error?error.message:'Invalid speech request.'},400);}
   try{
     const config=backend()!,started=performance.now();

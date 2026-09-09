@@ -68,7 +68,7 @@ async function generate(message:GenerateRequest,isCurrent:()=>boolean){
     if(!Number.isFinite(message.speed)||message.speed<.5||message.speed>2)throw new Error('Choose a speed between 0.5x and 2x.');
     const timings:GenerationTimings|undefined=message.measure?{planMs:0,phonemizeMs:0,tensorMs:0,inferenceMs:0,shapeMs:0,assemblyMs:0}:undefined;
     const planStart=timings?performance.now():0;
-    const plan=planText(message.text,'enhanced');const pieces:Float32Array[]=[];
+    const plan=planText(message.text,'enhanced',message.continuation);const pieces:Float32Array[]=[];
     if(timings)timings.planMs=performance.now()-planStart;
     for(let i=0;i<plan.chunks.length;i++){
       if(!isCurrent())return;
@@ -78,7 +78,7 @@ async function generate(message:GenerateRequest,isCurrent:()=>boolean){
       await delay();
       if(!isCurrent())return;
       const shapeStart=timings?performance.now():0;
-      const pcm=shapePhrase(raw,phrase.boundary,message.speed,i===plan.phrases.length-1);pieces.push(pcm);
+      const pcm=shapePhrase(raw,phrase.boundary,message.speed,!message.continuation&&i===plan.phrases.length-1);pieces.push(pcm);
       if(timings)timings.shapeMs+=performance.now()-shapeStart;
       const chunk=pcm.slice();scope.postMessage({type:'chunk',job:message.job,chunk,index:i,count:plan.chunks.length},[chunk.buffer]);
       await delay();
