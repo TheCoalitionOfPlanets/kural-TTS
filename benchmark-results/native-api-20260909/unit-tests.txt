@@ -1,0 +1,42 @@
+
+> kitten-voice-lab@0.1.0 pretest
+> node scripts/build-native.mjs
+
+
+> kitten-voice-lab@0.1.0 test
+> node --test tests/*.test.mjs
+
+✔ rapid edits run only the active and latest jobs, and suppress obsolete output (3.6751ms)
+✔ turning auto-play off cancels queued speech and stale cancellation cannot stop a newer job (0.6083ms)
+✔ obsolete inference errors are hidden, current errors are reported, and the queue recovers (0.7387ms)
+✔ proxy preserves browser mode and keeps backend credentials out of responses (115.9507ms)
+✔ cancellation holds the active CPU slot until inference returns, and drops pending work (3.7652ms)
+✔ overload and queue deadlines reject explicitly without overlapping inference (105.9636ms)
+✔ float audio is lossless and PCM16 is bounded, finite and correctly decoded (1.9025ms)
+✔ native HTTP validates requests before inference and exposes binary timing metadata (115.6668ms)
+✔ backend authentication and readiness fail closed (28.4805ms)
+✔ oversized chunked requests receive 413 without allocating an unbounded body (11.1208ms)
+✔ the real browser phonemizer retains questions, clauses, quotes, and ellipses for the model (342.4209ms)
+✔ pause shaping preserves speech and quiet endings without touching the original (8.7588ms)
+✔ paragraphs pause longer than sentences, and sentences longer than clauses (7.9246ms)
+✔ audio shaping rejects invalid buffers and handles very short buffers (0.9992ms)
+✔ unisolated and unsupported browsers retain a one-thread CPU fallback (1.9331ms)
+✔ thread selection respects available cores and explicit benchmark configurations (0.7655ms)
+✔ enhanced speech preserves dates, email addresses and precise amounts (3.291ms)
+✔ numbers preserve leading decimal zeroes and very large values (1.9304ms)
+✔ enhanced phrase planning starts earlier without losing words (4.5711ms)
+✔ invalid input is rejected before inference (0.5806ms)
+✔ normalization retains sentence punctuation around numbers and links (0.4039ms)
+✔ speech planning preserves quoted questions, contractions, and paragraph pauses (1.7394ms)
+✔ a sentence without a natural pause stays intact within the safe context limit (0.3145ms)
+✔ long speech stays bounded without dropping or duplicating words (0.3978ms)
+✔ float WAV stores real samples and correct lengths (0.8822ms)
+✔ medians handle odd and even trial counts without mutating input (0.4889ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2052.591

@@ -1,6 +1,6 @@
 # Kural TTS
 
-Give your words a voice. A focused, single-card text-to-speech interface with warm ivory, forest green, and terracotta styling. The model loads automatically in your browser; speech runs on your device with no Python server or API key.
+Give your words a voice. A focused, single-card text-to-speech interface with warm ivory, forest green, and terracotta styling. By default, the model loads automatically in your browser and speech runs on your device. An optional native CPU service is available for local evaluation; its latency release gate has not passed.
 
 This is the browser application inside [Madan94/kural-tts](https://github.com/Madan94/kural-tts). Read the [main project README](../README.md) for the complete technical presentation, architecture, optimization details, recorded benchmarks, and limitations. Clone the main repository once; this directory is not a Git submodule.
 
@@ -29,7 +29,9 @@ Speech delivery now preserves sentence context, quoted questions, and paragraph 
 
 ## Deploy on Vercel
 
-Import `Madan94/kural-tts` in Vercel and select `voice-lab` as the **Root Directory**. The included `vercel.json` selects Next.js, installs with `npm ci`, and runs `npm run build:vercel`. No application environment variables or inference API keys are required.
+Import `Madan94/kural-tts` in Vercel and select `voice-lab` as the **Root Directory**. The included `vercel.json` selects Next.js, installs with `npm ci`, and runs `npm run build:vercel`. Browser mode requires no application environment variables or inference API keys. The optional [native service guide](native/README.md) describes the separate persistent CPU process and private server configuration; the current native candidate is not approved by its latency gate.
+
+Automatic deployments from `main` are currently disabled in `vercel.json` using `git.deploymentEnabled.main: false`. This allows source and benchmark publication while preserving the deployment gate. Remove that guard only when the agreed latency and quality checks pass and deployment is authorized. It does not prevent an explicit CLI deployment. See [Vercel's Git configuration](https://vercel.com/docs/project-configuration/git-configuration#gitdeploymentenabled).
 
 The Vercel build stages the speech worker and ONNX runtime, then builds the existing interface with Next.js. The default `npm run dev`, `npm run build`, and `npm start` commands retain the original vinext/Sites workflow.
 
@@ -44,10 +46,13 @@ npx next start
 
 ```powershell
 npm test
+npx next typegen
 npx tsc --noEmit
 npm run lint
 npm run build
 ```
+
+Next.js and vinext both generate route declarations in `.next/types`. Running `next typegen` before the standalone TypeScript check refreshes the Next.js declarations after switching build paths.
 
 With the server running, test actual model loading, audio generation, resampled WAV export, clipboard, theme, cancellation, and responsive layout:
 
@@ -56,19 +61,37 @@ npx playwright install chromium
 npm run test:browser -- --output=test-results/browser
 ```
 
-Browser checks require an internet connection for the real model and can take several minutes on a cold cache. Artifacts are saved in ignored `test-results/`.
+Browser checks require an internet connection for the real model and can take several minutes on a cold cache. The test runner clears only ignored `test-results/browser/`; named exports from older tests also use `test-results/`. Benchmark evidence uses `outputs/benchmarks/` so test-runner cleanup cannot remove it.
+
+For the main browser UI test, `KURAL_TEST_MODEL_DIR` can explicitly select a directory containing the pinned ONNX model and `voices.npz`. Their SHA-256 hashes are checked before test routes supply the files. This still executes real WASM synthesis, but it does not validate live Hugging Face downloads; run without this variable for that check.
 
 ## Implementation
+
+The local CPU latency experiments have **not** passed the two-second release gate. They add isolation headers and benchmark-only thread selection, profiling and model overrides while retaining the original FP32 model and one-thread application default. See the [measured experiment report](../benchmark-results/cpu-latency-20260909/REPORT.md). None of the quantized candidates is selected for deployment.
+
+The earlier [native CPU feasibility study](../benchmark-results/native-cpu-feasibility-20260909/REPORT.md) completed all 80 local requests below two seconds using eight native threads. The subsequent [native API implementation and measurements](../benchmark-results/native-api-20260909/REPORT.md) add HTTP transport and a browser-to-service path, but fail the latency gate. Historical feasibility results do not override those failures. See [native/README.md](native/README.md) for startup, private configuration, protocol, cancellation and reproduction commands.
 
 - `app/page.tsx`: demo interface, state, streaming playback, resampling, and download.
 - `app/globals.css`: Kural branding, responsive styling, and dark theme.
 - `lib/tts.worker.ts`: cached model download, phonemization, and WebAssembly CPU inference in a dedicated worker.
+- `lib/speech-inputs.ts`: shared phonemization, token tensors and voice embeddings for both runtimes.
+- `lib/native.worker.ts`: server-mode requests, complete PCM validation and cancellation.
+- `app/api/tts/route.ts`: runtime selection and same-origin proxy with private backend credentials.
+- `native/`: resident CPU engine, bounded synthesis queue and HTTP service.
+- `lib/runtime.ts`: CPU-thread capability checks and the conservative one-thread default.
 - `lib/text.ts`: English normalization and phrase planning.
 - `lib/audio.ts`: float WAV encoding and retained analysis helpers.
 - `lib/prosody.ts`: guarded silence trimming, punctuation-aware pauses, and edge smoothing.
 - `lib/phonemes.ts`: local phonemization that preserves punctuation in model input.
 - `lib/latest-job.ts`: serial inference with only the latest pending edit retained.
+- `scripts/benchmark-voices.mjs`: repeatable complete-generation measurements and the two-second latency gate.
+- `scripts/benchmark-native.mjs`: native CPU feasibility measurements with model/input hashes, all trial timings and configurable threads.
+- `scripts/native-pipeline.mjs`: compiles shared application inputs and shaping for parity and benchmark comparisons.
+- `scripts/native-inference-host.py`: private persistent ONNX Runtime CPU subprocess shared by the native service and benchmark.
+- `scripts/benchmark-native-http.mjs`: complete HTTP/audio latency and concurrent-load measurements, retaining errors as failed trials.
+- `scripts/verify-native-parity.mjs`: browser/Node tensor and audio-shaping parity checks.
+- `scripts/quantize-model.py`: reproducible local quantization experiments; does not change the application's model.
 
 `predev` and `prebuild` stage the ONNX runtime and bundle the worker. After changing worker code with the dev server running, execute `node scripts/build-engine.mjs` and reload the page.
 
-The pinned KittenTTS Nano 0.8 model uses revision `7a1db645b1f3ab9420761d87428e042b9cec3f26`. Kural TTS is the platform name; the underlying model remains KittenTTS. Text and generated audio stay on your device. Model files download from Hugging Face. See [THIRD_PARTY.md](THIRD_PARTY.md) for component notices.
+The pinned KittenTTS Nano 0.8 model uses revision `7a1db645b1f3ab9420761d87428e042b9cec3f26`. Kural TTS is the platform name; the underlying model remains KittenTTS. In browser mode, text and generated audio stay on your device and model files download from Hugging Face. In server mode, text and audio travel through the frontend proxy and configured native service. See [THIRD_PARTY.md](THIRD_PARTY.md) for component notices.

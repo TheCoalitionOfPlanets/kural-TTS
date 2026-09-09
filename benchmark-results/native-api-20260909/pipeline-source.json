@@ -1,0 +1,13 @@
+{
+  "sourceSha256": {
+    "tts.worker.ts": "5b26f26422b6ba9ed950e89be67113f964d5625aa46ffecbb579de1bba430b02",
+    "speech-inputs.ts": "83d73ade0a34eb9302423fd5282197c0a997067ce43d0fac61232d6932edfc5a",
+    "model.ts": "2c286edbd47d11d4b90c675e66d6a6c85695cb43d17466fdadc3b81f89e8baf7",
+    "phonemes.ts": "212e77ec4e902dbad4ff00626c256b054c0b697a108d0c24e912d5e3afec19f7",
+    "text.ts": "ab8e318d670084cef8faf2d2d9cafe7425e901dece84b61b6dbc92fb58fe94c9",
+    "prosody.ts": "cf70ec5d390c2d44d996a045b2750fd66364af3651000bf986079eb903d37438"
+  },
+  "extraction": "Shared application input preparation, voice reader, text planner, phonemizer and audio shaping; benchmark Tensor adapter.",
+  "nodeFile": "D:\\KittenTTS\\voice-lab\\outputs\\benchmarks\\native-api-parity\\pipeline.node.mjs",
+  "browserFile": "D:\\KittenTTS\\voice-lab\\outputs\\benchmarks\\native-api-parity\\pipeline.browser.mjs"
+}

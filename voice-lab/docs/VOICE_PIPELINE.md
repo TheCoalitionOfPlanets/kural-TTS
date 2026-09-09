@@ -2,6 +2,8 @@
 
 Kural TTS is the browser application. Its speech model is still the pinned KittenTTS Nano 0.8 ONNX model; this update does not train or replace its weights. The interface remains a single speech card.
 
+This guide describes default on-device mode. An optional [persistent native CPU service](../native/README.md) now shares the same input preparation and shaping code, but its latency release gate has not passed. Configuring it sends speech text through the site's proxy to that service and returns complete audio. The interface labels server mode and offers an explicit on-device fallback.
+
 ## From opening the page to hearing speech
 
 ```mermaid
@@ -26,7 +28,7 @@ flowchart TD
     N --> Q[Join identical processed phrases for WAV download]
 ```
 
-1. `app/page.tsx` starts `/engine/tts.worker.js` when the page mounts. A Web Worker is a separate browser execution context, so inference does not run on React's UI thread.
+1. `app/page.tsx` reads `GET /api/tts` to select the runtime, then starts `/engine/tts.worker.js` in browser mode. A Web Worker is a separate browser execution context, so inference does not run on React's UI thread.
 2. `lib/tts.worker.ts` looks in the browser's **Cache Storage** for the pinned ONNX model and `voices.npz`. On a cache miss it downloads both concurrently. The files are about **56.77 MB + 3.28 MB**, in decimal units, before the site and runtime assets. They are ordinary static file downloads; Hugging Face may redirect them to its CDN.
 3. The worker also prepares the bundled eSpeak NG phonemizer while these downloads run. ONNX Runtime's JavaScript/WASM files come from the site's `/ort/` directory. There is no Python process on the visitor's device.
 4. ONNX Runtime creates an in-memory session using the WebAssembly CPU provider, graph optimizations, and **one inference thread**. A short `Ready.` inference warms it before enabling Play. Stored model bytes save a later download; they do not save a running inference session across page reloads. Loading, initialization, and warm-up can still take time on a cached visit.
@@ -58,10 +60,12 @@ Pitch, timbre, emotion, and most intonation are still determined by the pretrain
 | --- | --- | --- |
 | Site document, JS, CSS, fonts, worker, and `/ort/` runtime | Load the application | No speech payload in this implementation |
 | Hugging Face model and voice files, potentially via CDN redirects | First-load or evicted-cache model download | No speech payload |
+| `GET /api/tts` | Select browser or server mode | No speech payload |
+| `POST /api/tts`, only in configured server mode | Proxy synthesis to the native service | Entered text sent; complete audio returned |
 | Browser `postMessage`, Cache Storage, Web Audio, and Blob APIs | Local preparation, synthesis, playback, export | Local browser operations |
 | Site hosting/sign-in | Serve or grant access to the private site | Separate from speech inference |
 
-There is **no TTS inference HTTP endpoint, OpenAI call, ElevenLabs call, or Kitten hosted inference call** in this application. Text and generated audio remain in the browser's memory for this pipeline. File hosts still receive ordinary download metadata such as IP addresses. This is not a promise that a private hosted page can be opened from scratch offline: hosting/sign-in and uncached site files can require a connection. Browser storage can also be evicted or disabled.
+In default browser mode, synthesis makes no inference HTTP request and text/audio remain on the device. Optional server mode uses the configured native service through the site's proxy; backend credentials remain server-side. File hosts still receive ordinary download metadata such as IP addresses. This is not a promise that a private hosted page can be opened from scratch offline: hosting/sign-in, runtime selection and uncached site files can require a connection. Browser storage can also be evicted or disabled.
 
 The browser integration test disables networking after Ready, synthesizes **new text**, and exports a real 48 kHz WAV. Its local network audit records the requested origins and strips URL query parameters. That test checks the app implementation; it does not audit every hosting service.
 

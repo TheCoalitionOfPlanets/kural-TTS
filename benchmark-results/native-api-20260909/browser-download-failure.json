@@ -1,0 +1,11 @@
+{
+  "source": "Failure fields read from the first default-browser Playwright trace before the next test run cleared its trace directory; extracted fields retained here.",
+  "checkedAt": "2026-09-09T09:16:01.727Z",
+  "origin": "https://huggingface.co",
+  "revision": "7a1db645b1f3ab9420761d87428e042b9cec3f26",
+  "failures": [
+    {"artifact":"kitten_tts_nano_v0_8.onnx","error":"net::ERR_NETWORK_ACCESS_DENIED"},
+    {"artifact":"voices.npz","error":"net::ERR_NETWORK_ACCESS_DENIED"}
+  ],
+  "interpretation": "Live asset retrieval was blocked in the test environment. A later local-fixture run can validate UI and inference behavior but cannot establish that live downloads passed."
+}

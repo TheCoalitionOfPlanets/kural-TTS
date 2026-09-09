@@ -1,0 +1,20 @@
+{
+  "recordedAt": "2026-09-09T09:13:55.688Z",
+  "baseCommit": "552d0ca4cbe7ee3bbb0f2d3376dcdb3471070ef1",
+  "uncommitted": true,
+  "sha256": {
+    "voice-lab/lib/native.worker.ts": "1168e9cb62a86f1294cb370eae24738c313ca69ed4b0840107d36301207276a5",
+    "voice-lab/lib/speech-inputs.ts": "83d73ade0a34eb9302423fd5282197c0a997067ce43d0fac61232d6932edfc5a",
+    "voice-lab/lib/model.ts": "2c286edbd47d11d4b90c675e66d6a6c85695cb43d17466fdadc3b81f89e8baf7",
+    "voice-lab/lib/speech-request.ts": "5eb73277df2a7e5acd267f690d0b632dcc07953d95cc8a68e2500c3246930beb",
+    "voice-lab/app/api/tts/route.ts": "975cf3de4eae05af9d4d174c1ca716a8062eb91f788e7276f88e1065924957dd",
+    "voice-lab/native/engine.mjs": "9545655a4f408a7ce1c1d5830a5dd4ad47476e2a7450f9372e24bd1883c260a2",
+    "voice-lab/native/http.mjs": "0f6a69ff176c56096ad2b7d67b488e0480cb3af8afd7b9eff5c51a75b9b3f622",
+    "voice-lab/native/runtime.mjs": "68bf68c0c35fd42d48f0f2ff6f7743caeee7bb51aeb9d233abae37b8ceda07d5",
+    "voice-lab/native/scheduler.mjs": "dfa2bd01e5195baa9bb5e1a7af9467428cd1e6c8ab6259b17c8e6a14d92aa67f",
+    "voice-lab/native/pipeline.ts": "23853b740d8b24c449f8f7d70415d8595cd009cc5cbeb3d31320cb0415538c59",
+    "voice-lab/scripts/native-inference-host.py": "3b9b064c26d791495bea23eec31c4acc5ca3bbbbf726caff5c9201e60f53b2b1",
+    "voice-lab/scripts/benchmark-voices.mjs": "2676e03541e667792327772b70fb9b30414e5913d212a1576706f6cc779d367f",
+    "voice-lab/scripts/benchmark-native-http.mjs": "9804b6f30dead3537285e4ea9bbe30296cf932dd5be47fc5bf2cb845275235ab"
+  }
+}

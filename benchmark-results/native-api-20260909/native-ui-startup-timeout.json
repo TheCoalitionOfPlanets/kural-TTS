@@ -1,0 +1,154 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Users\\kuzhalvizhi\\AppData\\Local\\Microsoft\\WinGet\\Packages\\OpenJS.NodeJS.LTS_Microsoft.Winget.Source_8wekyb3d8bbwe\\node-v24.19.0-win-x64\\node.exe",
+      "D:\\KittenTTS\\voice-lab\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "tests/browser/native.spec.ts",
+      "--grep",
+      "native service generates",
+      "--reporter=list,json"
+    ],
+    "configFile": "D:\\KittenTTS\\voice-lab\\playwright.config.ts",
+    "rootDir": "D:/KittenTTS/voice-lab/tests/browser",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/KittenTTS/voice-lab/test-results/browser",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "D:/KittenTTS/voice-lab/tests/browser",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 360000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "native.spec.ts",
+      "file": "native.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "native service generates, exports and cancels speech without downloading the browser model",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 360000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 21931,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('Speech is generated on the server')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('Speech is generated on the server') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByText('Speech is generated on the server')\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('Speech is generated on the server')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('Speech is generated on the server') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByText('Speech is generated on the server')\u001b[22m\n\n    at D:\\KittenTTS\\voice-lab\\tests\\browser\\native.spec.ts:10:83",
+                    "location": {
+                      "file": "D:\\KittenTTS\\voice-lab\\tests\\browser\\native.spec.ts",
+                      "column": 83,
+                      "line": 10
+                    },
+                    "snippet": "   8 |   await page.goto('/');\n   9 |   await expect(page.getByRole('heading',{name:'Kural TTS'})).toBeVisible();\n> 10 |   await expect(page.getByText('Speech is generated on the server',{exact:false})).toBeVisible();\n     |                                                                                   ^\n  11 |   await expect(page.getByRole('button',{name:'Play',exact:true})).toBeEnabled();\n  12 |   const input=page.getByLabel('Text to speak');\n  13 |   await input.fill('Hello there. Your voice is ready.');"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "D:\\KittenTTS\\voice-lab\\tests\\browser\\native.spec.ts",
+                        "column": 83,
+                        "line": 10
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByText('Speech is generated on the server')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByText('Speech is generated on the server') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByText('Speech is generated on the server')\u001b[22m\n\n\n   8 |   await page.goto('/');\n   9 |   await expect(page.getByRole('heading',{name:'Kural TTS'})).toBeVisible();\n> 10 |   await expect(page.getByText('Speech is generated on the server',{exact:false})).toBeVisible();\n     |                                                                                   ^\n  11 |   await expect(page.getByRole('button',{name:'Play',exact:true})).toBeEnabled();\n  12 |   const input=page.getByLabel('Text to speak');\n  13 |   await input.fill('Hello there. Your voice is ready.');\n    at D:\\KittenTTS\\voice-lab\\tests\\browser\\native.spec.ts:10:83"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-09-09T09:07:13.653Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "D:\\KittenTTS\\voice-lab\\test-results\\browser\\native-native-service-gene-e8f21-wnloading-the-browser-model\\error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "D:\\KittenTTS\\voice-lab\\test-results\\browser\\native-native-service-gene-e8f21-wnloading-the-browser-model\\trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "D:\\KittenTTS\\voice-lab\\tests\\browser\\native.spec.ts",
+                    "column": 83,
+                    "line": 10
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "dadda6b3ddfdf57c4974-1603e7df927670392369",
+          "file": "native.spec.ts",
+          "line": 4,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-09-09T09:07:12.240Z",
+    "duration": 25920.285,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 1,
+    "flaky": 0
+  }
+}

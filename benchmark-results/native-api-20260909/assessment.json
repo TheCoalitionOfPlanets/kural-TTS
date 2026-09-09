@@ -1,0 +1,89 @@
+{
+  "recordedAt": "2026-09-09T09:25:37.464Z",
+  "status": "not-ready-for-release",
+  "pushPerformed": false,
+  "deploymentPerformed": false,
+  "webgpuAdded": false,
+  "baseCommit": "552d0ca4cbe7ee3bbb0f2d3376dcdb3471070ef1",
+  "workingTreeUncommitted": true,
+  "singleRequest": {
+    "attempted": 40,
+    "completed": 40,
+    "under2000": 3,
+    "latencyGate": {
+      "targetTotalMs": 2000,
+      "allEightVoices": true,
+      "minimumTrialsPerVoice": 5,
+      "measuredFailures": 37,
+      "passed": false,
+      "scope": "Complete warmed PCM delivery only; cold start, playback and speech-quality acceptance are separate requirements."
+    },
+    "rawFile": "all-voices-rerun.json"
+  },
+  "concurrentScreen": {
+    "attempted": 48,
+    "completed": 21,
+    "http503": 27,
+    "under2000": 2,
+    "latencyGate": {
+      "passed": false,
+      "targetMs": 2000,
+      "minimumRepetitions": 5,
+      "errors": 27,
+      "successfulOver2000": 19
+    },
+    "rawFile": "concurrency-rerun.json"
+  },
+  "previousFailuresRetained": "console-recovered-summary.json",
+  "validation": {
+    "unitTests": {
+      "passed": 26,
+      "failed": 0,
+      "file": "unit-tests.txt"
+    },
+    "typescript": "passed after next typegen",
+    "lint": {
+      "errors": 0,
+      "warnings": 1,
+      "warning": "Existing anonymous default export in postcss.config.mjs"
+    },
+    "inputTensorComparisons": 120,
+    "shapingCases": 14,
+    "goldenMatch": true,
+    "browser": {
+      "native-ui": {
+        "startTime": "2026-09-09T09:08:23.215Z",
+        "duration": 21391.925,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "native-manual-fallback": {
+        "startTime": "2026-09-09T09:03:21.514Z",
+        "duration": 100098.9,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "default-browser-ui-fixture": {
+        "startTime": "2026-09-09T09:17:57.970Z",
+        "duration": 77368.22899999999,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    "productionBuilds": {
+      "nextVercel": "passed earlier in this work session",
+      "vinextVite": "passed earlier in this work session",
+      "note": "Product code was unchanged after these builds except CSS line-ending normalization; benchmark/test/docs changes were checked separately."
+    },
+    "liveModelDownload": "blocked: ERR_NETWORK_ACCESS_DENIED",
+    "listeningQuality": "not evaluated",
+    "targetHostInternet": "not evaluated"
+  },
+  "nextRequirement": "Select an intended persistent CPU host, profile sustained inference, and repeat the same browser/HTTP and concurrent-load gates before release."
+}

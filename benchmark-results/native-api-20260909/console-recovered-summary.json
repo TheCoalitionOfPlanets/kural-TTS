@@ -1,0 +1,46 @@
+{
+  "provenance": "Recovered from tool console output captured during this session. These are summary measurements, not the original raw trial files. Playwright cleared its previous default test-results directory and deleted those raw files. Subsequent runs use outputs/benchmarks, and Playwright now clears only test-results/browser. Earlier failures remain part of the release assessment.",
+  "rawTrialFilesAvailable": false,
+  "releaseGatePassed": false,
+  "sentence": "The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.",
+  "configuration": {"threads": 4, "spinning": false, "provider": "CPUExecutionProvider", "precision": "FP32", "speed": 1, "frontend": "Next.js production on localhost:4319", "backend": "localhost:4320", "browserWorkerSha256": "26abafcd4e0fe93fa16ccc106c57546554a15c5fa63857413082d02606c60346"},
+  "firstFullBrowserApiRun": {
+    "startedAt": "2026-09-09T08:37:23.267Z",
+    "finishedAt": "2026-09-09T08:39:09.648Z",
+    "attempted": 40, "completed": 40, "underTwoSeconds": 29, "gatePassed": false,
+    "voices": [
+      {"voice":"Bella","medianMs":1613.4150000214577,"maxMs":12054.909999996424,"minMs":1367.6350000202656,"underTwoSeconds":3,"trials":5},
+      {"voice":"Jasper","medianMs":1257.6100000143051,"maxMs":2730.4800000190735,"minMs":989.4049999713898,"underTwoSeconds":4,"trials":5},
+      {"voice":"Luna","medianMs":1196.5150000154972,"maxMs":8495.770000010729,"minMs":1041.8849999904633,"underTwoSeconds":3,"trials":5},
+      {"voice":"Bruno","medianMs":1168.9000000059605,"maxMs":4552.789999991655,"minMs":1097.1599999964237,"underTwoSeconds":4,"trials":5},
+      {"voice":"Rosie","medianMs":1371.0649999976158,"maxMs":7965.699999988079,"minMs":1247.6949999928474,"underTwoSeconds":3,"trials":5},
+      {"voice":"Hugo","medianMs":1035.419999986887,"maxMs":2777.3250000178814,"minMs":900.6299999952316,"underTwoSeconds":4,"trials":5},
+      {"voice":"Kiki","medianMs":1092.0499999821186,"maxMs":3122.455000013113,"minMs":1011.6100000143051,"underTwoSeconds":4,"trials":5},
+      {"voice":"Leo","medianMs":1324.7399999797344,"maxMs":4195.155000001192,"minMs":1279.375,"underTwoSeconds":4,"trials":5}
+    ],
+    "worstCapturedTrial": {"voice":"Bella","round":5,"totalMs":12054.909999996424,"planMs":3.028,"phonemizeMs":159.278,"tensorMs":0.108,"inferenceMs":11732.894,"shapeMs":4.026,"assemblyMs":0.484,"queueMs":0.106,"ipcMs":31.1,"encodeMs":0.018,"serverMs":11938.558,"httpAndDecodeMs":12051.700000017881,"freeMemoryMiB":3472.73046875}
+  },
+  "concurrencyScreen": {
+    "repetitionsPerVoicePerConfiguration": 3,
+    "attempted": 48, "completed": 18, "http503": 30, "underTwoSeconds": 0, "gatePassed": false,
+    "configurations": [{"concurrency":2,"attempted":24,"completed":12,"http503":12},{"concurrency":4,"attempted":24,"completed":6,"http503":18}],
+    "note": "Three repetitions are a screen, below the five-repetition full gate minimum. All completed requests exceeded two seconds; HTTP 503 responses are failures."
+  },
+  "runtimeControls": {
+    "provenance": "Console summary only; three repetitions per listed voice/configuration. Shared local host conditions varied, and some early screens briefly overlapped functional checks. These do not establish a causal hardware diagnosis.",
+    "rows": [
+      {"threads":8,"spinning":true,"outsideSandbox":false,"voice":"Bella","medianMs":15466.7648,"maxMs":16634.9879},
+      {"threads":8,"spinning":true,"outsideSandbox":false,"voice":"Jasper","medianMs":11787.4735,"maxMs":12184.1624},
+      {"threads":8,"spinning":true,"outsideSandbox":true,"voice":"Bella","medianMs":14860.2365,"maxMs":17342.1227},
+      {"threads":8,"spinning":true,"outsideSandbox":true,"voice":"Jasper","medianMs":12732.3833,"maxMs":14066.2087},
+      {"threads":8,"spinning":false,"voice":"Bella","medianMs":6392.7648,"maxMs":7075.3585},
+      {"threads":8,"spinning":false,"voice":"Jasper","medianMs":6195.6855,"maxMs":7073.417},
+      {"threads":1,"spinning":false,"voice":"Bella","medianMs":3644.4164,"maxMs":4605.887},
+      {"threads":1,"spinning":false,"voice":"Jasper","medianMs":2641.4728,"maxMs":3494.1447},
+      {"threads":2,"spinning":false,"voice":"Bella","medianMs":2921.9792,"maxMs":3565.1342},
+      {"threads":2,"spinning":false,"voice":"Jasper","medianMs":2937.2379,"maxMs":3036.5099},
+      {"threads":4,"spinning":false,"voice":"Bella","medianMs":2743.7523,"maxMs":5065.8318},
+      {"threads":4,"spinning":false,"voice":"Jasper","medianMs":1883.8741,"maxMs":6874.2274}
+    ]
+  }
+}

@@ -1,0 +1,4006 @@
+{
+  "checkedAt": "2026-09-09T07:42:31.478Z",
+  "status": "passed",
+  "browser": "153.0.8010.12",
+  "node": "v24.19.0",
+  "pipeline": {
+    "sourceSha256": {
+      "tts.worker.ts": "28006a35bbc376a5e20429bce5115c0f5731b85192017738b9eb79d219600b77",
+      "phonemes.ts": "212e77ec4e902dbad4ff00626c256b054c0b697a108d0c24e912d5e3afec19f7",
+      "text.ts": "ab8e318d670084cef8faf2d2d9cafe7425e901dece84b61b6dbc92fb58fe94c9",
+      "prosody.ts": "cf70ec5d390c2d44d996a045b2750fd66364af3651000bf986079eb903d37438"
+    },
+    "extraction": "Exact AST statements before session.run; original voice archive reader, text planner, phonemizer and audio shaping.",
+    "nodeFile": "D:\\KittenTTS\\voice-lab\\test-results\\native-parity\\pipeline.node.mjs",
+    "browserFile": "D:\\KittenTTS\\voice-lab\\test-results\\native-parity\\pipeline.browser.mjs"
+  },
+  "archiveSha256": "8aa7cee235abb0739cb51e6559685f65a4dacd95568833d05699b1633f519b3f",
+  "sentences": [
+    "The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.",
+    "Hello, how are you? I'm glad you're here!",
+    "At 9:30 a.m., the train arrived. Please check platform 4 before boarding; your ticket costs $12.50."
+  ],
+  "voices": [
+    "Bella",
+    "Jasper",
+    "Luna",
+    "Bruno",
+    "Rosie",
+    "Hugo",
+    "Kiki",
+    "Leo"
+  ],
+  "inputCases": 40,
+  "tensorComparisons": 120,
+  "inputsMatch": true,
+  "shapingCases": 14,
+  "shapingMatches": true,
+  "rows": [
+    {
+      "sentence": "The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.",
+      "voice": "Bella",
+      "phrase": {
+        "text": "The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.",
+        "boundary": "sentence"
+      },
+      "phones": "ðə mˈɔːɹnɪŋ sˈʌn wˈɔːɹmd ðə kwˈaɪət ɡˈɑːɹdən , ænd ɐ dʒˈɛntəl bɹˈiːz kˈæɹid ðə sˈɛnt ʌv fɹˈɛʃ flˈaʊɚz .",
+      "tokens": [
+        0,
+        81,
+        83,
+        16,
+        55,
+        156,
+        76,
+        158,
+        123,
+        56,
+        102,
+        112,
+        16,
+        61,
+        156,
+        138,
+        56,
+        16,
+        65,
+        156,
+        76,
+        158,
+        123,
+        55,
+        46,
+        16,
+        81,
+        83,
+        16,
+        53,
+        65,
+        156,
+        43,
+        102,
+        83,
+        62,
+        16,
+        92,
+        156,
+        69,
+        158,
+        123,
+        46,
+        83,
+        56,
+        16,
+        3,
+        16,
+        72,
+        56,
+        46,
+        16,
+        70,
+        16,
+        46,
+        147,
+        156,
+        86,
+        56,
+        62,
+        83,
+        54,
+        16,
+        44,
+        123,
+        156,
+        51,
+        158,
+        68,
+        16,
+        53,
+        156,
+        72,
+        123,
+        51,
+        46,
+        16,
+        81,
+        83,
+        16,
+        61,
+        156,
+        86,
+        56,
+        62,
+        16,
+        138,
+        64,
+        16,
+        48,
+        123,
+        156,
+        86,
+        131,
+        16,
+        48,
+        54,
+        156,
+        43,
+        135,
+        85,
+        68,
+        16,
+        4,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            106
+          ],
+          "sha256": "0aea7ae596288b611d879e0b90b556879e39c48d4e4402cfe668a678f890b99e"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "0a693ada978a73048c461e9f9da0e82f040b8e72429debccf9aa300525ba2eb1"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.",
+      "voice": "Jasper",
+      "phrase": {
+        "text": "The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.",
+        "boundary": "sentence"
+      },
+      "phones": "ðə mˈɔːɹnɪŋ sˈʌn wˈɔːɹmd ðə kwˈaɪət ɡˈɑːɹdən , ænd ɐ dʒˈɛntəl bɹˈiːz kˈæɹid ðə sˈɛnt ʌv fɹˈɛʃ flˈaʊɚz .",
+      "tokens": [
+        0,
+        81,
+        83,
+        16,
+        55,
+        156,
+        76,
+        158,
+        123,
+        56,
+        102,
+        112,
+        16,
+        61,
+        156,
+        138,
+        56,
+        16,
+        65,
+        156,
+        76,
+        158,
+        123,
+        55,
+        46,
+        16,
+        81,
+        83,
+        16,
+        53,
+        65,
+        156,
+        43,
+        102,
+        83,
+        62,
+        16,
+        92,
+        156,
+        69,
+        158,
+        123,
+        46,
+        83,
+        56,
+        16,
+        3,
+        16,
+        72,
+        56,
+        46,
+        16,
+        70,
+        16,
+        46,
+        147,
+        156,
+        86,
+        56,
+        62,
+        83,
+        54,
+        16,
+        44,
+        123,
+        156,
+        51,
+        158,
+        68,
+        16,
+        53,
+        156,
+        72,
+        123,
+        51,
+        46,
+        16,
+        81,
+        83,
+        16,
+        61,
+        156,
+        86,
+        56,
+        62,
+        16,
+        138,
+        64,
+        16,
+        48,
+        123,
+        156,
+        86,
+        131,
+        16,
+        48,
+        54,
+        156,
+        43,
+        135,
+        85,
+        68,
+        16,
+        4,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            106
+          ],
+          "sha256": "0aea7ae596288b611d879e0b90b556879e39c48d4e4402cfe668a678f890b99e"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "46dc6a840bffd4ed446ad717948709d5b57032a2440a6c082f797453f802eaa2"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.",
+      "voice": "Luna",
+      "phrase": {
+        "text": "The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.",
+        "boundary": "sentence"
+      },
+      "phones": "ðə mˈɔːɹnɪŋ sˈʌn wˈɔːɹmd ðə kwˈaɪət ɡˈɑːɹdən , ænd ɐ dʒˈɛntəl bɹˈiːz kˈæɹid ðə sˈɛnt ʌv fɹˈɛʃ flˈaʊɚz .",
+      "tokens": [
+        0,
+        81,
+        83,
+        16,
+        55,
+        156,
+        76,
+        158,
+        123,
+        56,
+        102,
+        112,
+        16,
+        61,
+        156,
+        138,
+        56,
+        16,
+        65,
+        156,
+        76,
+        158,
+        123,
+        55,
+        46,
+        16,
+        81,
+        83,
+        16,
+        53,
+        65,
+        156,
+        43,
+        102,
+        83,
+        62,
+        16,
+        92,
+        156,
+        69,
+        158,
+        123,
+        46,
+        83,
+        56,
+        16,
+        3,
+        16,
+        72,
+        56,
+        46,
+        16,
+        70,
+        16,
+        46,
+        147,
+        156,
+        86,
+        56,
+        62,
+        83,
+        54,
+        16,
+        44,
+        123,
+        156,
+        51,
+        158,
+        68,
+        16,
+        53,
+        156,
+        72,
+        123,
+        51,
+        46,
+        16,
+        81,
+        83,
+        16,
+        61,
+        156,
+        86,
+        56,
+        62,
+        16,
+        138,
+        64,
+        16,
+        48,
+        123,
+        156,
+        86,
+        131,
+        16,
+        48,
+        54,
+        156,
+        43,
+        135,
+        85,
+        68,
+        16,
+        4,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            106
+          ],
+          "sha256": "0aea7ae596288b611d879e0b90b556879e39c48d4e4402cfe668a678f890b99e"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "da888e89b8a73411d1e745397ff8bd46a759193e8c6ab9c85732c99d7d89d7a5"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.",
+      "voice": "Bruno",
+      "phrase": {
+        "text": "The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.",
+        "boundary": "sentence"
+      },
+      "phones": "ðə mˈɔːɹnɪŋ sˈʌn wˈɔːɹmd ðə kwˈaɪət ɡˈɑːɹdən , ænd ɐ dʒˈɛntəl bɹˈiːz kˈæɹid ðə sˈɛnt ʌv fɹˈɛʃ flˈaʊɚz .",
+      "tokens": [
+        0,
+        81,
+        83,
+        16,
+        55,
+        156,
+        76,
+        158,
+        123,
+        56,
+        102,
+        112,
+        16,
+        61,
+        156,
+        138,
+        56,
+        16,
+        65,
+        156,
+        76,
+        158,
+        123,
+        55,
+        46,
+        16,
+        81,
+        83,
+        16,
+        53,
+        65,
+        156,
+        43,
+        102,
+        83,
+        62,
+        16,
+        92,
+        156,
+        69,
+        158,
+        123,
+        46,
+        83,
+        56,
+        16,
+        3,
+        16,
+        72,
+        56,
+        46,
+        16,
+        70,
+        16,
+        46,
+        147,
+        156,
+        86,
+        56,
+        62,
+        83,
+        54,
+        16,
+        44,
+        123,
+        156,
+        51,
+        158,
+        68,
+        16,
+        53,
+        156,
+        72,
+        123,
+        51,
+        46,
+        16,
+        81,
+        83,
+        16,
+        61,
+        156,
+        86,
+        56,
+        62,
+        16,
+        138,
+        64,
+        16,
+        48,
+        123,
+        156,
+        86,
+        131,
+        16,
+        48,
+        54,
+        156,
+        43,
+        135,
+        85,
+        68,
+        16,
+        4,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            106
+          ],
+          "sha256": "0aea7ae596288b611d879e0b90b556879e39c48d4e4402cfe668a678f890b99e"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "8228d0fecf49329f1d3a644512b2688b7499d77051072854b2bd73bec39a20d7"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.",
+      "voice": "Rosie",
+      "phrase": {
+        "text": "The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.",
+        "boundary": "sentence"
+      },
+      "phones": "ðə mˈɔːɹnɪŋ sˈʌn wˈɔːɹmd ðə kwˈaɪət ɡˈɑːɹdən , ænd ɐ dʒˈɛntəl bɹˈiːz kˈæɹid ðə sˈɛnt ʌv fɹˈɛʃ flˈaʊɚz .",
+      "tokens": [
+        0,
+        81,
+        83,
+        16,
+        55,
+        156,
+        76,
+        158,
+        123,
+        56,
+        102,
+        112,
+        16,
+        61,
+        156,
+        138,
+        56,
+        16,
+        65,
+        156,
+        76,
+        158,
+        123,
+        55,
+        46,
+        16,
+        81,
+        83,
+        16,
+        53,
+        65,
+        156,
+        43,
+        102,
+        83,
+        62,
+        16,
+        92,
+        156,
+        69,
+        158,
+        123,
+        46,
+        83,
+        56,
+        16,
+        3,
+        16,
+        72,
+        56,
+        46,
+        16,
+        70,
+        16,
+        46,
+        147,
+        156,
+        86,
+        56,
+        62,
+        83,
+        54,
+        16,
+        44,
+        123,
+        156,
+        51,
+        158,
+        68,
+        16,
+        53,
+        156,
+        72,
+        123,
+        51,
+        46,
+        16,
+        81,
+        83,
+        16,
+        61,
+        156,
+        86,
+        56,
+        62,
+        16,
+        138,
+        64,
+        16,
+        48,
+        123,
+        156,
+        86,
+        131,
+        16,
+        48,
+        54,
+        156,
+        43,
+        135,
+        85,
+        68,
+        16,
+        4,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            106
+          ],
+          "sha256": "0aea7ae596288b611d879e0b90b556879e39c48d4e4402cfe668a678f890b99e"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "103648c4d0f576241b2a7facc594ce342cdf8721fcbe51dff21ab8414a3e1ed2"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.",
+      "voice": "Hugo",
+      "phrase": {
+        "text": "The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.",
+        "boundary": "sentence"
+      },
+      "phones": "ðə mˈɔːɹnɪŋ sˈʌn wˈɔːɹmd ðə kwˈaɪət ɡˈɑːɹdən , ænd ɐ dʒˈɛntəl bɹˈiːz kˈæɹid ðə sˈɛnt ʌv fɹˈɛʃ flˈaʊɚz .",
+      "tokens": [
+        0,
+        81,
+        83,
+        16,
+        55,
+        156,
+        76,
+        158,
+        123,
+        56,
+        102,
+        112,
+        16,
+        61,
+        156,
+        138,
+        56,
+        16,
+        65,
+        156,
+        76,
+        158,
+        123,
+        55,
+        46,
+        16,
+        81,
+        83,
+        16,
+        53,
+        65,
+        156,
+        43,
+        102,
+        83,
+        62,
+        16,
+        92,
+        156,
+        69,
+        158,
+        123,
+        46,
+        83,
+        56,
+        16,
+        3,
+        16,
+        72,
+        56,
+        46,
+        16,
+        70,
+        16,
+        46,
+        147,
+        156,
+        86,
+        56,
+        62,
+        83,
+        54,
+        16,
+        44,
+        123,
+        156,
+        51,
+        158,
+        68,
+        16,
+        53,
+        156,
+        72,
+        123,
+        51,
+        46,
+        16,
+        81,
+        83,
+        16,
+        61,
+        156,
+        86,
+        56,
+        62,
+        16,
+        138,
+        64,
+        16,
+        48,
+        123,
+        156,
+        86,
+        131,
+        16,
+        48,
+        54,
+        156,
+        43,
+        135,
+        85,
+        68,
+        16,
+        4,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            106
+          ],
+          "sha256": "0aea7ae596288b611d879e0b90b556879e39c48d4e4402cfe668a678f890b99e"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "978153149c82b90d7b78c7ea426a73f934bb5db6039b8272469806e121c35d2a"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "d388666e2351caf97e32db79dd5efdff3de2d4073eff49ef61edc7d7fd6a6250"
+        }
+      }
+    },
+    {
+      "sentence": "The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.",
+      "voice": "Kiki",
+      "phrase": {
+        "text": "The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.",
+        "boundary": "sentence"
+      },
+      "phones": "ðə mˈɔːɹnɪŋ sˈʌn wˈɔːɹmd ðə kwˈaɪət ɡˈɑːɹdən , ænd ɐ dʒˈɛntəl bɹˈiːz kˈæɹid ðə sˈɛnt ʌv fɹˈɛʃ flˈaʊɚz .",
+      "tokens": [
+        0,
+        81,
+        83,
+        16,
+        55,
+        156,
+        76,
+        158,
+        123,
+        56,
+        102,
+        112,
+        16,
+        61,
+        156,
+        138,
+        56,
+        16,
+        65,
+        156,
+        76,
+        158,
+        123,
+        55,
+        46,
+        16,
+        81,
+        83,
+        16,
+        53,
+        65,
+        156,
+        43,
+        102,
+        83,
+        62,
+        16,
+        92,
+        156,
+        69,
+        158,
+        123,
+        46,
+        83,
+        56,
+        16,
+        3,
+        16,
+        72,
+        56,
+        46,
+        16,
+        70,
+        16,
+        46,
+        147,
+        156,
+        86,
+        56,
+        62,
+        83,
+        54,
+        16,
+        44,
+        123,
+        156,
+        51,
+        158,
+        68,
+        16,
+        53,
+        156,
+        72,
+        123,
+        51,
+        46,
+        16,
+        81,
+        83,
+        16,
+        61,
+        156,
+        86,
+        56,
+        62,
+        16,
+        138,
+        64,
+        16,
+        48,
+        123,
+        156,
+        86,
+        131,
+        16,
+        48,
+        54,
+        156,
+        43,
+        135,
+        85,
+        68,
+        16,
+        4,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            106
+          ],
+          "sha256": "0aea7ae596288b611d879e0b90b556879e39c48d4e4402cfe668a678f890b99e"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "83d67e18efcf11aa781af9874e9b40b183ad8531b0d8e5cfcfb43ef19ae6741e"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.",
+      "voice": "Leo",
+      "phrase": {
+        "text": "The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.",
+        "boundary": "sentence"
+      },
+      "phones": "ðə mˈɔːɹnɪŋ sˈʌn wˈɔːɹmd ðə kwˈaɪət ɡˈɑːɹdən , ænd ɐ dʒˈɛntəl bɹˈiːz kˈæɹid ðə sˈɛnt ʌv fɹˈɛʃ flˈaʊɚz .",
+      "tokens": [
+        0,
+        81,
+        83,
+        16,
+        55,
+        156,
+        76,
+        158,
+        123,
+        56,
+        102,
+        112,
+        16,
+        61,
+        156,
+        138,
+        56,
+        16,
+        65,
+        156,
+        76,
+        158,
+        123,
+        55,
+        46,
+        16,
+        81,
+        83,
+        16,
+        53,
+        65,
+        156,
+        43,
+        102,
+        83,
+        62,
+        16,
+        92,
+        156,
+        69,
+        158,
+        123,
+        46,
+        83,
+        56,
+        16,
+        3,
+        16,
+        72,
+        56,
+        46,
+        16,
+        70,
+        16,
+        46,
+        147,
+        156,
+        86,
+        56,
+        62,
+        83,
+        54,
+        16,
+        44,
+        123,
+        156,
+        51,
+        158,
+        68,
+        16,
+        53,
+        156,
+        72,
+        123,
+        51,
+        46,
+        16,
+        81,
+        83,
+        16,
+        61,
+        156,
+        86,
+        56,
+        62,
+        16,
+        138,
+        64,
+        16,
+        48,
+        123,
+        156,
+        86,
+        131,
+        16,
+        48,
+        54,
+        156,
+        43,
+        135,
+        85,
+        68,
+        16,
+        4,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            106
+          ],
+          "sha256": "0aea7ae596288b611d879e0b90b556879e39c48d4e4402cfe668a678f890b99e"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "5b3863441d938a197439de6dd1331d0045919ad64b28bc56000f021ddf95df94"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "Hello, how are you? I'm glad you're here!",
+      "voice": "Bella",
+      "phrase": {
+        "text": "Hello, how are you?",
+        "boundary": "question"
+      },
+      "phones": "həlˈoʊ , hˈaʊ ɑːɹ juː ?",
+      "tokens": [
+        0,
+        50,
+        83,
+        54,
+        156,
+        57,
+        135,
+        16,
+        3,
+        16,
+        50,
+        156,
+        43,
+        135,
+        16,
+        69,
+        158,
+        123,
+        16,
+        52,
+        63,
+        158,
+        16,
+        6,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            26
+          ],
+          "sha256": "07ab137106af237dc53dafa13e8e96d31b06cb317b439ac60b866b87aa3d4ae4"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "d1a2f85581928125d102d2b2d11103138a53fb246f0d08fa773b3b7009180b78"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "Hello, how are you? I'm glad you're here!",
+      "voice": "Bella",
+      "phrase": {
+        "text": "I'm glad you're here!",
+        "boundary": "sentence"
+      },
+      "phones": "aɪm ɡlˈæd jʊɹ hˈɪɹ !",
+      "tokens": [
+        0,
+        43,
+        102,
+        55,
+        16,
+        92,
+        54,
+        156,
+        72,
+        46,
+        16,
+        52,
+        135,
+        123,
+        16,
+        50,
+        156,
+        102,
+        123,
+        16,
+        5,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            23
+          ],
+          "sha256": "84cb2634e182e53a05f6d54867ef88dcec117a32f139d06c2f59abb0be8175b9"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "cca0f2261b7318d5304e1ec10e5f2fb64c4e670bf379bb32ca3b5736d17a20d9"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "Hello, how are you? I'm glad you're here!",
+      "voice": "Jasper",
+      "phrase": {
+        "text": "Hello, how are you?",
+        "boundary": "question"
+      },
+      "phones": "həlˈoʊ , hˈaʊ ɑːɹ juː ?",
+      "tokens": [
+        0,
+        50,
+        83,
+        54,
+        156,
+        57,
+        135,
+        16,
+        3,
+        16,
+        50,
+        156,
+        43,
+        135,
+        16,
+        69,
+        158,
+        123,
+        16,
+        52,
+        63,
+        158,
+        16,
+        6,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            26
+          ],
+          "sha256": "07ab137106af237dc53dafa13e8e96d31b06cb317b439ac60b866b87aa3d4ae4"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "7ffc33e91310932bbff3d33806daa4b3a2d769023ecdda5f6e10dbaf3c06b0e7"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "Hello, how are you? I'm glad you're here!",
+      "voice": "Jasper",
+      "phrase": {
+        "text": "I'm glad you're here!",
+        "boundary": "sentence"
+      },
+      "phones": "aɪm ɡlˈæd jʊɹ hˈɪɹ !",
+      "tokens": [
+        0,
+        43,
+        102,
+        55,
+        16,
+        92,
+        54,
+        156,
+        72,
+        46,
+        16,
+        52,
+        135,
+        123,
+        16,
+        50,
+        156,
+        102,
+        123,
+        16,
+        5,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            23
+          ],
+          "sha256": "84cb2634e182e53a05f6d54867ef88dcec117a32f139d06c2f59abb0be8175b9"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "9b89ac3b3199e027fd036eaf7b6e40d2e073618955d76e40e728e89eb78faa5d"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "Hello, how are you? I'm glad you're here!",
+      "voice": "Luna",
+      "phrase": {
+        "text": "Hello, how are you?",
+        "boundary": "question"
+      },
+      "phones": "həlˈoʊ , hˈaʊ ɑːɹ juː ?",
+      "tokens": [
+        0,
+        50,
+        83,
+        54,
+        156,
+        57,
+        135,
+        16,
+        3,
+        16,
+        50,
+        156,
+        43,
+        135,
+        16,
+        69,
+        158,
+        123,
+        16,
+        52,
+        63,
+        158,
+        16,
+        6,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            26
+          ],
+          "sha256": "07ab137106af237dc53dafa13e8e96d31b06cb317b439ac60b866b87aa3d4ae4"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "e960c30eca44a91ef9c67a7fe525f6fb6b5b4a42f8906ff2cdda792dca140585"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "Hello, how are you? I'm glad you're here!",
+      "voice": "Luna",
+      "phrase": {
+        "text": "I'm glad you're here!",
+        "boundary": "sentence"
+      },
+      "phones": "aɪm ɡlˈæd jʊɹ hˈɪɹ !",
+      "tokens": [
+        0,
+        43,
+        102,
+        55,
+        16,
+        92,
+        54,
+        156,
+        72,
+        46,
+        16,
+        52,
+        135,
+        123,
+        16,
+        50,
+        156,
+        102,
+        123,
+        16,
+        5,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            23
+          ],
+          "sha256": "84cb2634e182e53a05f6d54867ef88dcec117a32f139d06c2f59abb0be8175b9"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "4a4c9b612f1d1116b73e6fc55371b9685fd24fc475cdce3eddc00a24e504232a"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "Hello, how are you? I'm glad you're here!",
+      "voice": "Bruno",
+      "phrase": {
+        "text": "Hello, how are you?",
+        "boundary": "question"
+      },
+      "phones": "həlˈoʊ , hˈaʊ ɑːɹ juː ?",
+      "tokens": [
+        0,
+        50,
+        83,
+        54,
+        156,
+        57,
+        135,
+        16,
+        3,
+        16,
+        50,
+        156,
+        43,
+        135,
+        16,
+        69,
+        158,
+        123,
+        16,
+        52,
+        63,
+        158,
+        16,
+        6,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            26
+          ],
+          "sha256": "07ab137106af237dc53dafa13e8e96d31b06cb317b439ac60b866b87aa3d4ae4"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "b4bdc6dd4ea5577ee4a3b7c46364a2898c94756a8bb293be47e82b7e248e79a0"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "Hello, how are you? I'm glad you're here!",
+      "voice": "Bruno",
+      "phrase": {
+        "text": "I'm glad you're here!",
+        "boundary": "sentence"
+      },
+      "phones": "aɪm ɡlˈæd jʊɹ hˈɪɹ !",
+      "tokens": [
+        0,
+        43,
+        102,
+        55,
+        16,
+        92,
+        54,
+        156,
+        72,
+        46,
+        16,
+        52,
+        135,
+        123,
+        16,
+        50,
+        156,
+        102,
+        123,
+        16,
+        5,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            23
+          ],
+          "sha256": "84cb2634e182e53a05f6d54867ef88dcec117a32f139d06c2f59abb0be8175b9"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "96ff8dc4a62b2c28891407dac2ff91250e9321efdf00a265b46cb622af373b26"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "Hello, how are you? I'm glad you're here!",
+      "voice": "Rosie",
+      "phrase": {
+        "text": "Hello, how are you?",
+        "boundary": "question"
+      },
+      "phones": "həlˈoʊ , hˈaʊ ɑːɹ juː ?",
+      "tokens": [
+        0,
+        50,
+        83,
+        54,
+        156,
+        57,
+        135,
+        16,
+        3,
+        16,
+        50,
+        156,
+        43,
+        135,
+        16,
+        69,
+        158,
+        123,
+        16,
+        52,
+        63,
+        158,
+        16,
+        6,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            26
+          ],
+          "sha256": "07ab137106af237dc53dafa13e8e96d31b06cb317b439ac60b866b87aa3d4ae4"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "ba137c6b96ffb0e5ee8e84e80b7af18a1df67e9a9b8ebe607d9f601a0b76a896"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "Hello, how are you? I'm glad you're here!",
+      "voice": "Rosie",
+      "phrase": {
+        "text": "I'm glad you're here!",
+        "boundary": "sentence"
+      },
+      "phones": "aɪm ɡlˈæd jʊɹ hˈɪɹ !",
+      "tokens": [
+        0,
+        43,
+        102,
+        55,
+        16,
+        92,
+        54,
+        156,
+        72,
+        46,
+        16,
+        52,
+        135,
+        123,
+        16,
+        50,
+        156,
+        102,
+        123,
+        16,
+        5,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            23
+          ],
+          "sha256": "84cb2634e182e53a05f6d54867ef88dcec117a32f139d06c2f59abb0be8175b9"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "0069e5c61ab6786e450c2304c6c76bce89d2427f25fa8cc766f21e369dc66e9e"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "Hello, how are you? I'm glad you're here!",
+      "voice": "Hugo",
+      "phrase": {
+        "text": "Hello, how are you?",
+        "boundary": "question"
+      },
+      "phones": "həlˈoʊ , hˈaʊ ɑːɹ juː ?",
+      "tokens": [
+        0,
+        50,
+        83,
+        54,
+        156,
+        57,
+        135,
+        16,
+        3,
+        16,
+        50,
+        156,
+        43,
+        135,
+        16,
+        69,
+        158,
+        123,
+        16,
+        52,
+        63,
+        158,
+        16,
+        6,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            26
+          ],
+          "sha256": "07ab137106af237dc53dafa13e8e96d31b06cb317b439ac60b866b87aa3d4ae4"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "620092d7b1f9056c2a9acb6da66f301b704c2c5f2c147d2ab5f83841ba23af89"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "d388666e2351caf97e32db79dd5efdff3de2d4073eff49ef61edc7d7fd6a6250"
+        }
+      }
+    },
+    {
+      "sentence": "Hello, how are you? I'm glad you're here!",
+      "voice": "Hugo",
+      "phrase": {
+        "text": "I'm glad you're here!",
+        "boundary": "sentence"
+      },
+      "phones": "aɪm ɡlˈæd jʊɹ hˈɪɹ !",
+      "tokens": [
+        0,
+        43,
+        102,
+        55,
+        16,
+        92,
+        54,
+        156,
+        72,
+        46,
+        16,
+        52,
+        135,
+        123,
+        16,
+        50,
+        156,
+        102,
+        123,
+        16,
+        5,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            23
+          ],
+          "sha256": "84cb2634e182e53a05f6d54867ef88dcec117a32f139d06c2f59abb0be8175b9"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "5c5025ba51b23c3b5fb45f2621ec3f159085943815782ae7f3ab2b2f8cb50db1"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "d388666e2351caf97e32db79dd5efdff3de2d4073eff49ef61edc7d7fd6a6250"
+        }
+      }
+    },
+    {
+      "sentence": "Hello, how are you? I'm glad you're here!",
+      "voice": "Kiki",
+      "phrase": {
+        "text": "Hello, how are you?",
+        "boundary": "question"
+      },
+      "phones": "həlˈoʊ , hˈaʊ ɑːɹ juː ?",
+      "tokens": [
+        0,
+        50,
+        83,
+        54,
+        156,
+        57,
+        135,
+        16,
+        3,
+        16,
+        50,
+        156,
+        43,
+        135,
+        16,
+        69,
+        158,
+        123,
+        16,
+        52,
+        63,
+        158,
+        16,
+        6,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            26
+          ],
+          "sha256": "07ab137106af237dc53dafa13e8e96d31b06cb317b439ac60b866b87aa3d4ae4"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "79747e32800b96e9115001103038131782ab7558c545194c865b549db3c59fb1"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "Hello, how are you? I'm glad you're here!",
+      "voice": "Kiki",
+      "phrase": {
+        "text": "I'm glad you're here!",
+        "boundary": "sentence"
+      },
+      "phones": "aɪm ɡlˈæd jʊɹ hˈɪɹ !",
+      "tokens": [
+        0,
+        43,
+        102,
+        55,
+        16,
+        92,
+        54,
+        156,
+        72,
+        46,
+        16,
+        52,
+        135,
+        123,
+        16,
+        50,
+        156,
+        102,
+        123,
+        16,
+        5,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            23
+          ],
+          "sha256": "84cb2634e182e53a05f6d54867ef88dcec117a32f139d06c2f59abb0be8175b9"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "7da623fd8192b39e1b1d7268f5e61aad75ca8ad52b473fb32e73a7f03dffb21d"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "Hello, how are you? I'm glad you're here!",
+      "voice": "Leo",
+      "phrase": {
+        "text": "Hello, how are you?",
+        "boundary": "question"
+      },
+      "phones": "həlˈoʊ , hˈaʊ ɑːɹ juː ?",
+      "tokens": [
+        0,
+        50,
+        83,
+        54,
+        156,
+        57,
+        135,
+        16,
+        3,
+        16,
+        50,
+        156,
+        43,
+        135,
+        16,
+        69,
+        158,
+        123,
+        16,
+        52,
+        63,
+        158,
+        16,
+        6,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            26
+          ],
+          "sha256": "07ab137106af237dc53dafa13e8e96d31b06cb317b439ac60b866b87aa3d4ae4"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "d1720818b3ad0069269289489a9c64f04fcb70101c6b91565e19e8d5833603ed"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "Hello, how are you? I'm glad you're here!",
+      "voice": "Leo",
+      "phrase": {
+        "text": "I'm glad you're here!",
+        "boundary": "sentence"
+      },
+      "phones": "aɪm ɡlˈæd jʊɹ hˈɪɹ !",
+      "tokens": [
+        0,
+        43,
+        102,
+        55,
+        16,
+        92,
+        54,
+        156,
+        72,
+        46,
+        16,
+        52,
+        135,
+        123,
+        16,
+        50,
+        156,
+        102,
+        123,
+        16,
+        5,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            23
+          ],
+          "sha256": "84cb2634e182e53a05f6d54867ef88dcec117a32f139d06c2f59abb0be8175b9"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "15274fc7f608b7186ae6ff0b23bd3493ad0f874cf252eb85c56b925d6e78c9e0"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "At 9:30 a.m., the train arrived. Please check platform 4 before boarding; your ticket costs $12.50.",
+      "voice": "Bella",
+      "phrase": {
+        "text": "At nine thirty a m, the train arrived.",
+        "boundary": "sentence"
+      },
+      "phones": "æt nˈaɪn θˈɜːɾi ɐ ˈɛm , ðə tɹˈeɪn ɚɹˈaɪvd .",
+      "tokens": [
+        0,
+        72,
+        62,
+        16,
+        56,
+        156,
+        43,
+        102,
+        56,
+        16,
+        119,
+        156,
+        87,
+        158,
+        125,
+        51,
+        16,
+        70,
+        16,
+        156,
+        86,
+        55,
+        16,
+        3,
+        16,
+        81,
+        83,
+        16,
+        62,
+        123,
+        156,
+        47,
+        102,
+        56,
+        16,
+        85,
+        123,
+        156,
+        43,
+        102,
+        64,
+        46,
+        16,
+        4,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            46
+          ],
+          "sha256": "c7fc768c644885a35612d1578525ff299010daeeb30013cecab7346a478a892e"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "5866a904e006d45e91e979e23038c2383b7b4bd79a549ee3f96c5580d7724244"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "At 9:30 a.m., the train arrived. Please check platform 4 before boarding; your ticket costs $12.50.",
+      "voice": "Bella",
+      "phrase": {
+        "text": "Please check platform four before boarding; your ticket costs twelve dollars and fifty cents.",
+        "boundary": "sentence"
+      },
+      "phones": "plˈiːz tʃˈɛk plˈætfɔːɹm fˈoːɹ bᵻfˌoːɹ bˈoːɹdɪŋ ; jʊɹ tˈɪkɪt kˈɔsts twˈɛlv dˈɑːlɚz ænd fˈɪfti sˈɛnts .",
+      "tokens": [
+        0,
+        58,
+        54,
+        156,
+        51,
+        158,
+        68,
+        16,
+        62,
+        131,
+        156,
+        86,
+        53,
+        16,
+        58,
+        54,
+        156,
+        72,
+        62,
+        48,
+        76,
+        158,
+        123,
+        55,
+        16,
+        48,
+        156,
+        57,
+        158,
+        123,
+        16,
+        44,
+        177,
+        48,
+        157,
+        57,
+        158,
+        123,
+        16,
+        44,
+        156,
+        57,
+        158,
+        123,
+        46,
+        102,
+        112,
+        16,
+        1,
+        16,
+        52,
+        135,
+        123,
+        16,
+        62,
+        156,
+        102,
+        53,
+        102,
+        62,
+        16,
+        53,
+        156,
+        76,
+        61,
+        62,
+        61,
+        16,
+        62,
+        65,
+        156,
+        86,
+        54,
+        64,
+        16,
+        46,
+        156,
+        69,
+        158,
+        54,
+        85,
+        68,
+        16,
+        72,
+        56,
+        46,
+        16,
+        48,
+        156,
+        102,
+        48,
+        62,
+        51,
+        16,
+        61,
+        156,
+        86,
+        56,
+        62,
+        61,
+        16,
+        4,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            104
+          ],
+          "sha256": "46932975c85b28632116117fa174f61978eb1e5da1a433da35155d5ebde86527"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "ad72637763c80c12b4e1c18a64d2bc95eb38931fede5d3fffd935fab3b5aacb2"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "At 9:30 a.m., the train arrived. Please check platform 4 before boarding; your ticket costs $12.50.",
+      "voice": "Jasper",
+      "phrase": {
+        "text": "At nine thirty a m, the train arrived.",
+        "boundary": "sentence"
+      },
+      "phones": "æt nˈaɪn θˈɜːɾi ɐ ˈɛm , ðə tɹˈeɪn ɚɹˈaɪvd .",
+      "tokens": [
+        0,
+        72,
+        62,
+        16,
+        56,
+        156,
+        43,
+        102,
+        56,
+        16,
+        119,
+        156,
+        87,
+        158,
+        125,
+        51,
+        16,
+        70,
+        16,
+        156,
+        86,
+        55,
+        16,
+        3,
+        16,
+        81,
+        83,
+        16,
+        62,
+        123,
+        156,
+        47,
+        102,
+        56,
+        16,
+        85,
+        123,
+        156,
+        43,
+        102,
+        64,
+        46,
+        16,
+        4,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            46
+          ],
+          "sha256": "c7fc768c644885a35612d1578525ff299010daeeb30013cecab7346a478a892e"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "5f60c3707e22498dd6d979b9c4c724bd82c0d78857e4f341cc6392f870ce0ae1"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "At 9:30 a.m., the train arrived. Please check platform 4 before boarding; your ticket costs $12.50.",
+      "voice": "Jasper",
+      "phrase": {
+        "text": "Please check platform four before boarding; your ticket costs twelve dollars and fifty cents.",
+        "boundary": "sentence"
+      },
+      "phones": "plˈiːz tʃˈɛk plˈætfɔːɹm fˈoːɹ bᵻfˌoːɹ bˈoːɹdɪŋ ; jʊɹ tˈɪkɪt kˈɔsts twˈɛlv dˈɑːlɚz ænd fˈɪfti sˈɛnts .",
+      "tokens": [
+        0,
+        58,
+        54,
+        156,
+        51,
+        158,
+        68,
+        16,
+        62,
+        131,
+        156,
+        86,
+        53,
+        16,
+        58,
+        54,
+        156,
+        72,
+        62,
+        48,
+        76,
+        158,
+        123,
+        55,
+        16,
+        48,
+        156,
+        57,
+        158,
+        123,
+        16,
+        44,
+        177,
+        48,
+        157,
+        57,
+        158,
+        123,
+        16,
+        44,
+        156,
+        57,
+        158,
+        123,
+        46,
+        102,
+        112,
+        16,
+        1,
+        16,
+        52,
+        135,
+        123,
+        16,
+        62,
+        156,
+        102,
+        53,
+        102,
+        62,
+        16,
+        53,
+        156,
+        76,
+        61,
+        62,
+        61,
+        16,
+        62,
+        65,
+        156,
+        86,
+        54,
+        64,
+        16,
+        46,
+        156,
+        69,
+        158,
+        54,
+        85,
+        68,
+        16,
+        72,
+        56,
+        46,
+        16,
+        48,
+        156,
+        102,
+        48,
+        62,
+        51,
+        16,
+        61,
+        156,
+        86,
+        56,
+        62,
+        61,
+        16,
+        4,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            104
+          ],
+          "sha256": "46932975c85b28632116117fa174f61978eb1e5da1a433da35155d5ebde86527"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "d0d5e2ab12185991f9f57504d4e612d1123b840e917eb8e264cbbc9bc5fd52e6"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "At 9:30 a.m., the train arrived. Please check platform 4 before boarding; your ticket costs $12.50.",
+      "voice": "Luna",
+      "phrase": {
+        "text": "At nine thirty a m, the train arrived.",
+        "boundary": "sentence"
+      },
+      "phones": "æt nˈaɪn θˈɜːɾi ɐ ˈɛm , ðə tɹˈeɪn ɚɹˈaɪvd .",
+      "tokens": [
+        0,
+        72,
+        62,
+        16,
+        56,
+        156,
+        43,
+        102,
+        56,
+        16,
+        119,
+        156,
+        87,
+        158,
+        125,
+        51,
+        16,
+        70,
+        16,
+        156,
+        86,
+        55,
+        16,
+        3,
+        16,
+        81,
+        83,
+        16,
+        62,
+        123,
+        156,
+        47,
+        102,
+        56,
+        16,
+        85,
+        123,
+        156,
+        43,
+        102,
+        64,
+        46,
+        16,
+        4,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            46
+          ],
+          "sha256": "c7fc768c644885a35612d1578525ff299010daeeb30013cecab7346a478a892e"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "e55ff5093fc2ebd40d9fc400edc8dba23e14413297e351d2436b1c9edb249287"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "At 9:30 a.m., the train arrived. Please check platform 4 before boarding; your ticket costs $12.50.",
+      "voice": "Luna",
+      "phrase": {
+        "text": "Please check platform four before boarding; your ticket costs twelve dollars and fifty cents.",
+        "boundary": "sentence"
+      },
+      "phones": "plˈiːz tʃˈɛk plˈætfɔːɹm fˈoːɹ bᵻfˌoːɹ bˈoːɹdɪŋ ; jʊɹ tˈɪkɪt kˈɔsts twˈɛlv dˈɑːlɚz ænd fˈɪfti sˈɛnts .",
+      "tokens": [
+        0,
+        58,
+        54,
+        156,
+        51,
+        158,
+        68,
+        16,
+        62,
+        131,
+        156,
+        86,
+        53,
+        16,
+        58,
+        54,
+        156,
+        72,
+        62,
+        48,
+        76,
+        158,
+        123,
+        55,
+        16,
+        48,
+        156,
+        57,
+        158,
+        123,
+        16,
+        44,
+        177,
+        48,
+        157,
+        57,
+        158,
+        123,
+        16,
+        44,
+        156,
+        57,
+        158,
+        123,
+        46,
+        102,
+        112,
+        16,
+        1,
+        16,
+        52,
+        135,
+        123,
+        16,
+        62,
+        156,
+        102,
+        53,
+        102,
+        62,
+        16,
+        53,
+        156,
+        76,
+        61,
+        62,
+        61,
+        16,
+        62,
+        65,
+        156,
+        86,
+        54,
+        64,
+        16,
+        46,
+        156,
+        69,
+        158,
+        54,
+        85,
+        68,
+        16,
+        72,
+        56,
+        46,
+        16,
+        48,
+        156,
+        102,
+        48,
+        62,
+        51,
+        16,
+        61,
+        156,
+        86,
+        56,
+        62,
+        61,
+        16,
+        4,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            104
+          ],
+          "sha256": "46932975c85b28632116117fa174f61978eb1e5da1a433da35155d5ebde86527"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "ed9df3070e3942a33176b9ba24ecde980f9e43fa1a7a68c82215fe5530fec9a0"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "At 9:30 a.m., the train arrived. Please check platform 4 before boarding; your ticket costs $12.50.",
+      "voice": "Bruno",
+      "phrase": {
+        "text": "At nine thirty a m, the train arrived.",
+        "boundary": "sentence"
+      },
+      "phones": "æt nˈaɪn θˈɜːɾi ɐ ˈɛm , ðə tɹˈeɪn ɚɹˈaɪvd .",
+      "tokens": [
+        0,
+        72,
+        62,
+        16,
+        56,
+        156,
+        43,
+        102,
+        56,
+        16,
+        119,
+        156,
+        87,
+        158,
+        125,
+        51,
+        16,
+        70,
+        16,
+        156,
+        86,
+        55,
+        16,
+        3,
+        16,
+        81,
+        83,
+        16,
+        62,
+        123,
+        156,
+        47,
+        102,
+        56,
+        16,
+        85,
+        123,
+        156,
+        43,
+        102,
+        64,
+        46,
+        16,
+        4,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            46
+          ],
+          "sha256": "c7fc768c644885a35612d1578525ff299010daeeb30013cecab7346a478a892e"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "7c46520184d45bad1c5e44c60b23fc867168b9e57536eba38acfaf142377ad78"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "At 9:30 a.m., the train arrived. Please check platform 4 before boarding; your ticket costs $12.50.",
+      "voice": "Bruno",
+      "phrase": {
+        "text": "Please check platform four before boarding; your ticket costs twelve dollars and fifty cents.",
+        "boundary": "sentence"
+      },
+      "phones": "plˈiːz tʃˈɛk plˈætfɔːɹm fˈoːɹ bᵻfˌoːɹ bˈoːɹdɪŋ ; jʊɹ tˈɪkɪt kˈɔsts twˈɛlv dˈɑːlɚz ænd fˈɪfti sˈɛnts .",
+      "tokens": [
+        0,
+        58,
+        54,
+        156,
+        51,
+        158,
+        68,
+        16,
+        62,
+        131,
+        156,
+        86,
+        53,
+        16,
+        58,
+        54,
+        156,
+        72,
+        62,
+        48,
+        76,
+        158,
+        123,
+        55,
+        16,
+        48,
+        156,
+        57,
+        158,
+        123,
+        16,
+        44,
+        177,
+        48,
+        157,
+        57,
+        158,
+        123,
+        16,
+        44,
+        156,
+        57,
+        158,
+        123,
+        46,
+        102,
+        112,
+        16,
+        1,
+        16,
+        52,
+        135,
+        123,
+        16,
+        62,
+        156,
+        102,
+        53,
+        102,
+        62,
+        16,
+        53,
+        156,
+        76,
+        61,
+        62,
+        61,
+        16,
+        62,
+        65,
+        156,
+        86,
+        54,
+        64,
+        16,
+        46,
+        156,
+        69,
+        158,
+        54,
+        85,
+        68,
+        16,
+        72,
+        56,
+        46,
+        16,
+        48,
+        156,
+        102,
+        48,
+        62,
+        51,
+        16,
+        61,
+        156,
+        86,
+        56,
+        62,
+        61,
+        16,
+        4,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            104
+          ],
+          "sha256": "46932975c85b28632116117fa174f61978eb1e5da1a433da35155d5ebde86527"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "8ce2fe0236fc40d319ecb05ee4d2dedecd715b079259d6afaf1f78dcef8fd165"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "At 9:30 a.m., the train arrived. Please check platform 4 before boarding; your ticket costs $12.50.",
+      "voice": "Rosie",
+      "phrase": {
+        "text": "At nine thirty a m, the train arrived.",
+        "boundary": "sentence"
+      },
+      "phones": "æt nˈaɪn θˈɜːɾi ɐ ˈɛm , ðə tɹˈeɪn ɚɹˈaɪvd .",
+      "tokens": [
+        0,
+        72,
+        62,
+        16,
+        56,
+        156,
+        43,
+        102,
+        56,
+        16,
+        119,
+        156,
+        87,
+        158,
+        125,
+        51,
+        16,
+        70,
+        16,
+        156,
+        86,
+        55,
+        16,
+        3,
+        16,
+        81,
+        83,
+        16,
+        62,
+        123,
+        156,
+        47,
+        102,
+        56,
+        16,
+        85,
+        123,
+        156,
+        43,
+        102,
+        64,
+        46,
+        16,
+        4,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            46
+          ],
+          "sha256": "c7fc768c644885a35612d1578525ff299010daeeb30013cecab7346a478a892e"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "daf8e83bd5a5242924ef34cd4df1c2beafb1497e146269708c25869276c972e3"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "At 9:30 a.m., the train arrived. Please check platform 4 before boarding; your ticket costs $12.50.",
+      "voice": "Rosie",
+      "phrase": {
+        "text": "Please check platform four before boarding; your ticket costs twelve dollars and fifty cents.",
+        "boundary": "sentence"
+      },
+      "phones": "plˈiːz tʃˈɛk plˈætfɔːɹm fˈoːɹ bᵻfˌoːɹ bˈoːɹdɪŋ ; jʊɹ tˈɪkɪt kˈɔsts twˈɛlv dˈɑːlɚz ænd fˈɪfti sˈɛnts .",
+      "tokens": [
+        0,
+        58,
+        54,
+        156,
+        51,
+        158,
+        68,
+        16,
+        62,
+        131,
+        156,
+        86,
+        53,
+        16,
+        58,
+        54,
+        156,
+        72,
+        62,
+        48,
+        76,
+        158,
+        123,
+        55,
+        16,
+        48,
+        156,
+        57,
+        158,
+        123,
+        16,
+        44,
+        177,
+        48,
+        157,
+        57,
+        158,
+        123,
+        16,
+        44,
+        156,
+        57,
+        158,
+        123,
+        46,
+        102,
+        112,
+        16,
+        1,
+        16,
+        52,
+        135,
+        123,
+        16,
+        62,
+        156,
+        102,
+        53,
+        102,
+        62,
+        16,
+        53,
+        156,
+        76,
+        61,
+        62,
+        61,
+        16,
+        62,
+        65,
+        156,
+        86,
+        54,
+        64,
+        16,
+        46,
+        156,
+        69,
+        158,
+        54,
+        85,
+        68,
+        16,
+        72,
+        56,
+        46,
+        16,
+        48,
+        156,
+        102,
+        48,
+        62,
+        51,
+        16,
+        61,
+        156,
+        86,
+        56,
+        62,
+        61,
+        16,
+        4,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            104
+          ],
+          "sha256": "46932975c85b28632116117fa174f61978eb1e5da1a433da35155d5ebde86527"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "ce63a2afa5d774062029200dc7fd09a6f4838fe2a12312e8cda1267e1dec53ba"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "At 9:30 a.m., the train arrived. Please check platform 4 before boarding; your ticket costs $12.50.",
+      "voice": "Hugo",
+      "phrase": {
+        "text": "At nine thirty a m, the train arrived.",
+        "boundary": "sentence"
+      },
+      "phones": "æt nˈaɪn θˈɜːɾi ɐ ˈɛm , ðə tɹˈeɪn ɚɹˈaɪvd .",
+      "tokens": [
+        0,
+        72,
+        62,
+        16,
+        56,
+        156,
+        43,
+        102,
+        56,
+        16,
+        119,
+        156,
+        87,
+        158,
+        125,
+        51,
+        16,
+        70,
+        16,
+        156,
+        86,
+        55,
+        16,
+        3,
+        16,
+        81,
+        83,
+        16,
+        62,
+        123,
+        156,
+        47,
+        102,
+        56,
+        16,
+        85,
+        123,
+        156,
+        43,
+        102,
+        64,
+        46,
+        16,
+        4,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            46
+          ],
+          "sha256": "c7fc768c644885a35612d1578525ff299010daeeb30013cecab7346a478a892e"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "6582595f7bb9ca8396af3672168bfbdb004425c2ce3e2eca2506ab6b9a074775"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "d388666e2351caf97e32db79dd5efdff3de2d4073eff49ef61edc7d7fd6a6250"
+        }
+      }
+    },
+    {
+      "sentence": "At 9:30 a.m., the train arrived. Please check platform 4 before boarding; your ticket costs $12.50.",
+      "voice": "Hugo",
+      "phrase": {
+        "text": "Please check platform four before boarding; your ticket costs twelve dollars and fifty cents.",
+        "boundary": "sentence"
+      },
+      "phones": "plˈiːz tʃˈɛk plˈætfɔːɹm fˈoːɹ bᵻfˌoːɹ bˈoːɹdɪŋ ; jʊɹ tˈɪkɪt kˈɔsts twˈɛlv dˈɑːlɚz ænd fˈɪfti sˈɛnts .",
+      "tokens": [
+        0,
+        58,
+        54,
+        156,
+        51,
+        158,
+        68,
+        16,
+        62,
+        131,
+        156,
+        86,
+        53,
+        16,
+        58,
+        54,
+        156,
+        72,
+        62,
+        48,
+        76,
+        158,
+        123,
+        55,
+        16,
+        48,
+        156,
+        57,
+        158,
+        123,
+        16,
+        44,
+        177,
+        48,
+        157,
+        57,
+        158,
+        123,
+        16,
+        44,
+        156,
+        57,
+        158,
+        123,
+        46,
+        102,
+        112,
+        16,
+        1,
+        16,
+        52,
+        135,
+        123,
+        16,
+        62,
+        156,
+        102,
+        53,
+        102,
+        62,
+        16,
+        53,
+        156,
+        76,
+        61,
+        62,
+        61,
+        16,
+        62,
+        65,
+        156,
+        86,
+        54,
+        64,
+        16,
+        46,
+        156,
+        69,
+        158,
+        54,
+        85,
+        68,
+        16,
+        72,
+        56,
+        46,
+        16,
+        48,
+        156,
+        102,
+        48,
+        62,
+        51,
+        16,
+        61,
+        156,
+        86,
+        56,
+        62,
+        61,
+        16,
+        4,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            104
+          ],
+          "sha256": "46932975c85b28632116117fa174f61978eb1e5da1a433da35155d5ebde86527"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "c7eb3d92f25ab6c0b24237cf95cf293b27c853bfea295f6d9d393296424318a3"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "d388666e2351caf97e32db79dd5efdff3de2d4073eff49ef61edc7d7fd6a6250"
+        }
+      }
+    },
+    {
+      "sentence": "At 9:30 a.m., the train arrived. Please check platform 4 before boarding; your ticket costs $12.50.",
+      "voice": "Kiki",
+      "phrase": {
+        "text": "At nine thirty a m, the train arrived.",
+        "boundary": "sentence"
+      },
+      "phones": "æt nˈaɪn θˈɜːɾi ɐ ˈɛm , ðə tɹˈeɪn ɚɹˈaɪvd .",
+      "tokens": [
+        0,
+        72,
+        62,
+        16,
+        56,
+        156,
+        43,
+        102,
+        56,
+        16,
+        119,
+        156,
+        87,
+        158,
+        125,
+        51,
+        16,
+        70,
+        16,
+        156,
+        86,
+        55,
+        16,
+        3,
+        16,
+        81,
+        83,
+        16,
+        62,
+        123,
+        156,
+        47,
+        102,
+        56,
+        16,
+        85,
+        123,
+        156,
+        43,
+        102,
+        64,
+        46,
+        16,
+        4,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            46
+          ],
+          "sha256": "c7fc768c644885a35612d1578525ff299010daeeb30013cecab7346a478a892e"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "5b226639a15729b6191e24381dffb089a4c5e0ceeab5e2a5b3c9e2db03e72c77"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "At 9:30 a.m., the train arrived. Please check platform 4 before boarding; your ticket costs $12.50.",
+      "voice": "Kiki",
+      "phrase": {
+        "text": "Please check platform four before boarding; your ticket costs twelve dollars and fifty cents.",
+        "boundary": "sentence"
+      },
+      "phones": "plˈiːz tʃˈɛk plˈætfɔːɹm fˈoːɹ bᵻfˌoːɹ bˈoːɹdɪŋ ; jʊɹ tˈɪkɪt kˈɔsts twˈɛlv dˈɑːlɚz ænd fˈɪfti sˈɛnts .",
+      "tokens": [
+        0,
+        58,
+        54,
+        156,
+        51,
+        158,
+        68,
+        16,
+        62,
+        131,
+        156,
+        86,
+        53,
+        16,
+        58,
+        54,
+        156,
+        72,
+        62,
+        48,
+        76,
+        158,
+        123,
+        55,
+        16,
+        48,
+        156,
+        57,
+        158,
+        123,
+        16,
+        44,
+        177,
+        48,
+        157,
+        57,
+        158,
+        123,
+        16,
+        44,
+        156,
+        57,
+        158,
+        123,
+        46,
+        102,
+        112,
+        16,
+        1,
+        16,
+        52,
+        135,
+        123,
+        16,
+        62,
+        156,
+        102,
+        53,
+        102,
+        62,
+        16,
+        53,
+        156,
+        76,
+        61,
+        62,
+        61,
+        16,
+        62,
+        65,
+        156,
+        86,
+        54,
+        64,
+        16,
+        46,
+        156,
+        69,
+        158,
+        54,
+        85,
+        68,
+        16,
+        72,
+        56,
+        46,
+        16,
+        48,
+        156,
+        102,
+        48,
+        62,
+        51,
+        16,
+        61,
+        156,
+        86,
+        56,
+        62,
+        61,
+        16,
+        4,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            104
+          ],
+          "sha256": "46932975c85b28632116117fa174f61978eb1e5da1a433da35155d5ebde86527"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "65905a3b34c35a368893224fa2940f1925d06e34b01e92f15a5e7bc6e8bf66c0"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "At 9:30 a.m., the train arrived. Please check platform 4 before boarding; your ticket costs $12.50.",
+      "voice": "Leo",
+      "phrase": {
+        "text": "At nine thirty a m, the train arrived.",
+        "boundary": "sentence"
+      },
+      "phones": "æt nˈaɪn θˈɜːɾi ɐ ˈɛm , ðə tɹˈeɪn ɚɹˈaɪvd .",
+      "tokens": [
+        0,
+        72,
+        62,
+        16,
+        56,
+        156,
+        43,
+        102,
+        56,
+        16,
+        119,
+        156,
+        87,
+        158,
+        125,
+        51,
+        16,
+        70,
+        16,
+        156,
+        86,
+        55,
+        16,
+        3,
+        16,
+        81,
+        83,
+        16,
+        62,
+        123,
+        156,
+        47,
+        102,
+        56,
+        16,
+        85,
+        123,
+        156,
+        43,
+        102,
+        64,
+        46,
+        16,
+        4,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            46
+          ],
+          "sha256": "c7fc768c644885a35612d1578525ff299010daeeb30013cecab7346a478a892e"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "cd302d991ac46dc909863cceac2a0ab41712490c5295a80dd0ebed3a3436f2e8"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    },
+    {
+      "sentence": "At 9:30 a.m., the train arrived. Please check platform 4 before boarding; your ticket costs $12.50.",
+      "voice": "Leo",
+      "phrase": {
+        "text": "Please check platform four before boarding; your ticket costs twelve dollars and fifty cents.",
+        "boundary": "sentence"
+      },
+      "phones": "plˈiːz tʃˈɛk plˈætfɔːɹm fˈoːɹ bᵻfˌoːɹ bˈoːɹdɪŋ ; jʊɹ tˈɪkɪt kˈɔsts twˈɛlv dˈɑːlɚz ænd fˈɪfti sˈɛnts .",
+      "tokens": [
+        0,
+        58,
+        54,
+        156,
+        51,
+        158,
+        68,
+        16,
+        62,
+        131,
+        156,
+        86,
+        53,
+        16,
+        58,
+        54,
+        156,
+        72,
+        62,
+        48,
+        76,
+        158,
+        123,
+        55,
+        16,
+        48,
+        156,
+        57,
+        158,
+        123,
+        16,
+        44,
+        177,
+        48,
+        157,
+        57,
+        158,
+        123,
+        16,
+        44,
+        156,
+        57,
+        158,
+        123,
+        46,
+        102,
+        112,
+        16,
+        1,
+        16,
+        52,
+        135,
+        123,
+        16,
+        62,
+        156,
+        102,
+        53,
+        102,
+        62,
+        16,
+        53,
+        156,
+        76,
+        61,
+        62,
+        61,
+        16,
+        62,
+        65,
+        156,
+        86,
+        54,
+        64,
+        16,
+        46,
+        156,
+        69,
+        158,
+        54,
+        85,
+        68,
+        16,
+        72,
+        56,
+        46,
+        16,
+        48,
+        156,
+        102,
+        48,
+        62,
+        51,
+        16,
+        61,
+        156,
+        86,
+        56,
+        62,
+        61,
+        16,
+        4,
+        10,
+        0
+      ],
+      "feeds": {
+        "input_ids": {
+          "type": "int64",
+          "dims": [
+            1,
+            104
+          ],
+          "sha256": "46932975c85b28632116117fa174f61978eb1e5da1a433da35155d5ebde86527"
+        },
+        "style": {
+          "type": "float32",
+          "dims": [
+            1,
+            256
+          ],
+          "sha256": "2c5b16720d86b20adb2fdcd95244e5dcc3ae8119e7aaf42c9882c7c5e785ed24"
+        },
+        "speed": {
+          "type": "float32",
+          "dims": [
+            1
+          ],
+          "sha256": "030a1a64b337c633d995221728d15e8b0d086cc0dcf4557205111b089b04464d"
+        }
+      }
+    }
+  ],
+  "shaping": [
+    {
+      "boundary": "continuation",
+      "final": false,
+      "length": 18720,
+      "sha256": "240c45b5c31c8d8ae529b846bcfcdea01acc28133c6a5299e7516e7ea31cdf1a"
+    },
+    {
+      "boundary": "continuation",
+      "final": true,
+      "length": 19200,
+      "sha256": "3d0e3e8bf2ed38a314923e4a09a245c5cd9772b0f4e316a2015b34560d1a4aff"
+    },
+    {
+      "boundary": "clause",
+      "final": false,
+      "length": 19680,
+      "sha256": "f7dfde41b52082aa35217d69752970b814a3cf836f9c4cd85fbf2358eb95c713"
+    },
+    {
+      "boundary": "clause",
+      "final": true,
+      "length": 19200,
+      "sha256": "3d0e3e8bf2ed38a314923e4a09a245c5cd9772b0f4e316a2015b34560d1a4aff"
+    },
+    {
+      "boundary": "sentence",
+      "final": false,
+      "length": 22560,
+      "sha256": "39e7c61b0520ce12553bfa7e8c1363aead09e102dcff0a81ba0f239728f33f90"
+    },
+    {
+      "boundary": "sentence",
+      "final": true,
+      "length": 19200,
+      "sha256": "3d0e3e8bf2ed38a314923e4a09a245c5cd9772b0f4e316a2015b34560d1a4aff"
+    },
+    {
+      "boundary": "question",
+      "final": false,
+      "length": 23520,
+      "sha256": "58bf3c3b2b4d81eb0472a49bd8efcc45c9c04547d9666afec29e26d64ea31a54"
+    },
+    {
+      "boundary": "question",
+      "final": true,
+      "length": 19200,
+      "sha256": "3d0e3e8bf2ed38a314923e4a09a245c5cd9772b0f4e316a2015b34560d1a4aff"
+    },
+    {
+      "boundary": "hesitation",
+      "final": false,
+      "length": 25440,
+      "sha256": "7227df05b45f1b9b5ff84d88936ceedd53b95440a4a9debdac73a4d59f31ecb1"
+    },
+    {
+      "boundary": "hesitation",
+      "final": true,
+      "length": 19200,
+      "sha256": "3d0e3e8bf2ed38a314923e4a09a245c5cd9772b0f4e316a2015b34560d1a4aff"
+    },
+    {
+      "boundary": "paragraph",
+      "final": false,
+      "length": 26880,
+      "sha256": "fe9a10897d99fbb4beed7bc7f65659e526a7d6c3e84e2b2b53f11f1f63f19b81"
+    },
+    {
+      "boundary": "paragraph",
+      "final": true,
+      "length": 19200,
+      "sha256": "3d0e3e8bf2ed38a314923e4a09a245c5cd9772b0f4e316a2015b34560d1a4aff"
+    },
+    {
+      "boundary": "end",
+      "final": false,
+      "length": 19200,
+      "sha256": "3d0e3e8bf2ed38a314923e4a09a245c5cd9772b0f4e316a2015b34560d1a4aff"
+    },
+    {
+      "boundary": "end",
+      "final": true,
+      "length": 19200,
+      "sha256": "3d0e3e8bf2ed38a314923e4a09a245c5cd9772b0f4e316a2015b34560d1a4aff"
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 2,
+  "startedAt": "2026-09-09T07:05:39.760Z",
+  "sourceUrl": "http://127.0.0.1:4319",
+  "sentence": "The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.",
+  "voices": [
+    "Bella"
+  ],
+  "repeats": 3,
+  "seed": 20260909,
+  "speed": 1,
+  "warmupsPerVoice": 1,
+  "requestedThreads": 1,
+  "profiling": true,
+  "requestedAllowSpinning": true,
+  "methodology": {
+    "pipeline": "Worker served by sourceUrl, identified by SHA256; requested CPU threads recorded separately. No WebGPU.",
+    "firstMs": "Request postMessage to first processed PCM chunk received on the page.",
+    "totalMs": "Request postMessage to complete joined PCM received on the page.",
+    "excluded": [
+      "Model download and initialization",
+      "Session and per-voice warmups",
+      "Audio playback and device latency",
+      "WAV encoding",
+      "Post-timing audio validation"
+    ],
+    "order": "One shuffled warmup round, then shuffled voice order within each measured round, using a seeded PRNG.",
+    "concurrency": "One resident worker and ONNX session; one request at a time; no UI worker or live playback.",
+    "networking": "Browser networking disabled after engine initialization.",
+    "interpretation": "Repeated runs of one sentence describe this device/run; not a general voice ranking or naturalness score. RTF depends on voice duration."
+  },
+  "environment": {
+    "platform": "win32",
+    "release": "10.0.26200",
+    "architecture": "x64",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+    "logicalProcessors": 12,
+    "totalMemoryBytes": 16786800640,
+    "node": "v24.19.0",
+    "memoryAtStart": {
+      "freeBytes": 2448982016,
+      "sampledAt": "2026-09-09T07:05:39.761Z"
+    },
+    "isolationHeaders": {
+      "cross-origin-opener-policy": "same-origin",
+      "cross-origin-embedder-policy": "require-corp"
+    },
+    "browser": "153.0.8010.12",
+    "browserPage": {
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+      "hardwareConcurrency": 12,
+      "deviceMemoryGiB": 16,
+      "crossOriginIsolated": true
+    },
+    "memoryAtEnd": {
+      "freeBytes": 2650853376,
+      "sampledAt": "2026-09-09T07:06:35.568Z"
+    }
+  },
+  "warmups": [
+    {
+      "voice": "Bella",
+      "firstMs": 8490.965000003576,
+      "totalMs": 8491.219999998808,
+      "durationSeconds": 7.785,
+      "rtf": 1.0907154784841115,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 8490.965000003576,
+          "samples": 186840
+        }
+      ],
+      "samples": 186840,
+      "peak": 0.5524842739105225,
+      "rms": 0.10709963697380649,
+      "timings": {
+        "planMs": 13.060000002384186,
+        "phonemizeMs": 189.13499999046326,
+        "tensorMs": 0.2199999988079071,
+        "inferenceMs": 8258.175000011921,
+        "shapeMs": 11.099999994039536,
+        "assemblyMs": 0.41999998688697815
+      }
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "order": [
+        "Bella"
+      ]
+    },
+    {
+      "round": 2,
+      "order": [
+        "Bella"
+      ]
+    },
+    {
+      "round": 3,
+      "order": [
+        "Bella"
+      ]
+    }
+  ],
+  "trials": [
+    {
+      "round": 1,
+      "voice": "Bella",
+      "firstMs": 9700.245000004768,
+      "totalMs": 9701.789999991655,
+      "durationSeconds": 7.79,
+      "rtf": 1.2454159178423179,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 9700.245000004768,
+          "samples": 186960
+        }
+      ],
+      "samples": 186960,
+      "peak": 0.5569983720779419,
+      "rms": 0.10700208552983927,
+      "timings": {
+        "planMs": 0.08500000834465027,
+        "phonemizeMs": 316.06999999284744,
+        "tensorMs": 3.9950000047683716,
+        "inferenceMs": 9369.229999989271,
+        "shapeMs": 9.23999997973442,
+        "assemblyMs": 0.5449999868869781
+      },
+      "memoryAfter": {
+        "freeBytes": 2665631744,
+        "sampledAt": "2026-09-09T07:06:14.305Z"
+      }
+    },
+    {
+      "round": 2,
+      "voice": "Bella",
+      "firstMs": 9959.219999998808,
+      "totalMs": 9960.004999995232,
+      "durationSeconds": 7.79,
+      "rtf": 1.2785629011547153,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 9959.219999998808,
+          "samples": 186960
+        }
+      ],
+      "samples": 186960,
+      "peak": 0.5564759969711304,
+      "rms": 0.10710275003856802,
+      "timings": {
+        "planMs": 0.19499999284744263,
+        "phonemizeMs": 82.69999998807907,
+        "tensorMs": 0.20000001788139343,
+        "inferenceMs": 9868.059999972582,
+        "shapeMs": 5.760000020265579,
+        "assemblyMs": 0.5
+      },
+      "memoryAfter": {
+        "freeBytes": 2582691840,
+        "sampledAt": "2026-09-09T07:06:24.277Z"
+      }
+    },
+    {
+      "round": 3,
+      "voice": "Bella",
+      "firstMs": 11265.79500001669,
+      "totalMs": 11266.159999996424,
+      "durationSeconds": 7.79,
+      "rtf": 1.4462336328621854,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 11265.79500001669,
+          "samples": 186960
+        }
+      ],
+      "samples": 186960,
+      "peak": 0.5528563261032104,
+      "rms": 0.10713849373226118,
+      "timings": {
+        "planMs": 0.14500001072883606,
+        "phonemizeMs": 39.59000000357628,
+        "tensorMs": 0.125,
+        "inferenceMs": 11217.689999997616,
+        "shapeMs": 6.865000009536743,
+        "assemblyMs": 0.4150000214576721
+      },
+      "memoryAfter": {
+        "freeBytes": 2650820608,
+        "sampledAt": "2026-09-09T07:06:35.566Z"
+      }
+    }
+  ],
+  "workerSha256": "ef23a54fdfca32d9ce595bb487de2b75c20b69d535c009e0f1d9896d5734b743",
+  "engine": {
+    "model": "KittenML/kitten-tts-nano-0.8",
+    "revision": "7a1db645b1f3ab9420761d87428e042b9cec3f26",
+    "provider": "WebAssembly CPU",
+    "threads": 1,
+    "sampleRate": 24000,
+    "loadMs": 15397.909999996424,
+    "cached": false,
+    "warmed": true,
+    "isolated": true
+  },
+  "summary": [
+    {
+      "voice": "Bella",
+      "trials": 3,
+      "firstMs": 9959.219999998808,
+      "totalMs": 9960.004999995232,
+      "totalMinMs": 9701.789999991655,
+      "totalMaxMs": 11266.159999996424,
+      "totalP95Ms": 11266.159999996424,
+      "durationSeconds": 7.79,
+      "rtf": 1.2785629011547153,
+      "chunkCounts": [
+        1
+      ]
+    }
+  ],
+  "finishedAt": "2026-09-09T07:06:35.568Z",
+  "latencyGate": {
+    "targetTotalMs": 2000,
+    "allEightVoices": false,
+    "minimumTrialsPerVoice": 5,
+    "measuredFailures": 3,
+    "passed": false,
+    "scope": "Complete warmed PCM delivery only; cold start, playback and speech-quality acceptance are separate requirements."
+  },
+  "status": "complete"
+}

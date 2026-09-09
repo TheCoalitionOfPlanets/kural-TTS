@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 2,
+  "startedAt": "2026-09-09T06:24:12.655Z",
+  "sourceUrl": "http://127.0.0.1:4318",
+  "sentence": "The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.",
+  "voices": [
+    "Bella",
+    "Jasper"
+  ],
+  "repeats": 3,
+  "seed": 20260909,
+  "speed": 1,
+  "warmupsPerVoice": 1,
+  "requestedThreads": 1,
+  "profiling": true,
+  "requestedAllowSpinning": true,
+  "methodology": {
+    "pipeline": "Worker served by sourceUrl, identified by SHA256; requested CPU threads recorded separately. No WebGPU.",
+    "firstMs": "Request postMessage to first processed PCM chunk received on the page.",
+    "totalMs": "Request postMessage to complete joined PCM received on the page.",
+    "excluded": [
+      "Model download and initialization",
+      "Session and per-voice warmups",
+      "Audio playback and device latency",
+      "WAV encoding",
+      "Post-timing audio validation"
+    ],
+    "order": "One shuffled warmup round, then shuffled voice order within each measured round, using a seeded PRNG.",
+    "concurrency": "One resident worker and ONNX session; one request at a time; no UI worker or live playback.",
+    "networking": "Browser networking disabled after engine initialization.",
+    "interpretation": "Repeated runs of one sentence describe this device/run; not a general voice ranking or naturalness score. RTF depends on voice duration."
+  },
+  "environment": {
+    "platform": "win32",
+    "release": "10.0.26200",
+    "architecture": "x64",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+    "logicalProcessors": 12,
+    "totalMemoryBytes": 16786800640,
+    "node": "v24.19.0",
+    "memoryAtStart": {
+      "freeBytes": 3730231296,
+      "sampledAt": "2026-09-09T06:24:12.657Z"
+    },
+    "isolationHeaders": {
+      "cross-origin-opener-policy": "same-origin",
+      "cross-origin-embedder-policy": "require-corp"
+    },
+    "browser": "153.0.8010.12",
+    "browserPage": {
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+      "hardwareConcurrency": 12,
+      "deviceMemoryGiB": 16,
+      "crossOriginIsolated": true
+    }
+  },
+  "warmups": [],
+  "rounds": [],
+  "trials": [],
+  "modelOverride": {
+    "file": "../.cache/quant-models/nano-dynamic-conv-u8.onnx",
+    "sha256": "6236c06af57fb7516ee9621935df340cd68e3fb6dba6871879d4349dff9017ed",
+    "bytes": 17845150
+  },
+  "workerSha256": "ef23a54fdfca32d9ce595bb487de2b75c20b69d535c009e0f1d9896d5734b743",
+  "engine": {
+    "model": "KittenML/kitten-tts-nano-0.8",
+    "revision": "7a1db645b1f3ab9420761d87428e042b9cec3f26",
+    "provider": "WebAssembly CPU",
+    "threads": 1,
+    "sampleRate": 24000,
+    "loadMs": 14368.25,
+    "cached": false,
+    "warmed": true,
+    "isolated": true
+  },
+  "status": "failed",
+  "error": "page.evaluate: Error: The model returned empty or invalid audio. Try a complete spoken sentence.\n    at worker.onmessage (eval at evaluate (:311:30), <anonymous>:12:68)"
+}

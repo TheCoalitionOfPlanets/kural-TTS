@@ -1,0 +1,1937 @@
+{
+  "schemaVersion": 2,
+  "startedAt": "2026-09-09T09:09:05.628Z",
+  "sourceUrl": "http://localhost:4319",
+  "backend": "native",
+  "sentence": "The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.",
+  "voices": [
+    "Bella",
+    "Jasper",
+    "Luna",
+    "Bruno",
+    "Rosie",
+    "Hugo",
+    "Kiki",
+    "Leo"
+  ],
+  "repeats": 5,
+  "seed": 20260909,
+  "speed": 1,
+  "warmupsPerVoice": 1,
+  "requestedThreads": 4,
+  "profiling": true,
+  "requestedAllowSpinning": "service configuration",
+  "methodology": {
+    "pipeline": "Browser native worker -> same-origin API proxy -> persistent native CPU service -> complete decoded PCM. No WebGPU.",
+    "firstMs": "Request postMessage to first processed PCM chunk received on the page.",
+    "totalMs": "Request postMessage to complete joined PCM received on the page.",
+    "excluded": [
+      "Model download and initialization",
+      "Session and per-voice warmups",
+      "Audio playback and device latency",
+      "WAV encoding",
+      "Post-timing audio validation"
+    ],
+    "order": "One shuffled warmup round, then shuffled voice order within each measured round, using a seeded PRNG.",
+    "concurrency": "One resident worker and ONNX session; one request at a time; no UI worker or live playback.",
+    "networking": "Networking remains enabled; includes HTTP transport through the supplied frontend URL.",
+    "interpretation": "Repeated runs of one sentence describe this device/run; not a general voice ranking or naturalness score. RTF depends on voice duration."
+  },
+  "environment": {
+    "platform": "win32",
+    "release": "10.0.26200",
+    "architecture": "x64",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+    "logicalProcessors": 12,
+    "totalMemoryBytes": 16786800640,
+    "node": "v24.19.0",
+    "memoryAtStart": {
+      "freeBytes": 3795173376,
+      "sampledAt": "2026-09-09T09:09:05.629Z"
+    },
+    "isolationHeaders": {
+      "cross-origin-opener-policy": "same-origin",
+      "cross-origin-embedder-policy": "require-corp"
+    },
+    "browser": "153.0.8010.12",
+    "browserPage": {
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+      "hardwareConcurrency": 12,
+      "deviceMemoryGiB": 16,
+      "crossOriginIsolated": true
+    },
+    "memoryAtEnd": {
+      "freeBytes": 3531423744,
+      "sampledAt": "2026-09-09T09:12:10.668Z"
+    }
+  },
+  "warmups": [
+    {
+      "voice": "Leo",
+      "firstMs": 3664.535000000149,
+      "totalMs": 3664.6200000001118,
+      "durationSeconds": 7.2,
+      "rtf": 0.5089750000000155,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 3664.535000000149,
+          "samples": 172800
+        }
+      ],
+      "samples": 172800,
+      "peak": 0.8582031726837158,
+      "rms": 0.1482867869317621,
+      "timings": {
+        "planMs": 0.574,
+        "phonemizeMs": 501.094,
+        "tensorMs": 0.184,
+        "inferenceMs": 3046.063,
+        "shapeMs": 7.361,
+        "assemblyMs": 0.566,
+        "queueMs": 0.076,
+        "ipcMs": 33.285,
+        "encodeMs": 0.016,
+        "serverMs": 3602.266,
+        "httpAndDecodeMs": 3662.6999999999534
+      },
+      "audioSha256": "c6b96c16060d991257af276d37ce34c67dc89657440c30220124043540b1a67f"
+    },
+    {
+      "voice": "Kiki",
+      "firstMs": 3109.25,
+      "totalMs": 3109.320000000065,
+      "durationSeconds": 5.94,
+      "rtf": 0.5234545454545564,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 3109.25,
+          "samples": 142560
+        }
+      ],
+      "samples": 142560,
+      "peak": 0.7020397186279297,
+      "rms": 0.10369213707659475,
+      "timings": {
+        "planMs": 0.647,
+        "phonemizeMs": 230.464,
+        "tensorMs": 0.152,
+        "inferenceMs": 2790.265,
+        "shapeMs": 5.199,
+        "assemblyMs": 0.353,
+        "queueMs": 0.175,
+        "ipcMs": 22.631,
+        "encodeMs": 0.023,
+        "serverMs": 3064.752,
+        "httpAndDecodeMs": 3108.3249999999534
+      },
+      "audioSha256": "ed0d80aa366a4ffb1422152e34d6decd72c08cc1a76532a646b43cb92d523259"
+    },
+    {
+      "voice": "Jasper",
+      "firstMs": 5041.810000000056,
+      "totalMs": 5041.8650000002235,
+      "durationSeconds": 5.615,
+      "rtf": 0.897927871772079,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 5041.810000000056,
+          "samples": 134760
+        }
+      ],
+      "samples": 134760,
+      "peak": 0.9094172120094299,
+      "rms": 0.1212609076367752,
+      "timings": {
+        "planMs": 0.532,
+        "phonemizeMs": 48.574,
+        "tensorMs": 0.166,
+        "inferenceMs": 4697.847,
+        "shapeMs": 12.608,
+        "assemblyMs": 0.506,
+        "queueMs": 0.113,
+        "ipcMs": 80.169,
+        "encodeMs": 0.028,
+        "serverMs": 4848.974,
+        "httpAndDecodeMs": 5039.165000000037
+      },
+      "audioSha256": "3916fa711d76d7e3592e8a79fdd5d9a85f117b625a0839e6b93d63ff3f0dca76"
+    },
+    {
+      "voice": "Luna",
+      "firstMs": 3567.5749999999534,
+      "totalMs": 3567.6350000000093,
+      "durationSeconds": 5.835,
+      "rtf": 0.6114198800342775,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 3567.5749999999534,
+          "samples": 140040
+        }
+      ],
+      "samples": 140040,
+      "peak": 0.796052098274231,
+      "rms": 0.1165553948583267,
+      "timings": {
+        "planMs": 0.897,
+        "phonemizeMs": 194.074,
+        "tensorMs": 0.201,
+        "inferenceMs": 3285.366,
+        "shapeMs": 8.968,
+        "assemblyMs": 0.395,
+        "queueMs": 0.159,
+        "ipcMs": 22.623,
+        "encodeMs": 0.026,
+        "serverMs": 3526.068,
+        "httpAndDecodeMs": 3566.5
+      },
+      "audioSha256": "e668b129725f200ccb86df7be96fe0138539ddd2866892720f47268fb00bfc75"
+    },
+    {
+      "voice": "Hugo",
+      "firstMs": 4464.23499999987,
+      "totalMs": 4464.364999999991,
+      "durationSeconds": 4.985,
+      "rtf": 0.8955596790371094,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 4464.23499999987,
+          "samples": 119640
+        }
+      ],
+      "samples": 119640,
+      "peak": 1.0737963914871216,
+      "rms": 0.12602993747435653,
+      "timings": {
+        "planMs": 0.515,
+        "phonemizeMs": 36.144,
+        "tensorMs": 0.108,
+        "inferenceMs": 4220.19,
+        "shapeMs": 6.066,
+        "assemblyMs": 0.594,
+        "queueMs": 0.084,
+        "ipcMs": 62.945,
+        "encodeMs": 0.028,
+        "serverMs": 4340.183,
+        "httpAndDecodeMs": 4462.489999999991
+      },
+      "audioSha256": "e437bc14bdf262b1b456ca0180b1e53d50c226ca6d17145903c0b38b99d7ea4d"
+    },
+    {
+      "voice": "Rosie",
+      "firstMs": 3651.0849999999627,
+      "totalMs": 3651.1650000000373,
+      "durationSeconds": 7.28,
+      "rtf": 0.501533653846159,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 3651.0849999999627,
+          "samples": 174720
+        }
+      ],
+      "samples": 174720,
+      "peak": 0.6141098737716675,
+      "rms": 0.11338674036496026,
+      "timings": {
+        "planMs": 0.669,
+        "phonemizeMs": 177.308,
+        "tensorMs": 0.229,
+        "inferenceMs": 3286.299,
+        "shapeMs": 7.004,
+        "assemblyMs": 0.438,
+        "queueMs": 0.147,
+        "ipcMs": 71.233,
+        "encodeMs": 0.022,
+        "serverMs": 3561.236,
+        "httpAndDecodeMs": 3650.030000000028
+      },
+      "audioSha256": "321840af6c33d0c9cb4d30492a59ee56e4aae9fa80ac0ce746e12501757d180b"
+    },
+    {
+      "voice": "Bella",
+      "firstMs": 2616.725000000093,
+      "totalMs": 2616.780000000028,
+      "durationSeconds": 7.79,
+      "rtf": 0.3359152759948688,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 2616.725000000093,
+          "samples": 186960
+        }
+      ],
+      "samples": 186960,
+      "peak": 0.5488033890724182,
+      "rms": 0.10708248546540355,
+      "timings": {
+        "planMs": 0.397,
+        "phonemizeMs": 41.079,
+        "tensorMs": 0.104,
+        "inferenceMs": 2456.92,
+        "shapeMs": 4.884,
+        "assemblyMs": 0.733,
+        "queueMs": 0.096,
+        "ipcMs": 40.956,
+        "encodeMs": 0.022,
+        "serverMs": 2563.125,
+        "httpAndDecodeMs": 2615.589999999851
+      },
+      "audioSha256": "c4dc54b550f2a329df58e156bba11e9d60f743b53454f512c1dc76ce19077a47"
+    },
+    {
+      "voice": "Bruno",
+      "firstMs": 2756.350000000093,
+      "totalMs": 2756.405000000028,
+      "durationSeconds": 6.33,
+      "rtf": 0.43545102685624454,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 2756.350000000093,
+          "samples": 151920
+        }
+      ],
+      "samples": 151920,
+      "peak": 0.9814954996109009,
+      "rms": 0.15127032595904563,
+      "timings": {
+        "planMs": 0.568,
+        "phonemizeMs": 75.217,
+        "tensorMs": 0.14,
+        "inferenceMs": 2531.396,
+        "shapeMs": 5.766,
+        "assemblyMs": 0.385,
+        "queueMs": 0.169,
+        "ipcMs": 24.978,
+        "encodeMs": 0.028,
+        "serverMs": 2650.783,
+        "httpAndDecodeMs": 2755.2700000000186
+      },
+      "audioSha256": "36a8f19baa2506ef5477901b4e0a6210ff2f506f526b9e549f631deb250fd6a4"
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "order": [
+        "Hugo",
+        "Luna",
+        "Bella",
+        "Kiki",
+        "Rosie",
+        "Jasper",
+        "Leo",
+        "Bruno"
+      ]
+    },
+    {
+      "round": 2,
+      "order": [
+        "Hugo",
+        "Rosie",
+        "Leo",
+        "Kiki",
+        "Luna",
+        "Jasper",
+        "Bruno",
+        "Bella"
+      ]
+    },
+    {
+      "round": 3,
+      "order": [
+        "Bella",
+        "Leo",
+        "Rosie",
+        "Hugo",
+        "Luna",
+        "Jasper",
+        "Kiki",
+        "Bruno"
+      ]
+    },
+    {
+      "round": 4,
+      "order": [
+        "Jasper",
+        "Hugo",
+        "Bruno",
+        "Kiki",
+        "Leo",
+        "Rosie",
+        "Luna",
+        "Bella"
+      ]
+    },
+    {
+      "round": 5,
+      "order": [
+        "Rosie",
+        "Leo",
+        "Jasper",
+        "Kiki",
+        "Bruno",
+        "Hugo",
+        "Luna",
+        "Bella"
+      ]
+    }
+  ],
+  "trials": [
+    {
+      "round": 1,
+      "voice": "Hugo",
+      "firstMs": 1860.7700000000186,
+      "totalMs": 1860.8299999998417,
+      "durationSeconds": 4.985,
+      "rtf": 0.3732858575726864,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 1860.7700000000186,
+          "samples": 119640
+        }
+      ],
+      "samples": 119640,
+      "peak": 1.083861231803894,
+      "rms": 0.1261320984868504,
+      "timings": {
+        "planMs": 0.318,
+        "phonemizeMs": 39.496,
+        "tensorMs": 0.113,
+        "inferenceMs": 1753.661,
+        "shapeMs": 3.412,
+        "assemblyMs": 0.35,
+        "queueMs": 0.06,
+        "ipcMs": 20.529,
+        "encodeMs": 0.034,
+        "serverMs": 1821.596,
+        "httpAndDecodeMs": 1859.809999999823
+      },
+      "memoryAfter": {
+        "freeBytes": 3477676032,
+        "sampledAt": "2026-09-09T09:09:38.113Z"
+      }
+    },
+    {
+      "round": 1,
+      "voice": "Luna",
+      "firstMs": 2091.5800000000745,
+      "totalMs": 2091.6350000000093,
+      "durationSeconds": 5.835,
+      "rtf": 0.35846358183376337,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 2091.5800000000745,
+          "samples": 140040
+        }
+      ],
+      "samples": 140040,
+      "peak": 0.7766922116279602,
+      "rms": 0.11659914712401685,
+      "timings": {
+        "planMs": 0.676,
+        "phonemizeMs": 38.686,
+        "tensorMs": 0.161,
+        "inferenceMs": 1979.4,
+        "shapeMs": 5.149,
+        "assemblyMs": 0.408,
+        "queueMs": 0.164,
+        "ipcMs": 25.315,
+        "encodeMs": 0.03,
+        "serverMs": 2063.372,
+        "httpAndDecodeMs": 2090.75
+      },
+      "memoryAfter": {
+        "freeBytes": 3486085120,
+        "sampledAt": "2026-09-09T09:09:40.215Z"
+      }
+    },
+    {
+      "round": 1,
+      "voice": "Bella",
+      "firstMs": 3064.1450000000186,
+      "totalMs": 3064.215000000084,
+      "durationSeconds": 7.785,
+      "rtf": 0.39360500963392214,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 3064.1450000000186,
+          "samples": 186840
+        }
+      ],
+      "samples": 186840,
+      "peak": 0.5542279481887817,
+      "rms": 0.10717267367392896,
+      "timings": {
+        "planMs": 0.562,
+        "phonemizeMs": 35.168,
+        "tensorMs": 0.111,
+        "inferenceMs": 2942.029,
+        "shapeMs": 4.692,
+        "assemblyMs": 0.494,
+        "queueMs": 0.044,
+        "ipcMs": 33.644,
+        "encodeMs": 0.029,
+        "serverMs": 3022.622,
+        "httpAndDecodeMs": 3063.225000000093
+      },
+      "memoryAfter": {
+        "freeBytes": 3556216832,
+        "sampledAt": "2026-09-09T09:09:43.290Z"
+      }
+    },
+    {
+      "round": 1,
+      "voice": "Kiki",
+      "firstMs": 1749.7999999998137,
+      "totalMs": 1749.9849999998696,
+      "durationSeconds": 5.94,
+      "rtf": 0.2946102693602474,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 1749.7999999998137,
+          "samples": 142560
+        }
+      ],
+      "samples": 142560,
+      "peak": 0.6977172493934631,
+      "rms": 0.10347511683541533,
+      "timings": {
+        "planMs": 0.491,
+        "phonemizeMs": 32.984,
+        "tensorMs": 0.161,
+        "inferenceMs": 1643.95,
+        "shapeMs": 3.253,
+        "assemblyMs": 0.384,
+        "queueMs": 0.046,
+        "ipcMs": 20.63,
+        "encodeMs": 0.031,
+        "serverMs": 1707.402,
+        "httpAndDecodeMs": 1748.9799999999814
+      },
+      "memoryAfter": {
+        "freeBytes": 3555651584,
+        "sampledAt": "2026-09-09T09:09:45.053Z"
+      }
+    },
+    {
+      "round": 1,
+      "voice": "Rosie",
+      "firstMs": 2733.850000000093,
+      "totalMs": 2733.905000000028,
+      "durationSeconds": 7.28,
+      "rtf": 0.37553640109890496,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 2733.850000000093,
+          "samples": 174720
+        }
+      ],
+      "samples": 174720,
+      "peak": 0.6241138577461243,
+      "rms": 0.11335775947915418,
+      "timings": {
+        "planMs": 0.641,
+        "phonemizeMs": 32.468,
+        "tensorMs": 0.113,
+        "inferenceMs": 2605.531,
+        "shapeMs": 6.44,
+        "assemblyMs": 0.546,
+        "queueMs": 0.078,
+        "ipcMs": 33.233,
+        "encodeMs": 0.031,
+        "serverMs": 2698.422,
+        "httpAndDecodeMs": 2732.8549999999814
+      },
+      "memoryAfter": {
+        "freeBytes": 3646771200,
+        "sampledAt": "2026-09-09T09:09:47.798Z"
+      }
+    },
+    {
+      "round": 1,
+      "voice": "Jasper",
+      "firstMs": 3419.935000000056,
+      "totalMs": 3420.024999999907,
+      "durationSeconds": 5.615,
+      "rtf": 0.6090872662510965,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 3419.935000000056,
+          "samples": 134760
+        }
+      ],
+      "samples": 134760,
+      "peak": 0.9117019772529602,
+      "rms": 0.12134142718516928,
+      "timings": {
+        "planMs": 0.419,
+        "phonemizeMs": 43.276,
+        "tensorMs": 0.101,
+        "inferenceMs": 3300.748,
+        "shapeMs": 5.282,
+        "assemblyMs": 0.251,
+        "queueMs": 0.028,
+        "ipcMs": 26.419,
+        "encodeMs": 0.03,
+        "serverMs": 3382.786,
+        "httpAndDecodeMs": 3419.100000000093
+      },
+      "memoryAfter": {
+        "freeBytes": 3704557568,
+        "sampledAt": "2026-09-09T09:09:51.238Z"
+      }
+    },
+    {
+      "round": 1,
+      "voice": "Leo",
+      "firstMs": 4323.819999999832,
+      "totalMs": 4323.964999999851,
+      "durationSeconds": 7.195,
+      "rtf": 0.6009680333564769,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 4323.819999999832,
+          "samples": 172680
+        }
+      ],
+      "samples": 172680,
+      "peak": 0.8639418482780457,
+      "rms": 0.14819028718820265,
+      "timings": {
+        "planMs": 0.614,
+        "phonemizeMs": 49.705,
+        "tensorMs": 0.134,
+        "inferenceMs": 4105.981,
+        "shapeMs": 7.432,
+        "assemblyMs": 0.633,
+        "queueMs": 0.077,
+        "ipcMs": 41.766,
+        "encodeMs": 0.043,
+        "serverMs": 4232.52,
+        "httpAndDecodeMs": 4322.160000000149
+      },
+      "memoryAfter": {
+        "freeBytes": 3817725952,
+        "sampledAt": "2026-09-09T09:09:55.618Z"
+      }
+    },
+    {
+      "round": 1,
+      "voice": "Bruno",
+      "firstMs": 2981.2750000001397,
+      "totalMs": 2982.375,
+      "durationSeconds": 6.33,
+      "rtf": 0.4711492890995261,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 2981.2750000001397,
+          "samples": 151920
+        }
+      ],
+      "samples": 151920,
+      "peak": 0.9843770265579224,
+      "rms": 0.15134782527914045,
+      "timings": {
+        "planMs": 0.572,
+        "phonemizeMs": 55.521,
+        "tensorMs": 0.188,
+        "inferenceMs": 2721.47,
+        "shapeMs": 9.457,
+        "assemblyMs": 0.385,
+        "queueMs": 0.048,
+        "ipcMs": 42.824,
+        "encodeMs": 0.047,
+        "serverMs": 2842.057,
+        "httpAndDecodeMs": 2972.3599999998696
+      },
+      "memoryAfter": {
+        "freeBytes": 3820957696,
+        "sampledAt": "2026-09-09T09:09:58.661Z"
+      }
+    },
+    {
+      "round": 2,
+      "voice": "Hugo",
+      "firstMs": 1918.030000000028,
+      "totalMs": 1918.0800000000745,
+      "durationSeconds": 4.985,
+      "rtf": 0.38477031093281333,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 1918.030000000028,
+          "samples": 119640
+        }
+      ],
+      "samples": 119640,
+      "peak": 1.1085658073425293,
+      "rms": 0.1261376269636076,
+      "timings": {
+        "planMs": 1.334,
+        "phonemizeMs": 43.411,
+        "tensorMs": 0.146,
+        "inferenceMs": 1797.812,
+        "shapeMs": 4.992,
+        "assemblyMs": 0.497,
+        "queueMs": 0.089,
+        "ipcMs": 20.418,
+        "encodeMs": 0.026,
+        "serverMs": 1879.407,
+        "httpAndDecodeMs": 1914.3999999999069
+      },
+      "memoryAfter": {
+        "freeBytes": 3808931840,
+        "sampledAt": "2026-09-09T09:10:00.639Z"
+      }
+    },
+    {
+      "round": 2,
+      "voice": "Rosie",
+      "firstMs": 2275.8350000001956,
+      "totalMs": 2275.8850000000093,
+      "durationSeconds": 7.28,
+      "rtf": 0.3126215659340672,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 2275.8350000001956,
+          "samples": 174720
+        }
+      ],
+      "samples": 174720,
+      "peak": 0.6055157780647278,
+      "rms": 0.11305505442771821,
+      "timings": {
+        "planMs": 0.343,
+        "phonemizeMs": 34.022,
+        "tensorMs": 0.113,
+        "inferenceMs": 2149.764,
+        "shapeMs": 3.594,
+        "assemblyMs": 0.526,
+        "queueMs": 0.03,
+        "ipcMs": 26.219,
+        "encodeMs": 0.035,
+        "serverMs": 2225.199,
+        "httpAndDecodeMs": 2274.875
+      },
+      "memoryAfter": {
+        "freeBytes": 3830685696,
+        "sampledAt": "2026-09-09T09:10:02.930Z"
+      }
+    },
+    {
+      "round": 2,
+      "voice": "Leo",
+      "firstMs": 5647.314999999944,
+      "totalMs": 5647.399999999907,
+      "durationSeconds": 7.195,
+      "rtf": 0.7849061848505777,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 5647.314999999944,
+          "samples": 172680
+        }
+      ],
+      "samples": 172680,
+      "peak": 0.8634875416755676,
+      "rms": 0.1485398529356809,
+      "timings": {
+        "planMs": 0.554,
+        "phonemizeMs": 60.866,
+        "tensorMs": 0.15,
+        "inferenceMs": 5456.836,
+        "shapeMs": 7.065,
+        "assemblyMs": 0.454,
+        "queueMs": 0.057,
+        "ipcMs": 43.381,
+        "encodeMs": 0.037,
+        "serverMs": 5580.727,
+        "httpAndDecodeMs": 5641.76500000013
+      },
+      "memoryAfter": {
+        "freeBytes": 3768156160,
+        "sampledAt": "2026-09-09T09:10:08.589Z"
+      }
+    },
+    {
+      "round": 2,
+      "voice": "Kiki",
+      "firstMs": 3994.0849999999627,
+      "totalMs": 3994.1649999998044,
+      "durationSeconds": 5.94,
+      "rtf": 0.6724183501683172,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 3994.0849999999627,
+          "samples": 142560
+        }
+      ],
+      "samples": 142560,
+      "peak": 0.6803873777389526,
+      "rms": 0.1035339002362535,
+      "timings": {
+        "planMs": 0.723,
+        "phonemizeMs": 41.309,
+        "tensorMs": 0.137,
+        "inferenceMs": 3839.676,
+        "shapeMs": 5.687,
+        "assemblyMs": 0.448,
+        "queueMs": 0.153,
+        "ipcMs": 31.361,
+        "encodeMs": 0.044,
+        "serverMs": 3934.309,
+        "httpAndDecodeMs": 3992.445000000065
+      },
+      "memoryAfter": {
+        "freeBytes": 3783229440,
+        "sampledAt": "2026-09-09T09:10:12.598Z"
+      }
+    },
+    {
+      "round": 2,
+      "voice": "Luna",
+      "firstMs": 2951.7049999998417,
+      "totalMs": 2951.8499999998603,
+      "durationSeconds": 5.835,
+      "rtf": 0.5058868894601303,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 2951.7049999998417,
+          "samples": 140040
+        }
+      ],
+      "samples": 140040,
+      "peak": 0.8010514378547668,
+      "rms": 0.11663774956106772,
+      "timings": {
+        "planMs": 0.4,
+        "phonemizeMs": 42.297,
+        "tensorMs": 0.127,
+        "inferenceMs": 2786.627,
+        "shapeMs": 6.75,
+        "assemblyMs": 0.459,
+        "queueMs": 0.042,
+        "ipcMs": 36.999,
+        "encodeMs": 0.079,
+        "serverMs": 2885.115,
+        "httpAndDecodeMs": 2949.5800000000745
+      },
+      "memoryAfter": {
+        "freeBytes": 3727040512,
+        "sampledAt": "2026-09-09T09:10:15.576Z"
+      }
+    },
+    {
+      "round": 2,
+      "voice": "Jasper",
+      "firstMs": 3854.1700000001583,
+      "totalMs": 3854.3250000001863,
+      "durationSeconds": 5.615,
+      "rtf": 0.6864336598397482,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 3854.1700000001583,
+          "samples": 134760
+        }
+      ],
+      "samples": 134760,
+      "peak": 0.9130024909973145,
+      "rms": 0.12154768850595636,
+      "timings": {
+        "planMs": 0.405,
+        "phonemizeMs": 45.185,
+        "tensorMs": 0.134,
+        "inferenceMs": 3663.876,
+        "shapeMs": 6.055,
+        "assemblyMs": 8.693,
+        "queueMs": 0.042,
+        "ipcMs": 43.78,
+        "encodeMs": 0.054,
+        "serverMs": 3787.767,
+        "httpAndDecodeMs": 3853.2049999998417
+      },
+      "memoryAfter": {
+        "freeBytes": 3693486080,
+        "sampledAt": "2026-09-09T09:10:19.449Z"
+      }
+    },
+    {
+      "round": 2,
+      "voice": "Bruno",
+      "firstMs": 3505.934999999823,
+      "totalMs": 3507.149999999907,
+      "durationSeconds": 6.33,
+      "rtf": 0.5540521327014071,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 3505.934999999823,
+          "samples": 151920
+        }
+      ],
+      "samples": 151920,
+      "peak": 0.9727359414100647,
+      "rms": 0.15129765056932762,
+      "timings": {
+        "planMs": 0.618,
+        "phonemizeMs": 75.994,
+        "tensorMs": 0.175,
+        "inferenceMs": 3291.247,
+        "shapeMs": 9.013,
+        "assemblyMs": 0.468,
+        "queueMs": 0.061,
+        "ipcMs": 34.777,
+        "encodeMs": 0.061,
+        "serverMs": 3423.25,
+        "httpAndDecodeMs": 3504.7649999998976
+      },
+      "memoryAfter": {
+        "freeBytes": 3671855104,
+        "sampledAt": "2026-09-09T09:10:23.005Z"
+      }
+    },
+    {
+      "round": 2,
+      "voice": "Bella",
+      "firstMs": 5022.770000000019,
+      "totalMs": 5022.899999999907,
+      "durationSeconds": 7.79,
+      "rtf": 0.644788189987151,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 5022.770000000019,
+          "samples": 186960
+        }
+      ],
+      "samples": 186960,
+      "peak": 0.5585610270500183,
+      "rms": 0.10704333046766175,
+      "timings": {
+        "planMs": 0.709,
+        "phonemizeMs": 45.981,
+        "tensorMs": 0.154,
+        "inferenceMs": 4843.53,
+        "shapeMs": 8.281,
+        "assemblyMs": 0.294,
+        "queueMs": 0.072,
+        "ipcMs": 42.525,
+        "encodeMs": 0.048,
+        "serverMs": 4958.744,
+        "httpAndDecodeMs": 5021.469999999972
+      },
+      "memoryAfter": {
+        "freeBytes": 3658854400,
+        "sampledAt": "2026-09-09T09:10:28.057Z"
+      }
+    },
+    {
+      "round": 3,
+      "voice": "Bella",
+      "firstMs": 5003.945000000065,
+      "totalMs": 5004.070000000065,
+      "durationSeconds": 7.79,
+      "rtf": 0.6423709884467349,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 5003.945000000065,
+          "samples": 186960
+        }
+      ],
+      "samples": 186960,
+      "peak": 0.5584885478019714,
+      "rms": 0.10697173726399782,
+      "timings": {
+        "planMs": 0.472,
+        "phonemizeMs": 42.648,
+        "tensorMs": 0.13,
+        "inferenceMs": 4846.584,
+        "shapeMs": 8.671,
+        "assemblyMs": 0.429,
+        "queueMs": 0.048,
+        "ipcMs": 46.983,
+        "encodeMs": 0.067,
+        "serverMs": 4953.981,
+        "httpAndDecodeMs": 5002.550000000047
+      },
+      "memoryAfter": {
+        "freeBytes": 3654746112,
+        "sampledAt": "2026-09-09T09:10:33.082Z"
+      }
+    },
+    {
+      "round": 3,
+      "voice": "Leo",
+      "firstMs": 4411.675000000047,
+      "totalMs": 4411.745000000112,
+      "durationSeconds": 7.195,
+      "rtf": 0.6131681723419197,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 4411.675000000047,
+          "samples": 172680
+        }
+      ],
+      "samples": 172680,
+      "peak": 0.8724134564399719,
+      "rms": 0.14866953473856614,
+      "timings": {
+        "planMs": 0.456,
+        "phonemizeMs": 46.375,
+        "tensorMs": 0.169,
+        "inferenceMs": 4264.708,
+        "shapeMs": 6.454,
+        "assemblyMs": 0.43,
+        "queueMs": 0.058,
+        "ipcMs": 40.188,
+        "encodeMs": 0.049,
+        "serverMs": 4368.244,
+        "httpAndDecodeMs": 4410.3300000000745
+      },
+      "memoryAfter": {
+        "freeBytes": 3659653120,
+        "sampledAt": "2026-09-09T09:10:37.510Z"
+      }
+    },
+    {
+      "round": 3,
+      "voice": "Rosie",
+      "firstMs": 3608.9549999998417,
+      "totalMs": 3609.3299999998417,
+      "durationSeconds": 7.28,
+      "rtf": 0.49578708791206616,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 3608.9549999998417,
+          "samples": 174720
+        }
+      ],
+      "samples": 174720,
+      "peak": 0.5925889611244202,
+      "rms": 0.11331218775234486,
+      "timings": {
+        "planMs": 0.727,
+        "phonemizeMs": 38.341,
+        "tensorMs": 0.142,
+        "inferenceMs": 3447.196,
+        "shapeMs": 7.097,
+        "assemblyMs": 1.664,
+        "queueMs": 0.103,
+        "ipcMs": 39.889,
+        "encodeMs": 0.035,
+        "serverMs": 3552.895,
+        "httpAndDecodeMs": 3607.8899999998976
+      },
+      "memoryAfter": {
+        "freeBytes": 3652177920,
+        "sampledAt": "2026-09-09T09:10:41.140Z"
+      }
+    },
+    {
+      "round": 3,
+      "voice": "Hugo",
+      "firstMs": 3619.0550000001676,
+      "totalMs": 3619.1650000000373,
+      "durationSeconds": 4.985,
+      "rtf": 0.7260110330993054,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 3619.0550000001676,
+          "samples": 119640
+        }
+      ],
+      "samples": 119640,
+      "peak": 1.0898991823196411,
+      "rms": 0.1261981787549109,
+      "timings": {
+        "planMs": 0.419,
+        "phonemizeMs": 42.856,
+        "tensorMs": 0.156,
+        "inferenceMs": 3484.22,
+        "shapeMs": 5.233,
+        "assemblyMs": 0.368,
+        "queueMs": 0.07,
+        "ipcMs": 30.109,
+        "encodeMs": 0.045,
+        "serverMs": 3571.485,
+        "httpAndDecodeMs": 3614.3299999998417
+      },
+      "memoryAfter": {
+        "freeBytes": 3665924096,
+        "sampledAt": "2026-09-09T09:10:44.812Z"
+      }
+    },
+    {
+      "round": 3,
+      "voice": "Luna",
+      "firstMs": 3877.965000000084,
+      "totalMs": 3879.5500000000466,
+      "durationSeconds": 5.835,
+      "rtf": 0.6648757497857835,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 3877.965000000084,
+          "samples": 140040
+        }
+      ],
+      "samples": 140040,
+      "peak": 0.7916845083236694,
+      "rms": 0.1165848181671311,
+      "timings": {
+        "planMs": 0.444,
+        "phonemizeMs": 43.1,
+        "tensorMs": 0.149,
+        "inferenceMs": 3686.79,
+        "shapeMs": 6.859,
+        "assemblyMs": 0.383,
+        "queueMs": 0.052,
+        "ipcMs": 36.649,
+        "encodeMs": 0.045,
+        "serverMs": 3781.818,
+        "httpAndDecodeMs": 3870.7700000000186
+      },
+      "memoryAfter": {
+        "freeBytes": 3731808256,
+        "sampledAt": "2026-09-09T09:10:48.712Z"
+      }
+    },
+    {
+      "round": 3,
+      "voice": "Jasper",
+      "firstMs": 8380.969999999972,
+      "totalMs": 8381.10999999987,
+      "durationSeconds": 5.615,
+      "rtf": 1.492628673196771,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 8380.969999999972,
+          "samples": 134760
+        }
+      ],
+      "samples": 134760,
+      "peak": 0.9082905650138855,
+      "rms": 0.12143306594935958,
+      "timings": {
+        "planMs": 0.445,
+        "phonemizeMs": 70.626,
+        "tensorMs": 0.159,
+        "inferenceMs": 8100.489,
+        "shapeMs": 19.64,
+        "assemblyMs": 3.586,
+        "queueMs": 0.057,
+        "ipcMs": 75.218,
+        "encodeMs": 0.042,
+        "serverMs": 8286.309,
+        "httpAndDecodeMs": 8379.899999999907
+      },
+      "memoryAfter": {
+        "freeBytes": 3684470784,
+        "sampledAt": "2026-09-09T09:10:57.111Z"
+      }
+    },
+    {
+      "round": 3,
+      "voice": "Kiki",
+      "firstMs": 5296.7050000000745,
+      "totalMs": 5296.764999999898,
+      "durationSeconds": 5.94,
+      "rtf": 0.8917112794612622,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 5296.7050000000745,
+          "samples": 142560
+        }
+      ],
+      "samples": 142560,
+      "peak": 0.734426736831665,
+      "rms": 0.10356763614149209,
+      "timings": {
+        "planMs": 0.639,
+        "phonemizeMs": 109.218,
+        "tensorMs": 0.16,
+        "inferenceMs": 5081.705,
+        "shapeMs": 7.306,
+        "assemblyMs": 0.444,
+        "queueMs": 0.085,
+        "ipcMs": 32.198,
+        "encodeMs": 0.041,
+        "serverMs": 5246.244,
+        "httpAndDecodeMs": 5295.280000000028
+      },
+      "memoryAfter": {
+        "freeBytes": 3695267840,
+        "sampledAt": "2026-09-09T09:11:02.446Z"
+      }
+    },
+    {
+      "round": 3,
+      "voice": "Bruno",
+      "firstMs": 4257.409999999916,
+      "totalMs": 4258.645000000019,
+      "durationSeconds": 6.33,
+      "rtf": 0.6727717219589286,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 4257.409999999916,
+          "samples": 151920
+        }
+      ],
+      "samples": 151920,
+      "peak": 0.9726547002792358,
+      "rms": 0.15156780344592388,
+      "timings": {
+        "planMs": 0.39,
+        "phonemizeMs": 39.674,
+        "tensorMs": 0.157,
+        "inferenceMs": 4117.179,
+        "shapeMs": 6.59,
+        "assemblyMs": 0.329,
+        "queueMs": 0.038,
+        "ipcMs": 35.164,
+        "encodeMs": 0.046,
+        "serverMs": 4207.496,
+        "httpAndDecodeMs": 4255.899999999907
+      },
+      "memoryAfter": {
+        "freeBytes": 3680960512,
+        "sampledAt": "2026-09-09T09:11:06.716Z"
+      }
+    },
+    {
+      "round": 4,
+      "voice": "Jasper",
+      "firstMs": 3790.5400000000373,
+      "totalMs": 3790.600000000093,
+      "durationSeconds": 5.615,
+      "rtf": 0.6750845948352793,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 3790.5400000000373,
+          "samples": 134760
+        }
+      ],
+      "samples": 134760,
+      "peak": 0.9116796255111694,
+      "rms": 0.12144407331647471,
+      "timings": {
+        "planMs": 0.513,
+        "phonemizeMs": 42.417,
+        "tensorMs": 0.136,
+        "inferenceMs": 3668.19,
+        "shapeMs": 5.129,
+        "assemblyMs": 0.353,
+        "queueMs": 0.086,
+        "ipcMs": 31.24,
+        "encodeMs": 0.042,
+        "serverMs": 3753.729,
+        "httpAndDecodeMs": 3789.1450000000186
+      },
+      "memoryAfter": {
+        "freeBytes": 3677528064,
+        "sampledAt": "2026-09-09T09:11:10.531Z"
+      }
+    },
+    {
+      "round": 4,
+      "voice": "Hugo",
+      "firstMs": 3410.5100000000093,
+      "totalMs": 3410.625,
+      "durationSeconds": 4.985,
+      "rtf": 0.6841775325977933,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 3410.5100000000093,
+          "samples": 119640
+        }
+      ],
+      "samples": 119640,
+      "peak": 1.0724529027938843,
+      "rms": 0.12604672450117313,
+      "timings": {
+        "planMs": 0.381,
+        "phonemizeMs": 38.643,
+        "tensorMs": 0.133,
+        "inferenceMs": 3253.801,
+        "shapeMs": 5.611,
+        "assemblyMs": 0.355,
+        "queueMs": 0.039,
+        "ipcMs": 28.831,
+        "encodeMs": 0.045,
+        "serverMs": 3334.852,
+        "httpAndDecodeMs": 3403.1350000000093
+      },
+      "memoryAfter": {
+        "freeBytes": 3682766848,
+        "sampledAt": "2026-09-09T09:11:13.954Z"
+      }
+    },
+    {
+      "round": 4,
+      "voice": "Bruno",
+      "firstMs": 4435.114999999991,
+      "totalMs": 4435.405000000028,
+      "durationSeconds": 6.33,
+      "rtf": 0.7006958925750439,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 4435.114999999991,
+          "samples": 151920
+        }
+      ],
+      "samples": 151920,
+      "peak": 0.9487535953521729,
+      "rms": 0.15148666599859897,
+      "timings": {
+        "planMs": 0.637,
+        "phonemizeMs": 41.773,
+        "tensorMs": 0.155,
+        "inferenceMs": 4232.665,
+        "shapeMs": 7.438,
+        "assemblyMs": 1.415,
+        "queueMs": 0.076,
+        "ipcMs": 37.375,
+        "encodeMs": 0.04,
+        "serverMs": 4344.893,
+        "httpAndDecodeMs": 4434.054999999935
+      },
+      "memoryAfter": {
+        "freeBytes": 3615801344,
+        "sampledAt": "2026-09-09T09:11:18.409Z"
+      }
+    },
+    {
+      "round": 4,
+      "voice": "Kiki",
+      "firstMs": 3446.410000000149,
+      "totalMs": 3446.590000000084,
+      "durationSeconds": 5.94,
+      "rtf": 0.5802340067340208,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 3446.410000000149,
+          "samples": 142560
+        }
+      ],
+      "samples": 142560,
+      "peak": 0.7009459733963013,
+      "rms": 0.10357204555561395,
+      "timings": {
+        "planMs": 0.441,
+        "phonemizeMs": 40.74,
+        "tensorMs": 0.151,
+        "inferenceMs": 3307.459,
+        "shapeMs": 5.955,
+        "assemblyMs": 0.164,
+        "queueMs": 0.052,
+        "ipcMs": 31.674,
+        "encodeMs": 0.045,
+        "serverMs": 3394.672,
+        "httpAndDecodeMs": 3443.310000000056
+      },
+      "memoryAfter": {
+        "freeBytes": 3618103296,
+        "sampledAt": "2026-09-09T09:11:21.882Z"
+      }
+    },
+    {
+      "round": 4,
+      "voice": "Leo",
+      "firstMs": 3468.8799999998882,
+      "totalMs": 3468.964999999851,
+      "durationSeconds": 7.195,
+      "rtf": 0.4821355107713483,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 3468.8799999998882,
+          "samples": 172680
+        }
+      ],
+      "samples": 172680,
+      "peak": 0.8580948710441589,
+      "rms": 0.14850985029959904,
+      "timings": {
+        "planMs": 0.574,
+        "phonemizeMs": 41.375,
+        "tensorMs": 0.148,
+        "inferenceMs": 3314.466,
+        "shapeMs": 7.129,
+        "assemblyMs": 0.721,
+        "queueMs": 0.08,
+        "ipcMs": 40.442,
+        "encodeMs": 0.05,
+        "serverMs": 3414.744,
+        "httpAndDecodeMs": 3467.5200000000186
+      },
+      "memoryAfter": {
+        "freeBytes": 3650965504,
+        "sampledAt": "2026-09-09T09:11:25.367Z"
+      }
+    },
+    {
+      "round": 4,
+      "voice": "Rosie",
+      "firstMs": 4717.880000000121,
+      "totalMs": 4717.945000000065,
+      "durationSeconds": 7.28,
+      "rtf": 0.6480693681318771,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 4717.880000000121,
+          "samples": 174720
+        }
+      ],
+      "samples": 174720,
+      "peak": 0.6038828492164612,
+      "rms": 0.11326980648139473,
+      "timings": {
+        "planMs": 0.515,
+        "phonemizeMs": 46.63,
+        "tensorMs": 0.121,
+        "inferenceMs": 4573.537,
+        "shapeMs": 6.59,
+        "assemblyMs": 1.755,
+        "queueMs": 0.052,
+        "ipcMs": 38.005,
+        "encodeMs": 0.041,
+        "serverMs": 4674.501,
+        "httpAndDecodeMs": 4716.770000000019
+      },
+      "memoryAfter": {
+        "freeBytes": 3654311936,
+        "sampledAt": "2026-09-09T09:11:30.099Z"
+      }
+    },
+    {
+      "round": 4,
+      "voice": "Luna",
+      "firstMs": 4514.494999999879,
+      "totalMs": 4514.559999999823,
+      "durationSeconds": 5.835,
+      "rtf": 0.7737035132818891,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 4514.494999999879,
+          "samples": 140040
+        }
+      ],
+      "samples": 140040,
+      "peak": 0.792009711265564,
+      "rms": 0.11660298680155794,
+      "timings": {
+        "planMs": 0.461,
+        "phonemizeMs": 45.174,
+        "tensorMs": 0.142,
+        "inferenceMs": 4347.96,
+        "shapeMs": 5.449,
+        "assemblyMs": 0.33,
+        "queueMs": 0.047,
+        "ipcMs": 31.922,
+        "encodeMs": 0.111,
+        "serverMs": 4439.492,
+        "httpAndDecodeMs": 4513.239999999991
+      },
+      "memoryAfter": {
+        "freeBytes": 3571044352,
+        "sampledAt": "2026-09-09T09:11:34.628Z"
+      }
+    },
+    {
+      "round": 4,
+      "voice": "Bella",
+      "firstMs": 4616.795000000158,
+      "totalMs": 4616.910000000149,
+      "durationSeconds": 7.79,
+      "rtf": 0.59267137355586,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 4616.795000000158,
+          "samples": 186960
+        }
+      ],
+      "samples": 186960,
+      "peak": 0.5597274303436279,
+      "rms": 0.1070740495976864,
+      "timings": {
+        "planMs": 0.832,
+        "phonemizeMs": 39.664,
+        "tensorMs": 0.133,
+        "inferenceMs": 4467.551,
+        "shapeMs": 8.528,
+        "assemblyMs": 0.486,
+        "queueMs": 0.105,
+        "ipcMs": 41.276,
+        "encodeMs": 0.046,
+        "serverMs": 4574.303,
+        "httpAndDecodeMs": 4615.335000000196
+      },
+      "memoryAfter": {
+        "freeBytes": 3545796608,
+        "sampledAt": "2026-09-09T09:11:39.257Z"
+      }
+    },
+    {
+      "round": 5,
+      "voice": "Rosie",
+      "firstMs": 4527.075000000186,
+      "totalMs": 4527.145000000019,
+      "durationSeconds": 7.28,
+      "rtf": 0.6218605769230795,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 4527.075000000186,
+          "samples": 174720
+        }
+      ],
+      "samples": 174720,
+      "peak": 0.6162521243095398,
+      "rms": 0.11323339634945148,
+      "timings": {
+        "planMs": 0.418,
+        "phonemizeMs": 39.348,
+        "tensorMs": 0.122,
+        "inferenceMs": 4381.279,
+        "shapeMs": 6.226,
+        "assemblyMs": 0.271,
+        "queueMs": 0.059,
+        "ipcMs": 39.513,
+        "encodeMs": 0.018,
+        "serverMs": 4476.979,
+        "httpAndDecodeMs": 4525.939999999944
+      },
+      "memoryAfter": {
+        "freeBytes": 3567378432,
+        "sampledAt": "2026-09-09T09:11:43.800Z"
+      }
+    },
+    {
+      "round": 5,
+      "voice": "Leo",
+      "firstMs": 5722.745000000112,
+      "totalMs": 5722.9199999999255,
+      "durationSeconds": 7.2,
+      "rtf": 0.7948499999999896,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 5722.745000000112,
+          "samples": 172800
+        }
+      ],
+      "samples": 172800,
+      "peak": 0.8626838326454163,
+      "rms": 0.14852680591606363,
+      "timings": {
+        "planMs": 0.483,
+        "phonemizeMs": 39.599,
+        "tensorMs": 0.147,
+        "inferenceMs": 5553.655,
+        "shapeMs": 7.974,
+        "assemblyMs": 0.73,
+        "queueMs": 0.065,
+        "ipcMs": 38.554,
+        "encodeMs": 0.02,
+        "serverMs": 5651.222,
+        "httpAndDecodeMs": 5720.120000000112
+      },
+      "memoryAfter": {
+        "freeBytes": 3396849664,
+        "sampledAt": "2026-09-09T09:11:49.544Z"
+      }
+    },
+    {
+      "round": 5,
+      "voice": "Jasper",
+      "firstMs": 3025.0749999999534,
+      "totalMs": 3025.2600000000093,
+      "durationSeconds": 5.615,
+      "rtf": 0.5387818343722189,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 3025.0749999999534,
+          "samples": 134760
+        }
+      ],
+      "samples": 134760,
+      "peak": 0.9098166227340698,
+      "rms": 0.12145151909188387,
+      "timings": {
+        "planMs": 0.556,
+        "phonemizeMs": 38.008,
+        "tensorMs": 0.14,
+        "inferenceMs": 2891.344,
+        "shapeMs": 6.543,
+        "assemblyMs": 0.407,
+        "queueMs": 0.076,
+        "ipcMs": 30.44,
+        "encodeMs": 0.028,
+        "serverMs": 2981.867,
+        "httpAndDecodeMs": 3023.909999999916
+      },
+      "memoryAfter": {
+        "freeBytes": 3427356672,
+        "sampledAt": "2026-09-09T09:11:52.583Z"
+      }
+    },
+    {
+      "round": 5,
+      "voice": "Kiki",
+      "firstMs": 3927.0749999999534,
+      "totalMs": 3927.1399999998976,
+      "durationSeconds": 5.94,
+      "rtf": 0.6611346801346629,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 3927.0749999999534,
+          "samples": 142560
+        }
+      ],
+      "samples": 142560,
+      "peak": 0.7239198088645935,
+      "rms": 0.10353631410104593,
+      "timings": {
+        "planMs": 0.468,
+        "phonemizeMs": 42.792,
+        "tensorMs": 0.148,
+        "inferenceMs": 3790.161,
+        "shapeMs": 6.587,
+        "assemblyMs": 0.275,
+        "queueMs": 0.046,
+        "ipcMs": 32.095,
+        "encodeMs": 0.019,
+        "serverMs": 3881.267,
+        "httpAndDecodeMs": 3926.0550000001676
+      },
+      "memoryAfter": {
+        "freeBytes": 3438350336,
+        "sampledAt": "2026-09-09T09:11:56.528Z"
+      }
+    },
+    {
+      "round": 5,
+      "voice": "Bruno",
+      "firstMs": 3787.4150000000373,
+      "totalMs": 3787.469999999972,
+      "durationSeconds": 6.33,
+      "rtf": 0.5983364928909909,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 3787.4150000000373,
+          "samples": 151920
+        }
+      ],
+      "samples": 151920,
+      "peak": 0.973246157169342,
+      "rms": 0.15136013950274957,
+      "timings": {
+        "planMs": 0.355,
+        "phonemizeMs": 39.382,
+        "tensorMs": 0.157,
+        "inferenceMs": 3653.995,
+        "shapeMs": 6.122,
+        "assemblyMs": 1.717,
+        "queueMs": 0.057,
+        "ipcMs": 34.929,
+        "encodeMs": 0.024,
+        "serverMs": 3743.42,
+        "httpAndDecodeMs": 3786.160000000149
+      },
+      "memoryAfter": {
+        "freeBytes": 3448954880,
+        "sampledAt": "2026-09-09T09:12:00.331Z"
+      }
+    },
+    {
+      "round": 5,
+      "voice": "Hugo",
+      "firstMs": 2683.4599999999627,
+      "totalMs": 2683.530000000028,
+      "durationSeconds": 4.985,
+      "rtf": 0.5383209628886716,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 2683.4599999999627,
+          "samples": 119640
+        }
+      ],
+      "samples": 119640,
+      "peak": 1.0702807903289795,
+      "rms": 0.12597971352745824,
+      "timings": {
+        "planMs": 0.54,
+        "phonemizeMs": 39.262,
+        "tensorMs": 0.157,
+        "inferenceMs": 2471.075,
+        "shapeMs": 15.546,
+        "assemblyMs": 0.141,
+        "queueMs": 0.045,
+        "ipcMs": 75.688,
+        "encodeMs": 0.019,
+        "serverMs": 2615.737,
+        "httpAndDecodeMs": 2682.309999999823
+      },
+      "memoryAfter": {
+        "freeBytes": 3518349312,
+        "sampledAt": "2026-09-09T09:12:03.024Z"
+      }
+    },
+    {
+      "round": 5,
+      "voice": "Luna",
+      "firstMs": 3560.215000000084,
+      "totalMs": 3560.2900000000373,
+      "durationSeconds": 5.835,
+      "rtf": 0.6101610968294837,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 3560.215000000084,
+          "samples": 140040
+        }
+      ],
+      "samples": 140040,
+      "peak": 0.7956162691116333,
+      "rms": 0.11660652067281606,
+      "timings": {
+        "planMs": 0.569,
+        "phonemizeMs": 41.231,
+        "tensorMs": 0.153,
+        "inferenceMs": 3404.304,
+        "shapeMs": 7.055,
+        "assemblyMs": 0.259,
+        "queueMs": 0.096,
+        "ipcMs": 52.931,
+        "encodeMs": 0.025,
+        "serverMs": 3520.769,
+        "httpAndDecodeMs": 3559.1049999999814
+      },
+      "memoryAfter": {
+        "freeBytes": 3519807488,
+        "sampledAt": "2026-09-09T09:12:06.598Z"
+      }
+    },
+    {
+      "round": 5,
+      "voice": "Bella",
+      "firstMs": 4045.5750000001863,
+      "totalMs": 4045.6500000001397,
+      "durationSeconds": 7.785,
+      "rtf": 0.5196724470135055,
+      "chunkCount": 1,
+      "chunks": [
+        {
+          "readyMs": 4045.5750000001863,
+          "samples": 186840
+        }
+      ],
+      "samples": 186840,
+      "peak": 0.548800528049469,
+      "rms": 0.1070501548038421,
+      "timings": {
+        "planMs": 0.395,
+        "phonemizeMs": 41.415,
+        "tensorMs": 0.168,
+        "inferenceMs": 3860.91,
+        "shapeMs": 7.037,
+        "assemblyMs": 0.279,
+        "queueMs": 0.048,
+        "ipcMs": 44.196,
+        "encodeMs": 0.021,
+        "serverMs": 3965.19,
+        "httpAndDecodeMs": 4042.1350000000093
+      },
+      "memoryAfter": {
+        "freeBytes": 3518107648,
+        "sampledAt": "2026-09-09T09:12:10.659Z"
+      }
+    }
+  ],
+  "workerSha256": "26abafcd4e0fe93fa16ccc106c57546554a15c5fa63857413082d02606c60346",
+  "engine": {
+    "model": "KittenML/kitten-tts-nano-0.8",
+    "revision": "7a1db645b1f3ab9420761d87428e042b9cec3f26",
+    "modelSha256": "320564d2615f235de972ca27a7f39551c94185cfa24ca85b07a29084135f1e5e",
+    "voicesSha256": "8aa7cee235abb0739cb51e6559685f65a4dacd95568833d05699b1633f519b3f",
+    "provider": "Native CPU",
+    "threads": 4,
+    "spinning": false,
+    "sampleRate": 24000,
+    "loadMs": 52204.290700000005,
+    "sessionLoadMs": 1981.538300000011,
+    "cached": true,
+    "warmed": true,
+    "voices": [
+      "Bella",
+      "Jasper",
+      "Luna",
+      "Bruno",
+      "Rosie",
+      "Hugo",
+      "Kiki",
+      "Leo"
+    ],
+    "runtime": "1.29.0"
+  },
+  "summary": [
+    {
+      "voice": "Bella",
+      "trials": 5,
+      "firstMs": 4616.795000000158,
+      "totalMs": 4616.910000000149,
+      "totalMinMs": 3064.215000000084,
+      "totalMaxMs": 5022.899999999907,
+      "totalP95Ms": 5022.899999999907,
+      "durationSeconds": 7.79,
+      "rtf": 0.59267137355586,
+      "chunkCounts": [
+        1
+      ]
+    },
+    {
+      "voice": "Jasper",
+      "trials": 5,
+      "firstMs": 3790.5400000000373,
+      "totalMs": 3790.600000000093,
+      "totalMinMs": 3025.2600000000093,
+      "totalMaxMs": 8381.10999999987,
+      "totalP95Ms": 8381.10999999987,
+      "durationSeconds": 5.615,
+      "rtf": 0.6750845948352793,
+      "chunkCounts": [
+        1
+      ]
+    },
+    {
+      "voice": "Luna",
+      "trials": 5,
+      "firstMs": 3560.215000000084,
+      "totalMs": 3560.2900000000373,
+      "totalMinMs": 2091.6350000000093,
+      "totalMaxMs": 4514.559999999823,
+      "totalP95Ms": 4514.559999999823,
+      "durationSeconds": 5.835,
+      "rtf": 0.6101610968294837,
+      "chunkCounts": [
+        1
+      ]
+    },
+    {
+      "voice": "Bruno",
+      "trials": 5,
+      "firstMs": 3787.4150000000373,
+      "totalMs": 3787.469999999972,
+      "totalMinMs": 2982.375,
+      "totalMaxMs": 4435.405000000028,
+      "totalP95Ms": 4435.405000000028,
+      "durationSeconds": 6.33,
+      "rtf": 0.5983364928909909,
+      "chunkCounts": [
+        1
+      ]
+    },
+    {
+      "voice": "Rosie",
+      "trials": 5,
+      "firstMs": 3608.9549999998417,
+      "totalMs": 3609.3299999998417,
+      "totalMinMs": 2275.8850000000093,
+      "totalMaxMs": 4717.945000000065,
+      "totalP95Ms": 4717.945000000065,
+      "durationSeconds": 7.28,
+      "rtf": 0.49578708791206616,
+      "chunkCounts": [
+        1
+      ]
+    },
+    {
+      "voice": "Hugo",
+      "trials": 5,
+      "firstMs": 2683.4599999999627,
+      "totalMs": 2683.530000000028,
+      "totalMinMs": 1860.8299999998417,
+      "totalMaxMs": 3619.1650000000373,
+      "totalP95Ms": 3619.1650000000373,
+      "durationSeconds": 4.985,
+      "rtf": 0.5383209628886716,
+      "chunkCounts": [
+        1
+      ]
+    },
+    {
+      "voice": "Kiki",
+      "trials": 5,
+      "firstMs": 3927.0749999999534,
+      "totalMs": 3927.1399999998976,
+      "totalMinMs": 1749.9849999998696,
+      "totalMaxMs": 5296.764999999898,
+      "totalP95Ms": 5296.764999999898,
+      "durationSeconds": 5.94,
+      "rtf": 0.6611346801346629,
+      "chunkCounts": [
+        1
+      ]
+    },
+    {
+      "voice": "Leo",
+      "trials": 5,
+      "firstMs": 4411.675000000047,
+      "totalMs": 4411.745000000112,
+      "totalMinMs": 3468.964999999851,
+      "totalMaxMs": 5722.9199999999255,
+      "totalP95Ms": 5722.9199999999255,
+      "durationSeconds": 7.195,
+      "rtf": 0.6131681723419197,
+      "chunkCounts": [
+        1
+      ]
+    }
+  ],
+  "finishedAt": "2026-09-09T09:12:10.667Z",
+  "latencyGate": {
+    "targetTotalMs": 2000,
+    "allEightVoices": true,
+    "minimumTrialsPerVoice": 5,
+    "measuredFailures": 37,
+    "passed": false,
+    "scope": "Complete warmed PCM delivery only; cold start, playback and speech-quality acceptance are separate requirements."
+  },
+  "status": "complete"
+}

@@ -1,0 +1,99 @@
+{
+  "source": "all-voices-production.json",
+  "gatePassed": false,
+  "completedRequests": 39,
+  "timedOutRequests": 1,
+  "completedUnderTwoSeconds": 0,
+  "summaryScope": "Completed requests only. Bella timeout is reported separately, never replaced or discarded.",
+  "workerSha256": "ef23a54fdfca32d9ce595bb487de2b75c20b69d535c009e0f1d9896d5734b743",
+  "rows": [
+    {
+      "voice": "Bella",
+      "completedTrials": 4,
+      "attemptedTrials": 5,
+      "medianCompletedMs": 8794.064999982715,
+      "minCompletedMs": 8269.214999973774,
+      "maxCompletedMs": 10480.884999990463,
+      "audioSeconds": 7.7875,
+      "timeoutMs": 180000,
+      "earlierDeployedMedianMs": 8917.59999999404
+    },
+    {
+      "voice": "Jasper",
+      "completedTrials": 5,
+      "attemptedTrials": 5,
+      "medianCompletedMs": 6650.239999979734,
+      "minCompletedMs": 6469.435000002384,
+      "maxCompletedMs": 11142.360000014305,
+      "audioSeconds": 5.615,
+      "timeoutMs": null,
+      "earlierDeployedMedianMs": 6921.199999988079
+    },
+    {
+      "voice": "Luna",
+      "completedTrials": 5,
+      "attemptedTrials": 5,
+      "medianCompletedMs": 7148.384999990463,
+      "minCompletedMs": 6737.844999998808,
+      "maxCompletedMs": 7534.7249999940395,
+      "audioSeconds": 5.835,
+      "timeoutMs": null,
+      "earlierDeployedMedianMs": 6601.600000023842
+    },
+    {
+      "voice": "Bruno",
+      "completedTrials": 5,
+      "attemptedTrials": 5,
+      "medianCompletedMs": 7194.050000011921,
+      "minCompletedMs": 7101.810000002384,
+      "maxCompletedMs": 9554.129999995232,
+      "audioSeconds": 6.33,
+      "timeoutMs": null,
+      "earlierDeployedMedianMs": 7164.9000000059605
+    },
+    {
+      "voice": "Rosie",
+      "completedTrials": 5,
+      "attemptedTrials": 5,
+      "medianCompletedMs": 7867.424999982119,
+      "minCompletedMs": 7469.174999982119,
+      "maxCompletedMs": 10208.395000010729,
+      "audioSeconds": 7.28,
+      "timeoutMs": null,
+      "earlierDeployedMedianMs": 7746.5999999940395
+    },
+    {
+      "voice": "Hugo",
+      "completedTrials": 5,
+      "attemptedTrials": 5,
+      "medianCompletedMs": 6083.164999991655,
+      "minCompletedMs": 5831.840000003576,
+      "maxCompletedMs": 8450.229999989271,
+      "audioSeconds": 4.985,
+      "timeoutMs": null,
+      "earlierDeployedMedianMs": 6779.200000017881
+    },
+    {
+      "voice": "Kiki",
+      "completedTrials": 5,
+      "attemptedTrials": 5,
+      "medianCompletedMs": 6652.844999998808,
+      "minCompletedMs": 6380.799999982119,
+      "maxCompletedMs": 8266.819999992847,
+      "audioSeconds": 5.94,
+      "timeoutMs": null,
+      "earlierDeployedMedianMs": 7333.4000000059605
+    },
+    {
+      "voice": "Leo",
+      "completedTrials": 5,
+      "attemptedTrials": 5,
+      "medianCompletedMs": 8217.27500000596,
+      "minCompletedMs": 7877.574999988079,
+      "maxCompletedMs": 10306.034999996424,
+      "audioSeconds": 7.2,
+      "timeoutMs": null,
+      "earlierDeployedMedianMs": 8273.299999982119
+    }
+  ]
+}

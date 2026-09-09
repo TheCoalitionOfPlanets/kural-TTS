@@ -1,0 +1,44 @@
+{
+  "productionUrl": "http://127.0.0.1:4319",
+  "fallback": {
+    "title": "a page without isolation falls back to one thread and generates fresh speech",
+    "ok": true,
+    "results": [
+      {
+        "status": "passed",
+        "durationMs": 73133
+      }
+    ]
+  },
+  "ui": {
+    "title": "single-card demo renders and plays real browser speech",
+    "ok": true,
+    "results": [
+      {
+        "status": "passed",
+        "durationMs": 154221
+      }
+    ]
+  },
+  "testHarnessCorrection": "Scoped error-alert selectors to main; the initial UI run matched the Next.js route announcer before model initialization finished.",
+  "builds": {
+    "vercel": "passed",
+    "vinext": "passed"
+  },
+  "unitTests": {
+    "passed": 19,
+    "failed": 0
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 1,
+    "note": "Existing postcss.config.mjs anonymous default export warning."
+  },
+  "visualInspection": "Desktop and mobile screenshots inspected; layout intact.",
+  "quantizationQuality": "Selective candidate passes finite/non-silent checks only; no listening equivalence established. Convolution candidate rejected invalid audio.",
+  "typecheck": {
+    "status": "passed",
+    "command": "next typegen, then tsc --noEmit",
+    "note": "Refreshed generated route types after switching between vinext and Next.js builds."
+  }
+}

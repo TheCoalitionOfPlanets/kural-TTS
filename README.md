@@ -4,7 +4,7 @@
 
 Kural TTS is a browser-based text-to-speech application built on **KittenTTS Nano 0.8**. It combines local neural inference, phrase streaming, punctuation-preserving speech preparation, and interruptible Auto-play in a focused, responsive interface.
 
-The model runs on the visitor's device. A Python server, inference API key, and GPU are not required for the web application.
+By default the model runs on the visitor's device, with no Python server, inference API key or GPU required. An optional persistent native CPU service is implemented locally and selected with server-side configuration. Its two-second release gate has not passed; the public demo still uses browser inference.
 
 ![Kural TTS brand preview](voice-lab/public/og.png)
 
@@ -47,6 +47,8 @@ The first visit downloads approximately **60.05 MB of model and voice assets**, 
 
 Open the public [Kural TTS demo](https://kural-tts.vercel.app). For your own Vercel deployment, import this repository with `voice-lab` as the Root Directory; its `vercel.json` configures the build automatically. See the [Vercel deployment guide](voice-lab/README.md#deploy-on-vercel).
 
+This candidate disables automatic Vercel deployments from `main` while the latency gate is failing. Publishing these source changes does not update the live demo. Re-enable automatic deployment only after the agreed release checks pass.
+
 ### Build and run the production version locally
 
 From `voice-lab/`:
@@ -61,6 +63,8 @@ Use the URL printed by the server. Stop the development server first if both com
 `predev` and `prebuild` copy the ONNX runtime assets into `public/ort/` and bundle the speech worker into `public/engine/`. If worker code changes while the development server is already running, rebuild it with `node scripts/build-engine.mjs` and reload the page.
 
 ## Architecture
+
+The following table and flow describe default browser mode. With `KURAL_NATIVE_URL` configured on the frontend server, `GET /api/tts` selects a small server worker instead. Requests then pass through the same-origin proxy to a resident native CPU service and return complete float32 audio. See the [native service architecture and configuration](voice-lab/native/README.md).
 
 | Layer | Implementation | Responsibility |
 |---|---|---|
@@ -95,7 +99,7 @@ flowchart TD
 
 ### Model loading and inference
 
-1. The page starts `/engine/tts.worker.js` as soon as it mounts. Inference runs outside the interface's JavaScript thread.
+1. After `GET /api/tts` selects browser mode, the page starts `/engine/tts.worker.js`. Inference runs outside the interface's JavaScript thread.
 2. The worker checks Cache Storage, then downloads missing model and voice files concurrently with phonemizer preparation.
 3. It unpacks `voices.npz`, creates one ONNX session using `executionProviders: ['wasm']`, enables graph optimization, and uses **one inference thread**.
 4. A short `Ready.` inference warms the session before the interface reports readiness.
@@ -187,13 +191,76 @@ An executing WASM phrase may finish before the worker handles cancellation. Its 
 
 ## Network behavior and privacy
 
-The application fetches its page/runtime assets from the site and missing model/voice assets from Hugging Face, potentially through CDN redirects. These downloads do not contain the entered speech text or generated audio.
+In default browser mode, the application fetches its page/runtime assets from the site and missing model/voice assets from Hugging Face, potentially through CDN redirects. These downloads do not contain the entered speech text or generated audio.
 
-Speech requests use browser messaging. The application has **no TTS inference HTTP endpoint and no OpenAI, ElevenLabs, or hosted Kitten inference call**. Text and audio remain in browser memory for this pipeline; completed audio is downloaded only when the user chooses to save it.
+The page reads `GET /api/tts` to select its runtime. In browser mode, speech requests use browser messaging and text/audio remain on the device. In optional server mode, **entered text is sent to the site's `POST /api/tts` endpoint and forwarded to the configured native service**; complete audio returns over HTTP. Server mode requires connectivity and is labelled in the interface. Users can explicitly select on-device speech. Backend credentials remain server-side.
 
 The integration test disables networking after **Ready**, then generates new text and exports a real WAV. This demonstrates local synthesis after initialization. It does not guarantee that a fresh page, private-site sign-in, or missing application assets can load offline. File hosts still receive ordinary request metadata such as IP addresses.
 
 ## Measured results
+
+### Browser CPU latency work: local experiments, release gate not met
+
+The **9 September 2026** browser CPU optimization experiments did **not** achieve complete warmed audio generation below two seconds. The source and measurements are published for review; they have not been deployed as a sub-two-second release.
+
+The work adds isolation headers, configurable WASM threads with a one-thread fallback, per-stage timing, reproducible quantization experiments and a benchmark release gate. Screening covered one, two and four CPU threads, disabled thread-pool spinning, and two dynamic INT8 variants. The smaller selective INT8 model still missed the target; quantizing convolutions also caused invalid audio. The application retains the original FP32 model and one-thread default. No WebGPU was added.
+
+Final production-build verification attempted five requests per voice after warmup. **39 requests completed, all above two seconds; Bella's final request timed out at 180 seconds.** The table retains that failure. Medians use completed requests only. The earlier and local runs occurred at different times on the same laptop, so differences are not a controlled speedup measurement. Both use the exact sentence shown below, the pinned FP32 model, public 1x and one CPU thread.
+
+| Voice | Earlier deployed median (ms) | Local median, completed runs (ms) | Completed / attempted | Timeout |
+|---|---:|---:|---:|---|
+| Bella | 8,918 | 8,794 | 4 / 5 | 180 s |
+| Jasper | 6,921 | 6,650 | 5 / 5 | None |
+| Luna | 6,602 | 7,148 | 5 / 5 | None |
+| Bruno | 7,165 | 7,194 | 5 / 5 | None |
+| Rosie | 7,747 | 7,867 | 5 / 5 | None |
+| Hugo | 6,779 | 6,083 | 5 / 5 | None |
+| Kiki | 7,333 | 6,653 | 5 / 5 | None |
+| Leo | 8,273 | 8,217 | 5 / 5 | None |
+
+Read the [CPU experiment report and raw measurements](benchmark-results/cpu-latency-20260909/REPORT.md) for configurations, rejected candidates, timing variability and reproduction commands. These results do not establish a naturalness improvement or a reliable speedup. The deployed snapshot and its eight-voice measurements are recorded below.
+
+### Native CPU feasibility: local measurements, deployment pending
+
+An additional **9 September 2026** experiment ran the original Kural input and audio-shaping code with native ONNX Runtime CPU inference. **All 80 measured requests completed below two seconds locally**: ten requests per voice, eight native intra-op threads, one resident session, public 1x, the unchanged FP32 model, and the same sentence used in the browser table below. Browser/Node verification matched 120 input-tensor comparisons and 14 audio-shaping cases.
+
+| Voice | Previous browser median | Native local median | Native local maximum | Native under 2 s |
+| --- | ---: | ---: | ---: | ---: |
+| Bella | 8.794 s* | 1.583 s | 1.893 s | 10/10 |
+| Jasper | 6.650 s | 1.192 s | 1.430 s | 10/10 |
+| Luna | 7.148 s | 1.239 s | 1.392 s | 10/10 |
+| Bruno | 7.194 s | 1.334 s | 1.659 s | 10/10 |
+| Rosie | 7.867 s | 1.426 s | 1.711 s | 10/10 |
+| Hugo | 6.083 s | 1.101 s | 1.135 s | 10/10 |
+| Kiki | 6.653 s | 1.205 s | 1.250 s | 10/10 |
+| Leo | 8.217 s | 1.488 s | 1.546 s | 10/10 |
+
+*The previous browser Bella median uses four completed requests; its fifth request timed out at 180 seconds. Other browser voices completed five requests each. The runtimes were measured at different times and thread counts, so the comparison does not isolate a runtime-only speedup.*
+
+Native totals include text/phoneme preparation, local subprocess transport, inference, shaping and complete PCM assembly. They exclude startup/warmup, HTTP/internet transfer, codec encoding and playback. The slowest request left only **107 ms** under the target; **33/80** exceeded the proposed 1,300 ms inference budget. A 41-word passage took **4.623 s for Bella** and **3.406 s for Jasper** at the median.
+
+**These are historical local feasibility measurements.** The subsequent HTTP prototype did not sustain the two-second constraint; see the latest API results below. The prototype now includes a resident native service, Vercel-compatible proxy, server worker and explicit browser fallback. The public demo still uses browser WASM; no WebGPU was added and the prototype has not been deployed. Read the [full native feasibility report and raw trials](benchmark-results/native-cpu-feasibility-20260909/REPORT.md).
+
+### Native CPU API: implemented locally, release gate failed
+
+The optional native service, frontend proxy, server worker and explicit on-device fallback are implemented. **The repeat verification completed 40/40 requests, but only 3/40 were under two seconds.** The earlier API run managed 29/40 under two seconds and also failed; its maximum was 12.055 seconds. The variation means the faster first-run medians are not a sustained-latency guarantee.
+
+All voices use: **The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.** The API uses the unchanged FP32 model at public 1x, four native CPU threads with spinning disabled, a warmed resident session, five shuffled repetitions per voice and a production frontend on localhost. Total includes worker delivery, HTTP/proxy transport and full PCM decoding. Startup, playback/device latency, WAV export and the Auto-play delay are excluded.
+
+| Voice | Earlier browser median | API rerun median | API rerun maximum | API rerun under 2 s |
+| --- | ---: | ---: | ---: | ---: |
+| Bella | 8.794 s | 4.617 s | 5.023 s | 0/5 |
+| Jasper | 6.650 s | 3.791 s | 8.381 s | 0/5 |
+| Luna | 7.148 s | 3.560 s | 4.515 s | 0/5 |
+| Bruno | 7.194 s | 3.787 s | 4.435 s | 0/5 |
+| Rosie | 7.867 s | 3.609 s | 4.718 s | 0/5 |
+| Hugo | 6.083 s | 2.684 s | 3.619 s | 2/5 |
+| Kiki | 6.653 s | 3.927 s | 5.297 s | 1/5 |
+| Leo | 8.217 s | 4.412 s | 5.723 s | 0/5 |
+
+The browser comparison is a historical one-thread run on the same machine; Bella completed 4/5 browser requests and timed out on the fifth. Measurements occurred at different times and thread counts, so this is not a controlled runtime speedup percentage. Localhost also excludes the real internet path.
+
+The first run's slowest request spent 11.73 of 12.05 seconds in inference, with only 0.1 ms queue wait. This points to native execution as the dominant measured bottleneck. Input parity and valid audio passed; listening quality and target-host performance remain unverified. **The source and results are published for review; deployment remains blocked by the failed latency gate.** See the [full API report, concurrency results and retained evidence](benchmark-results/native-api-20260909/REPORT.md), or [run the service locally](voice-lab/native/README.md).
 
 The following are recorded engineering observations from **8–9 September 2026**, not guarantees for every device or the current Auto-play interaction. The native and browser experiments use different runtimes and workloads and should not be presented as a single direct competition.
 
@@ -228,7 +295,7 @@ To repeat against the public deployment, run from `voice-lab/` after installing 
 
 ```powershell
 npx playwright install chromium
-node scripts/benchmark-voices.mjs --url https://kural-tts.vercel.app --repeats 5 --output test-results/voices
+node scripts/benchmark-voices.mjs --url https://kural-tts.vercel.app --repeats 5 --output outputs/benchmarks/voices
 ```
 
 Use `--url http://localhost:3000` to measure a running local version instead. A later deployment may contain a different worker; the script records its SHA-256 in `benchmark.json`. Keep the browser and device conditions comparable and inspect all trials rather than selecting the fastest run.
@@ -286,6 +353,7 @@ From `voice-lab/`:
 
 ```powershell
 npm test
+npx next typegen
 npx tsc --noEmit
 npm run lint
 npm run build
@@ -307,7 +375,7 @@ The Auto-play implementation was validated with **17 unit tests**, a real-model 
 
 ### Optional native Python benchmark
 
-Python is needed only for the native library and baseline benchmark. Python 3.12 was used for the recorded run. From the repository root on Windows:
+Python is needed for the native library, baseline benchmark and optional native service; default browser mode does not require it. Python 3.12 was used for the recorded run. From the repository root on Windows:
 
 ```powershell
 python -m venv .venv
@@ -365,7 +433,7 @@ Use this sequence for a technical walkthrough:
 - CPU inference time and first-load memory requirements vary by device. Streaming can have gaps when generation falls behind playback.
 - Auto-play regenerates the full text after a typing pause; incremental append-only speech is future work.
 - Stronger claims about emotion and human realism require controlled listening evidence. More expressive models or training would be separate model-development work.
-- Quantization, multithreading, and adaptive phrase sizing are candidates for measured experiments, not completed optimizations in this release.
+- Quantization and CPU-thread experiments have not produced a candidate that passes the release gate. The optional native API likewise needs stable inference, host/network measurements and concurrent-load validation before deployment.
 
 ## Attribution and license
 
