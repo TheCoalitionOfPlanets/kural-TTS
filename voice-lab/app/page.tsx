@@ -1,16 +1,19 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Check, Copy, Download, LoaderCircle, Moon, Play, Square, Sun } from 'lucide-react';
+import { Check, Copy, Download, LoaderCircle, Moon, Play, Radio, Square, Sun } from 'lucide-react';
 import { wav } from '../lib/audio';
 import { planText } from '../lib/text';
+import { LIVE_PARAGRAPH, LIVE_WORD_INTERVAL, LiveTextQueue } from '../lib/live-stream';
 import type { SpeechConfiguration, WorkerReply } from '../lib/types';
 
 const INITIAL_TEXT='When I arrived at the station, the platform was unusually quiet and the little coffee shop beside the entrance had already closed for the evening. I checked my ticket and looked at the clock. Had I missed the train?';
 const VOICES=[['Bella','Bella · Female'],['Jasper','Jasper · Male'],['Luna','Luna · Female'],['Bruno','Bruno · Male'],['Rosie','Rosie · Female'],['Hugo','Hugo · Male'],['Kiki','Kiki · Female'],['Leo','Leo · Male']];
 type Clip={key:string;pcm:Float32Array;url:string;rate:number};
 type SpeechInput={text:string;voice:string;speed:number;sampleRate:number};
+type LiveSession={id:string;queue:LiveTextQueue;voice:string;speed:number;pieces:Float32Array[];playback:Float32Array[];bufferedSamples:number;playbackStarted:boolean;timer:ReturnType<typeof setTimeout>|null};
 const AUTO_PLAY_DELAY=700;
+const LIVE_BUFFER_SAMPLES=24000*3;
 let sessionTheme:boolean|undefined;
 function readTheme(){
   if(sessionTheme!==undefined)return sessionTheme;
@@ -50,6 +53,10 @@ export default function Home(){
   const [serverMode,setServerMode]=useState(false);
   const [forceBrowser,setForceBrowser]=useState(false);
   const [autoPlay,setAutoPlay]=useState(false);
+  const [liveStreaming,setLiveStreaming]=useState(false);
+  const [liveTyping,setLiveTyping]=useState(false);
+  const live=useRef<LiveSession|null>(null);
+  const textArea=useRef<HTMLTextAreaElement|null>(null);
   const [autoRequest,setAutoRequest]=useState<SpeechInput|null>(null);
   const pendingAuto=useRef<SpeechInput|null>(null);
   const engine=useRef<Worker|null>(null);
@@ -72,7 +79,7 @@ export default function Home(){
 
   const finishIfDone=useCallback(()=>{
     if(!generating.current&&pendingSources.current===0){
-      active.current=false;setPhase('idle');
+      active.current=false;setPhase('idle');setLiveStreaming(false);
     }
   },[]);
   const queueAudio=useCallback((pcm:Float32Array,jobId:string)=>{
@@ -85,6 +92,9 @@ export default function Home(){
     source.start(at);setPhase('playing');
   },[finishIfDone]);
   const stop=useCallback(()=>{
+    const stream=live.current;live.current=null;
+    if(stream){if(stream.timer!==null)clearTimeout(stream.timer);stream.queue.cancel();}
+    setLiveStreaming(false);setLiveTyping(false);
     const previousJob=job.current;job.current='';generating.current=false;active.current=false;pendingSources.current=0;scheduledUntil.current=0;
     for(const source of sources.current){try{source.stop();}catch{/* A source may already have ended. */}source.disconnect();}sources.current.clear();
     if(previousJob)engine.current?.postMessage({type:'cancel',job:previousJob});
@@ -96,6 +106,35 @@ export default function Home(){
     }
     return player.current;
   },[]);
+  const saveClip=useCallback(async(pcm:Float32Array,id:string)=>{
+    try{
+      const rate=outputRate.current,key=outputKey.current;
+      const url=await audioFile(pcm,rate);
+      if(job.current!==id){URL.revokeObjectURL(url);return;}
+      objectUrls.current.forEach(URL.revokeObjectURL);objectUrls.current=[url];
+      setClip({key,pcm,url,rate});
+    }catch{if(job.current===id)setError('Audio played, but the download could not be prepared. Try the native sample rate.');}
+    if(job.current===id)finishIfDone();
+  },[finishIfDone]);
+  const flushLiveAudio=useCallback((stream:LiveSession)=>{
+    stream.playbackStarted=true;
+    for(const pcm of stream.playback)queueAudio(pcm,stream.id);
+    stream.playback=[];
+  },[queueAudio]);
+  const pumpLive=useCallback(()=>{
+    const stream=live.current;
+    if(!stream||job.current!==stream.id)return;
+    const phrase=stream.queue.takePhrase();
+    if(phrase!==null){
+      engine.current?.postMessage({type:'generate',job:stream.id,text:phrase,voice:stream.voice,speed:stream.speed});
+    }else if(stream.queue.done){
+      if(!stream.playbackStarted)flushLiveAudio(stream);
+      live.current=null;generating.current=false;
+      const pcm=new Float32Array(stream.pieces.reduce((sum,piece)=>sum+piece.length,0));
+      let offset=0;for(const piece of stream.pieces){pcm.set(piece,offset);offset+=piece.length;}
+      void saveClip(pcm,stream.id);
+    }
+  },[saveClip,flushLiveAudio]);
   useEffect(()=>{
     const controller=new AbortController();let instance:Worker|undefined;
     void(async()=>{
@@ -120,27 +159,38 @@ export default function Home(){
         stop();requestAuto(null);setError(data.message);
         if(!data.job){readyRef.current=false;setReady(false);}
       }
-      if(data.type==='chunk'&&data.job===job.current)queueAudio(data.chunk,data.job);
+      if(data.type==='chunk'&&data.job===job.current){
+        const stream=live.current;
+        if(stream?.id===data.job&&!stream.playbackStarted){
+          stream.playback.push(data.chunk);stream.bufferedSamples+=data.chunk.length;
+          if(stream.bufferedSamples>=LIVE_BUFFER_SAMPLES)flushLiveAudio(stream);
+        }else queueAudio(data.chunk,data.job);
+      }
       if(data.type==='complete'&&data.job===job.current){
-        generating.current=false;
-        try{
-          const url=await audioFile(data.pcm,outputRate.current);
-          if(data.job!==job.current){URL.revokeObjectURL(url);return;}
-          objectUrls.current.forEach(URL.revokeObjectURL);objectUrls.current=[url];
-          setClip({key:outputKey.current,pcm:data.pcm,url,rate:outputRate.current});
-        }catch{if(data.job===job.current)setError('Audio played, but the download could not be prepared. Try the native sample rate.');}
-        if(data.job!==job.current)return;
-        finishIfDone();
+        const stream=live.current;
+        if(stream?.id===data.job){
+          stream.pieces.push(data.pcm);stream.queue.completePhrase();pumpLive();
+        }else{
+          generating.current=false;await saveClip(data.pcm,data.job);
+        }
       }
     };
     instance.onerror=()=>{stop();requestAuto(null);readyRef.current=false;setReady(false);setError('The voice could not load. Please retry in a current Chrome or Edge browser.');};
     instance.postMessage({type:'load',info:configuration.info});
     })().catch(error=>{if(controller.signal.aborted)return;readyRef.current=false;setReady(false);setError(error instanceof Error?error.message:'The speech engine could not load. Please retry.');});
     return()=>{controller.abort();instance?.terminate();engine.current=null;readyRef.current=false;};
-  },[engineVersion,forceBrowser,finishIfDone,queueAudio,requestAuto,stop]);
+  },[engineVersion,forceBrowser,flushLiveAudio,pumpLive,queueAudio,requestAuto,saveClip,stop]);
   useEffect(()=>{
-    return()=>{objectUrls.current.forEach(URL.revokeObjectURL);void player.current?.close();if(copyTimer.current)clearTimeout(copyTimer.current);};
+    return()=>{
+      const stream=live.current;live.current=null;
+      if(stream){if(stream.timer!==null)clearTimeout(stream.timer);stream.queue.cancel();}
+      objectUrls.current.forEach(URL.revokeObjectURL);void player.current?.close();if(copyTimer.current)clearTimeout(copyTimer.current);
+    };
   },[]);
+  useEffect(()=>{
+    if(liveStreaming&&textArea.current)textArea.current.scrollTop=textArea.current.scrollHeight;
+    if(liveStreaming)pumpLive();
+  },[text,liveStreaming,pumpLive]);
 
   function toggleTheme(){
     const next=!dark;sessionTheme=next;
@@ -184,6 +234,26 @@ export default function Home(){
     if(active.current){stop();return;}
     void startSpeech({text,voice,speed,sampleRate});
   }
+  async function startLive(){
+    if(liveStreaming){stop();return;}
+    if(!readyRef.current||active.current)return;
+    requestAuto(null);setAutoPlay(false);stop();setClip(null);setError('');setText('');
+    const id=crypto.randomUUID();job.current=id;active.current=true;generating.current=true;
+    outputRate.current=sampleRate;outputKey.current=JSON.stringify([LIVE_PARAGRAPH,voice,speed]);
+    const stream:LiveSession={id,queue:new LiveTextQueue(LIVE_PARAGRAPH),voice,speed,pieces:[],playback:[],bufferedSamples:0,playbackStarted:false,timer:null};
+    live.current=stream;setLiveStreaming(true);setLiveTyping(true);setPhase('generating');
+    try{
+      await getPlayer(sampleRate).resume();
+      if(live.current!==stream)return;
+      const tick=()=>{
+        if(live.current!==stream||job.current!==id)return;
+        if(!stream.queue.backlogged){stream.queue.appendWord();setText(stream.queue.text);}
+        if(!stream.queue.typingDone)stream.timer=setTimeout(tick,LIVE_WORD_INTERVAL);
+        else{stream.timer=null;setLiveTyping(false);}
+      };
+      tick();
+    }catch(e){if(job.current!==id)return;stop();setError(e instanceof Error?e.message:'Live streaming could not start. Please try again.');}
+  }
   function editText(value:string,isComposing=false){
     setText(value);setError('');
     if(autoPlay){stop();requestAuto(!isComposing&&value.trim()?{text:value,voice,speed,sampleRate}:null);}
@@ -211,10 +281,10 @@ export default function Home(){
       <button className="theme-button" onClick={toggleTheme} aria-label={dark?'Switch to light mode':'Switch to dark mode'} title={dark?'Switch to light mode':'Switch to dark mode'}>{dark?<Sun size={20}/>:<Moon size={20}/>}</button>
     </div></header>
     <main className="demo-main"><section className="speech-card" aria-label="Text to speech">
-      <div className="text-input"><label className="input-label" htmlFor="speech-text">Text to speak</label><textarea id="speech-text" value={text} onChange={e=>editText(e.target.value,composing.current)} onCompositionStart={()=>{composing.current=true;if(autoPlay){requestAuto(null);stop();}}} onCompositionEnd={e=>{composing.current=false;editText(e.currentTarget.value);}} disabled={busy&&!autoPlay} maxLength={1500} spellCheck={false} placeholder="Write something you’d like to hear…"/><button className={'copy-button'+(copied?' copied':'')} onClick={()=>void copyText()} aria-label={copied?'Text copied':'Copy text'} title={copied?'Copied!':'Copy text'}>{copied?<Check size={18}/>:<Copy size={18}/>}</button></div>
-      <div className="text-meta"><button className="auto-play-toggle" type="button" role="switch" aria-checked={autoPlay} aria-label="Auto-play while typing" title="Speak the text after a short typing pause" onClick={toggleAutoPlay}><span className="toggle-track" aria-hidden="true"><span/></span>Auto-play</button><div className="text-counts"><span>Words: <b data-testid="word-count">{words}</b></span><span>Characters: <b data-testid="character-count">{text.length}</b></span></div></div>
+      <div className="text-input"><label className="input-label" htmlFor="speech-text">Text to speak</label><textarea ref={textArea} id="speech-text" value={text} onChange={e=>editText(e.target.value,composing.current)} onCompositionStart={()=>{composing.current=true;if(autoPlay){requestAuto(null);stop();}}} onCompositionEnd={e=>{composing.current=false;editText(e.currentTarget.value);}} disabled={busy&&!autoPlay&&!liveStreaming} readOnly={liveStreaming} maxLength={1500} spellCheck={false} placeholder="Write something you’d like to hear…"/><button className={'copy-button'+(copied?' copied':'')} onClick={()=>void copyText()} aria-label={copied?'Text copied':'Copy text'} title={copied?'Copied!':'Copy text'}>{copied?<Check size={18}/>:<Copy size={18}/>}</button><button type="button" className="live-stream-button" disabled={!ready||(busy&&!liveStreaming)} aria-pressed={liveStreaming} title={liveStreaming?'Stop typing and streaming speech':'Type a sample paragraph word by word and speak it as it arrives'} onClick={()=>void startLive()}>{liveStreaming?<Square size={14}/>:<Radio size={15}/>}<span>{liveStreaming?'Stop streaming':'Live Streaming'}</span></button></div>
+      <div className="text-meta"><button className="auto-play-toggle" type="button" role="switch" aria-checked={autoPlay} aria-label="Auto-play while typing" disabled={liveStreaming} title="Speak the text after a short typing pause" onClick={toggleAutoPlay}><span className="toggle-track" aria-hidden="true"><span/></span>Auto-play</button><div className="text-counts"><span>Words: <b data-testid="word-count">{words}</b></span><span>Characters: <b data-testid="character-count">{text.length}</b></span></div></div>
       <div className="voice-controls"><div className="control-group"><label htmlFor="voice">Voice:</label><select id="voice" value={voice} disabled={busy} onChange={e=>changeVoice(e.target.value)}>{VOICES.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></div><div className="control-group speed-control"><label htmlFor="speed">Speed:</label><input id="speed" type="range" min="0.5" max="2" step="0.1" value={speed} disabled={busy} onChange={e=>changeSpeed(Number(e.target.value))} aria-valuetext={speed+' times normal speed'}/><output htmlFor="speed">{speed}x</output></div><div className="control-group"><label htmlFor="sample-rate">Sample Rate:</label><select id="sample-rate" value={sampleRate} disabled={busy} onChange={e=>changeSampleRate(Number(e.target.value))}><option value={24000}>24 kHz (Native)</option><option value={44100}>44.1 kHz</option><option value={48000}>48 kHz</option></select></div></div>
-      <div className="actions"><button className="play-button" onClick={play} disabled={!ready} aria-label={busy?'Stop playback':ready?'Play':'Loading model'}>{busy?<Square size={19}/>:!ready?<LoaderCircle className="spinner" size={20}/>:<Play size={21}/>}<span>{busy?'Stop':ready?'Play':'Loading…'}</span></button><button className="download-button" disabled={!canDownload} onClick={()=>{if(!clip||!canDownload)return;const anchor=document.createElement('a');anchor.href=clip.url;anchor.download='kural-'+voice.toLowerCase()+'.wav';anchor.click();}}><Download size={19}/>Download Audio</button><span className={ready&&!busy&&!autoRequest?'sr-only':'playback-status'} role="status" data-testid="engine-status">{!ready?`${loading} ${progress}%`:phase==='generating'?'Preparing your audio…':phase==='playing'?'Playing…':autoRequest?'Waiting for a typing pause…':'Ready'}</span></div>
+      <div className="actions"><button className="play-button" onClick={play} disabled={!ready} aria-label={busy?'Stop playback':ready?'Play':'Loading model'}>{busy?<Square size={19}/>:!ready?<LoaderCircle className="spinner" size={20}/>:<Play size={21}/>}<span>{busy?'Stop':ready?'Play':'Loading…'}</span></button><button className="download-button" disabled={!canDownload} onClick={()=>{if(!clip||!canDownload)return;const anchor=document.createElement('a');anchor.href=clip.url;anchor.download='kural-'+voice.toLowerCase()+'.wav';anchor.click();}}><Download size={19}/>Download Audio</button><span className={ready&&!busy&&!autoRequest?'sr-only':'playback-status'} role="status" data-testid="engine-status">{!ready?`${loading} ${progress}%`:liveStreaming?(liveTyping?(phase==='generating'?'Typing and preparing audio…':'Typing and streaming…'):'Finishing the streamed audio…'):phase==='generating'?'Preparing your audio…':phase==='playing'?'Playing…':autoRequest?'Waiting for a typing pause…':'Ready'}</span></div>
       {serverMode&&<p className="service-note">Speech is generated on the server and requires an internet connection. <button type="button" onClick={()=>{setForceBrowser(true);retry();}}>Use on-device speech</button></p>}
       {error&&<p className="error-message" role="alert">{error}{!ready&&<button onClick={retry}>Retry</button>}</p>}
     </section></main>

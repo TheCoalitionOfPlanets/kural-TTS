@@ -18,6 +18,7 @@ By default the model runs on the visitor's device, with no Python server, infere
 - **Automatic model loading:** assets load when the page opens and are cached where browser storage is available.
 - **Phrase streaming:** playback begins when the first processed phrase is available, while later phrases are generated.
 - **Auto-play while typing:** an optional 700 ms typing-pause trigger with cancellation and only the newest pending request retained.
+- **Live Streaming demo:** a button inside the text box types a sample paragraph word by word and queues each completed sentence for speech without restarting earlier audio.
 - **Eight pretrained voices:** Bella, Jasper, Luna, Bruno, Rosie, Hugo, Kiki, and Leo.
 - **Speaking controls:** faster **1.2x default for all eight voices**, adjustable from 0.5x–2x, Stop, replay, and WAV download.
 - **Natural speech preparation:** English text normalization, preserved punctuation and contractions, contextual phrase boundaries, and deliberate pauses.
@@ -198,6 +199,16 @@ Auto-play is off at the start of each visit. Enabling it prepares a reusable aud
 5. Stop, clearing the text, or disabling Auto-play cancels the relevant work while keeping the worker and model session loaded.
 
 An executing WASM phrase may finish before the worker handles cancellation. Its stale audio is discarded. Auto-play currently regenerates the latest full text; it does not speak only newly appended words. The 700 ms setting is a trigger delay, not a guarantee of audible speech within 700 ms.
+
+## Live Streaming demo
+
+Select **Live Streaming** inside the text box after the engine is ready. It replaces the current text with a built-in sample paragraph, revealing a word every **200 ms** while the speech queue has room. Typing pauses at a sentence boundary when three sentences are outstanding and resumes as synthesis catches up. Each completed sentence is submitted once to the already loaded speech worker. Incoming words continue appearing while inference and playback run. The selected voice, speed and sample rate apply to the whole stream.
+
+Live Streaming has its own ordered sentence queue. It permits one synthesis request at a time and retains later sentences when inference falls behind typing. It does not send the growing paragraph repeatedly through Auto-play's replacement queue. All sentence requests share one playback-session identity, so subsequent words do not cancel scheduled audio. Finished sentence PCM is joined in order for **Download Audio** and cached replay.
+
+**Stop streaming** or the main **Stop** button cancels typing, discards queued sentences and stops playback. Text already typed stays visible. The text box is read-only during the stream; voice controls are locked, and Auto-play is switched off to prevent conflicting requests. Once playback finishes or is stopped, the controls are available again.
+
+This is a demonstration of incoming text using a built-in paragraph, not an LLM connection or a microphone stream. Playback starts after at least **three seconds of generated audio** have accumulated, or after synthesis finishes if the entire output is shorter. This initial buffer trades some startup delay for smoother sentence handoffs while typing and inference continue. Subsequent audio is scheduled consecutively when ready. A slow device can still have gaps while waiting for the next sentence; this feature does not establish gap-free playback or change the recorded inference latency limits.
 
 ## Network behavior and privacy
 

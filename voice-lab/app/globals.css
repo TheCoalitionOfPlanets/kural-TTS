@@ -65,18 +65,19 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   padding: 34px; border: 1px solid #e9e7df; border-radius: 22px;
   background: var(--surface); box-shadow: var(--shadow);
 }
-.text-input { position: relative; }
+.text-input { position: relative; padding: 49px 0; border: 1px solid #dedfd5; border-radius: 13px; background: var(--field); transition: border-color .2s, box-shadow .2s; }
+.text-input:focus-within { border-color: #b8b29d; box-shadow: 0 0 0 3px #a9916810; }
 .input-label {
   position: absolute; left: 25px; top: 21px; z-index: 1; cursor: text;
   color: #828477; font-size: 10px; font-weight: 550; letter-spacing: 1.45px; text-transform: uppercase;
 }
 .text-input textarea {
-  display: block; width: 100%; min-height: 245px; height: 245px; max-height: 460px; resize: vertical;
-  border: 1px solid #dedfd5; border-radius: 13px; padding: 58px 25px 26px;
-  background: var(--field); color: var(--ink); font-size: 19px; line-height: 1.85; letter-spacing: -.25px;
+  display: block; width: 100%; min-height: 145px; height: 145px; max-height: 360px; resize: vertical;
+  border: 0; border-radius: 0; padding: 8px 25px 16px;
+  background: transparent; color: var(--ink); font-size: 19px; line-height: 1.85; letter-spacing: -.25px;
   outline: none; transition: border-color .2s, box-shadow .2s;
 }
-.text-input textarea:focus { border-color: #b8b29d; box-shadow: 0 0 0 3px #a9916810; }
+.text-input textarea:focus { box-shadow: none; }
 .text-input textarea::placeholder { color: #959b8d; }
 .text-input textarea:disabled { opacity: .75; cursor: default; }
 .copy-button {
@@ -87,6 +88,14 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 .copy-button:hover { color: var(--accent); background: var(--accent-soft); }
 .copy-button.copied { color: #32734f; }
+.live-stream-button {
+  position: absolute; bottom: 14px; right: 15px; min-height: 33px;
+  display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px;
+  border: 1px solid var(--line); border-radius: 7px; background: var(--surface);
+  color: var(--ink); font-size: 11px; font-weight: 500;
+}
+.live-stream-button:hover:not(:disabled), .live-stream-button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.live-stream-button:disabled, .auto-play-toggle:disabled { opacity: .5; }
 .text-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; margin: 12px 1px 24px; }
 .auto-play-toggle { display: inline-flex; align-items: center; gap: 9px; min-height: 36px; padding: 4px 0; border: 0; border-radius: 4px; background: transparent; color: var(--muted); font-size: 11px; }
 .auto-play-toggle:hover, .auto-play-toggle[aria-checked="true"] { color: var(--ink); }
@@ -163,8 +172,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .dark .theme-button { color: #b7c2ac; background: #35402c; border-color: #48563d; }
 .dark .theme-button:hover { background: #424e36; }
 .dark .speech-card { border-color: #3b49344d; }
-.dark .text-input textarea { border-color: #47553d; }
-.dark .text-input textarea:focus { border-color: #80956c; box-shadow: 0 0 0 3px #9bb0830a; }
+.dark .text-input { border-color: #47553d; }
+.dark .text-input:focus-within { border-color: #80956c; box-shadow: 0 0 0 3px #9bb0830a; }
 .dark .copy-button { color: #9bab8b; }
 .dark .copy-button.copied { color: #a2c794; }
 .dark .toggle-track { background: #536149; }
@@ -199,7 +208,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .demo-main { margin: 0 16px; padding: 27px 0 50px; }
   .speech-card { padding: 20px; border-radius: 17px; }
   .input-label { left: 17px; top: 18px; font-size: 9px; }
-  .text-input textarea { min-height: 270px; height: 270px; padding: 50px 17px 20px; font-size: 16px; line-height: 1.85; }
+  .text-input { padding: 44px 0 49px; }
+  .text-input textarea { min-height: 175px; height: 175px; padding: 4px 17px 16px; font-size: 16px; line-height: 1.85; }
   .copy-button { top: 10px; right: 9px; }
   .text-meta { margin: 10px 0 20px; gap: 4px 12px; }
   .text-counts { gap: 14px; font-size: 10px; }
