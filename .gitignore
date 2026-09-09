@@ -248,6 +248,7 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Kural browser application and local tooling
+.vercel/
 node_modules/
 *.tsbuildinfo
 .env*
@@ -257,3 +258,4 @@ kitten_benchmark_*/
 
 # Keep the reviewed baseline listening samples with their published report.
 !benchmark-results/nano-cpu-20260908-112635/audio/*.wav
+!benchmark-results/webgpu-20260909/paired/*.wav

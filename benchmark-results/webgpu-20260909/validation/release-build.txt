@@ -1,0 +1,50 @@
+
+> kitten-voice-lab@0.1.0 build:vercel
+> npm run prebuild && next build --webpack
+
+
+> kitten-voice-lab@0.1.0 prebuild
+> node scripts/copy-runtime.mjs && node scripts/build-engine.mjs
+
+Copied ONNX browser runtime.
+npm.cmd : 
+At line:2 char:1
++ npm.cmd run build:vercel *> ../benchmark-results/webgpu-20260909/vali ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  public\engine\tts.worker.js  1.4mb
+
+Done in 190ms
+
+  public\engine\webgpu.worker.js  1.4mb
+
+Done in 205ms
+
+  public\engine\native.worker.js  3.7kb
+
+Done in 51ms
+▲ Next.js 16.3.4 (webpack)
+- Environments: .env.local
+✓ Running next.config.ts took 20ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1724ms
+  Running TypeScript ...
+  Finished TypeScript in 2.2s ...
+  Collecting page data using 5 workers ...
+  Generating static pages using 5 workers (0/3) ...
+✓ Generating static pages using 5 workers (3/3) in 542ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+└ ƒ /api/tts
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

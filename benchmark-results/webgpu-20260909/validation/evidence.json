@@ -1,0 +1,29 @@
+{
+  "benchmarkStatus": "complete",
+  "measuredRequests": 92,
+  "validRequests": 92,
+  "wholeSessionFallbacks": 0,
+  "gpuSentenceUnderTwoSeconds": 40,
+  "recoveryChecks": [
+    {
+      "name": "WebGPU unavailable falls back and generates real audio",
+      "passed": true
+    },
+    {
+      "name": "Strict GPU mode rejects missing GPU",
+      "passed": true
+    },
+    {
+      "name": "GPU device creation failure falls back",
+      "passed": true
+    },
+    {
+      "name": "GPU device loss recovers on CPU",
+      "passed": true
+    }
+  ],
+  "artifactMatches": {
+    "tts": true,
+    "webgpu": true
+  }
+}

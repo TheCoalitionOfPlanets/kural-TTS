@@ -1,0 +1,135 @@
+{
+  "startedAt": "2026-09-09T11:19:48.540Z",
+  "status": "failed",
+  "mode": "checks",
+  "repeats": 5,
+  "profile": false,
+  "speed": 1.2,
+  "environment": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+    "logicalProcessors": 12,
+    "totalMemoryBytes": 16786800640,
+    "os": "10.0.26200",
+    "node": "v24.19.0",
+    "browser": "152.0.7977.83",
+    "browserPage": {
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/152.0.0.0 Safari/537.36",
+      "isolated": true,
+      "hardwareConcurrency": 12
+    }
+  },
+  "modelFiles": [
+    {
+      "name": "kitten_tts_nano_v0_8.onnx",
+      "sha256": "320564d2615f235de972ca27a7f39551c94185cfa24ca85b07a29084135f1e5e",
+      "bytes": 56767095
+    },
+    {
+      "name": "voices.npz",
+      "sha256": "8aa7cee235abb0739cb51e6559685f65a4dacd95568833d05699b1633f519b3f",
+      "bytes": 3278902
+    }
+  ],
+  "workers": {
+    "tts": "195f1cec46859d3d0a7f94099291a3deb1f668ef5818f60e21f1ff3a737a887a",
+    "webgpu": "b103980eea987c2dffa8ae611f1989482d4fa201fc008dd220c845ce21cca80b"
+  },
+  "engines": {
+    "gpu": {
+      "model": "KittenML/kitten-tts-nano-0.8",
+      "revision": "7a1db645b1f3ab9420761d87428e042b9cec3f26",
+      "provider": "WebAssembly CPU",
+      "requestedProvider": "webgpu",
+      "threads": 1,
+      "sampleRate": 24000,
+      "loadMs": 6905,
+      "cached": false,
+      "warmed": true,
+      "isolated": true,
+      "fallbackReason": "WebGPU is unavailable in this browser."
+    }
+  },
+  "warmups": [],
+  "trials": [],
+  "checks": [
+    {
+      "name": "WebGPU unavailable falls back and generates real audio",
+      "passed": true,
+      "info": {
+        "model": "KittenML/kitten-tts-nano-0.8",
+        "revision": "7a1db645b1f3ab9420761d87428e042b9cec3f26",
+        "provider": "WebAssembly CPU",
+        "requestedProvider": "webgpu",
+        "threads": 1,
+        "sampleRate": 24000,
+        "loadMs": 6905,
+        "cached": false,
+        "warmed": true,
+        "isolated": true,
+        "fallbackReason": "WebGPU is unavailable in this browser."
+      },
+      "sample": {
+        "provider": "gpu",
+        "voice": "Jasper",
+        "firstMs": 1635.195000000298,
+        "totalMs": 4378.320000000298,
+        "actualProvider": "WebAssembly CPU",
+        "backendChanges": [],
+        "chunkCount": 2,
+        "samples": 81840,
+        "durationSeconds": 3.41,
+        "rtf": 1.2839648093842517,
+        "peak": 0.7961831092834473,
+        "rms": 0.08554978579867648,
+        "nonFinite": 0,
+        "valid": true,
+        "timings": {
+          "planMs": 2.0850000008940697,
+          "phonemizeMs": 54.225000001490116,
+          "tensorMs": 0.28999999910593033,
+          "inferenceMs": 4281.3499999996275,
+          "shapeMs": 5.910000000149012,
+          "assemblyMs": 0.2599999997764826
+        }
+      }
+    },
+    {
+      "name": "Strict GPU mode rejects missing GPU",
+      "passed": true,
+      "error": "page.evaluate: Error: WebGPU is unavailable in this browser.\n    at worker.onmessage (eval at evaluate (:311:30), <anonymous>:15:214)"
+    }
+  ],
+  "console": [],
+  "methodology": {
+    "firstMs": "postMessage to first shaped PCM received; not audible onset",
+    "totalMs": "postMessage to complete PCM received, including CPU/GPU readback and shaping",
+    "order": "Seeded voice shuffle per round; adjacent CPU/GPU pairs alternate order",
+    "concurrency": "Two resident sessions, exactly one inference request at a time",
+    "startup": "Fresh browser context; local hash-verified model responses; includes compilation and built-in warmup, excludes internet download latency",
+    "excluded": [
+      "Model startup",
+      "Per-voice warmups",
+      "Playback",
+      "WAV encoding",
+      "Validation and audio capture after completion"
+    ],
+    "precision": "Original FP32 model; no quantization or retraining",
+    "fallback": "Disabled for every GPU benchmark request; failures remain failures",
+    "limitations": [
+      "One device",
+      "Other system activity not controlled",
+      "No perceptual speech-quality score",
+      "No GPU memory measurement"
+    ]
+  },
+  "active": {
+    "stage": "load",
+    "provider": "gpu",
+    "options": {
+      "failDevice": true,
+      "allowFallback": true
+    }
+  },
+  "error": "page.evaluate: Error: Load timeout: gpu\n    at eval (eval at evaluate (:311:30), <anonymous>:13:63)\n    at load (D:\\KittenTTS\\voice-lab\\scripts\\benchmark-webgpu.mjs:48:29)\n    at async file:///D:/KittenTTS/voice-lab/scripts/benchmark-webgpu.mjs:94:24",
+  "finishedAt": "2026-09-09T11:24:03.243Z"
+}

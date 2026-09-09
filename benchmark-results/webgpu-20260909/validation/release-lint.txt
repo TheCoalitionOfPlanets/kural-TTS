@@ -1,0 +1,10 @@
+
+> kitten-voice-lab@0.1.0 lint
+> eslint . --ignore-pattern dist --ignore-pattern .next --ignore-pattern public/ort --ignore-pattern public/engine
+
+
+D:\KittenTTS\voice-lab\postcss.config.mjs
+  1:1  warning  Assign object to a variable before exporting as module default  import/no-anonymous-default-export
+
+✖ 1 problem (0 errors, 1 warning)
+

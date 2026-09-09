@@ -1,0 +1,46 @@
+
+> kitten-voice-lab@0.1.0 pretest
+> node scripts/build-native.mjs
+
+
+> kitten-voice-lab@0.1.0 test
+> node --test tests/*.test.mjs
+
+✔ rapid edits run only the active and latest jobs, and suppress obsolete output (3.5978ms)
+✔ turning auto-play off cancels queued speech and stale cancellation cannot stop a newer job (0.5123ms)
+✔ obsolete inference errors are hidden, current errors are reported, and the queue recovers (0.6466ms)
+✔ streaming never submits unseen words and retains every sentence under slow inference (1.4934ms)
+✔ fast inference waits for the next complete sentence and flushes a final fragment once (6.547ms)
+✔ cancellation discards unsent sentences and prevents a stale completion from restarting typing (1.2602ms)
+✔ the typing producer can pause at a sentence boundary and resume as speech catches up (0.5178ms)
+✔ proxy preserves browser mode and keeps backend credentials out of responses (118.9539ms)
+✔ cancellation holds the active CPU slot until inference returns, and drops pending work (3.4454ms)
+✔ overload and queue deadlines reject explicitly without overlapping inference (30.9811ms)
+✔ float audio is lossless and PCM16 is bounded, finite and correctly decoded (1.965ms)
+✔ native HTTP validates requests before inference and exposes binary timing metadata (81.0975ms)
+✔ backend authentication and readiness fail closed (36.3477ms)
+✔ oversized chunked requests receive 413 without allocating an unbounded body (31.7316ms)
+✔ the real browser phonemizer retains questions, clauses, quotes, and ellipses for the model (374.8816ms)
+✔ pause shaping preserves speech and quiet endings without touching the original (7.5525ms)
+✔ paragraphs pause longer than sentences, and sentences longer than clauses (12.3069ms)
+✔ audio shaping rejects invalid buffers and handles very short buffers (0.4357ms)
+✔ unisolated and unsupported browsers retain a one-thread CPU fallback (1.2429ms)
+✔ thread selection respects available cores and explicit benchmark configurations (0.5272ms)
+✔ enhanced speech preserves dates, email addresses and precise amounts (3.6107ms)
+✔ numbers preserve leading decimal zeroes and very large values (1.5921ms)
+✔ enhanced phrase planning starts earlier without losing words (3.1591ms)
+✔ invalid input is rejected before inference (0.359ms)
+✔ normalization retains sentence punctuation around numbers and links (0.2647ms)
+✔ speech planning preserves quoted questions, contractions, and paragraph pauses (1.2246ms)
+✔ a sentence without a natural pause stays intact within the safe context limit (0.2473ms)
+✔ long speech stays bounded without dropping or duplicating words (0.2635ms)
+✔ float WAV stores real samples and correct lengths (0.2864ms)
+✔ medians handle odd and even trial counts without mutating input (0.2345ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 714.442

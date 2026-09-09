@@ -1,0 +1,266 @@
+{
+  "startedAt": "2026-09-09T15:22:12.504Z",
+  "status": "complete",
+  "mode": "smoke",
+  "repeats": 5,
+  "profile": true,
+  "speed": 1.2,
+  "environment": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+    "logicalProcessors": 12,
+    "totalMemoryBytes": 16786800640,
+    "os": "10.0.26200",
+    "node": "v24.19.0",
+    "browser": "152.0.7977.83",
+    "browserPage": {
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/152.0.0.0 Safari/537.36",
+      "isolated": true,
+      "hardwareConcurrency": 12
+    }
+  },
+  "modelFiles": [
+    {
+      "name": "kitten_tts_nano_v0_8.onnx",
+      "sha256": "320564d2615f235de972ca27a7f39551c94185cfa24ca85b07a29084135f1e5e",
+      "bytes": 56767095
+    },
+    {
+      "name": "voices.npz",
+      "sha256": "8aa7cee235abb0739cb51e6559685f65a4dacd95568833d05699b1633f519b3f",
+      "bytes": 3278902
+    }
+  ],
+  "workers": {
+    "tts": "213ed9f72769c64b7774ec8152d83efc91888e866e5a5435874053027d9cba7c",
+    "webgpu": "a436a556057802e2736b8c784a33bc9ea2f8481e19bf9fa247443dd0414fd811"
+  },
+  "engines": {
+    "gpu": {
+      "model": "KittenML/kitten-tts-nano-0.8",
+      "revision": "7a1db645b1f3ab9420761d87428e042b9cec3f26",
+      "provider": "WebGPU + WebAssembly",
+      "requestedProvider": "webgpu",
+      "threads": 1,
+      "sampleRate": 24000,
+      "loadMs": 13919.185000002384,
+      "cached": false,
+      "warmed": true,
+      "isolated": true,
+      "gpu": {
+        "vendor": "intel",
+        "architecture": "gen-12lp",
+        "isFallbackAdapter": false,
+        "features": [
+          "depth32float-stencil8",
+          "rg11b10ufloat-renderable",
+          "bgra8unorm-storage",
+          "texture-formats-tier1",
+          "texture-compression-bc",
+          "dual-source-blending",
+          "core-features-and-limits",
+          "float32-filterable",
+          "indirect-first-instance",
+          "float32-blendable",
+          "subgroup-size-control",
+          "depth-clip-control",
+          "texture-compression-bc-sliced-3d",
+          "texture-formats-tier2",
+          "timestamp-query",
+          "shader-f16",
+          "clip-distances",
+          "primitive-index",
+          "texture-component-swizzle",
+          "subgroups"
+        ]
+      },
+      "gpuAudit": {
+        "submissions": 671,
+        "dispatches": 1969
+      }
+    },
+    "cpu": {
+      "model": "KittenML/kitten-tts-nano-0.8",
+      "revision": "7a1db645b1f3ab9420761d87428e042b9cec3f26",
+      "provider": "WebAssembly CPU",
+      "requestedProvider": "wasm",
+      "threads": 1,
+      "sampleRate": 24000,
+      "loadMs": 3914.579999998212,
+      "cached": true,
+      "warmed": true,
+      "isolated": true,
+      "gpuAudit": {
+        "submissions": 0,
+        "dispatches": 0
+      }
+    }
+  },
+  "warmups": [
+    {
+      "scenario": "smoke",
+      "provider": "cpu",
+      "voice": "Jasper",
+      "firstMs": 1634.355000000447,
+      "totalMs": 3696.740000002086,
+      "actualProvider": "WebAssembly CPU",
+      "backendChanges": [],
+      "chunkCount": 2,
+      "samples": 70320,
+      "durationSeconds": 2.93,
+      "rtf": 1.2616860068266507,
+      "peak": 0.7662283778190613,
+      "rms": 0.11349073004560421,
+      "nonFinite": 0,
+      "valid": true,
+      "timings": {
+        "planMs": 3.5850000008940697,
+        "phonemizeMs": 247.6900000013411,
+        "tensorMs": 0.22499999776482582,
+        "inferenceMs": 3436.6599999964237,
+        "shapeMs": 5.155000001192093,
+        "assemblyMs": 0.29500000178813934
+      },
+      "gpuAudit": {
+        "submissions": 0,
+        "dispatches": 0
+      },
+      "audioFile": "smoke-Jasper-cpu.f32"
+    },
+    {
+      "scenario": "smoke",
+      "provider": "gpu",
+      "voice": "Jasper",
+      "firstMs": 744.910000000149,
+      "totalMs": 1137.879999998957,
+      "actualProvider": "WebGPU + WebAssembly",
+      "backendChanges": [],
+      "chunkCount": 2,
+      "samples": 70320,
+      "durationSeconds": 2.93,
+      "rtf": 0.38835494880510474,
+      "peak": 0.7740786671638489,
+      "rms": 0.11341446255000878,
+      "nonFinite": 0,
+      "valid": true,
+      "timings": {
+        "planMs": 3.2650000005960464,
+        "phonemizeMs": 158.0599999986589,
+        "tensorMs": 1.7250000052154064,
+        "inferenceMs": 965.6200000010431,
+        "shapeMs": 6.254999998956919,
+        "assemblyMs": 0.36000000312924385
+      },
+      "gpuAudit": {
+        "submissions": 986,
+        "dispatches": 6005
+      },
+      "audioFile": "smoke-Jasper-gpu.f32"
+    }
+  ],
+  "trials": [
+    {
+      "scenario": "smoke",
+      "round": 1,
+      "provider": "cpu",
+      "voice": "Jasper",
+      "firstMs": 1672.625,
+      "totalMs": 3626.859999999404,
+      "actualProvider": "WebAssembly CPU",
+      "backendChanges": [],
+      "chunkCount": 2,
+      "samples": 70320,
+      "durationSeconds": 2.93,
+      "rtf": 1.2378361774741993,
+      "peak": 0.7718932628631592,
+      "rms": 0.11345285116180427,
+      "nonFinite": 0,
+      "valid": true,
+      "timings": {
+        "planMs": 0.22500000149011612,
+        "phonemizeMs": 45.75499999895692,
+        "tensorMs": 0.1850000023841858,
+        "inferenceMs": 3575.510000001639,
+        "shapeMs": 2.714999996125698,
+        "assemblyMs": 0.1550000011920929
+      },
+      "gpuAudit": {
+        "submissions": 0,
+        "dispatches": 0
+      }
+    },
+    {
+      "scenario": "smoke",
+      "round": 1,
+      "provider": "gpu",
+      "voice": "Jasper",
+      "firstMs": 269.47999999672174,
+      "totalMs": 526.1149999983609,
+      "actualProvider": "WebGPU + WebAssembly",
+      "backendChanges": [],
+      "chunkCount": 2,
+      "samples": 70320,
+      "durationSeconds": 2.93,
+      "rtf": 0.17956143344653955,
+      "peak": 0.7600226402282715,
+      "rms": 0.11340750836014614,
+      "nonFinite": 0,
+      "valid": true,
+      "timings": {
+        "planMs": 0.2199999988079071,
+        "phonemizeMs": 32.274999998509884,
+        "tensorMs": 0.17000000178813934,
+        "inferenceMs": 488.9999999962747,
+        "shapeMs": 2.3700000047683716,
+        "assemblyMs": 0.1550000011920929
+      },
+      "gpuAudit": {
+        "submissions": 1301,
+        "dispatches": 10041
+      }
+    }
+  ],
+  "checks": [],
+  "console": [
+    {
+      "type": "error",
+      "text": "\u001b[0;93m2026-09-09 20:52:19.192954 [W:onnxruntime:, session_state.cc:1398 VerifyEachNodeIsAssignedToAnEp] Some nodes were not assigned to the preferred execution providers which may or may not have an negative impact on performance. e.g. ORT explicitly assigns shape related ops to CPU to improve perf.\u001b[m"
+    },
+    {
+      "type": "error",
+      "text": "\u001b[0;93m2026-09-09 20:52:19.195639 [W:onnxruntime:, session_state.cc:1400 VerifyEachNodeIsAssignedToAnEp] Rerunning with verbose output on a non-minimal build will show node assignments.\u001b[m"
+    }
+  ],
+  "methodology": {
+    "firstMs": "postMessage to first shaped PCM received; not audible onset",
+    "totalMs": "postMessage to complete PCM received, including CPU/GPU readback and shaping",
+    "order": "Seeded voice shuffle per round; adjacent CPU/GPU pairs alternate order",
+    "concurrency": "Two resident sessions, exactly one inference request at a time",
+    "startup": "Fresh browser context; local hash-verified model responses; includes compilation and built-in warmup, excludes internet download latency",
+    "excluded": [
+      "Model startup",
+      "Per-voice warmups",
+      "Playback",
+      "WAV encoding",
+      "Validation and audio capture after completion"
+    ],
+    "precision": "Original FP32 model; no quantization or retraining",
+    "fallback": "Whole-session CPU fallback disabled for GPU measurements; unsupported operators may still use WASM. Failures remain failures.",
+    "limitations": [
+      "One device",
+      "Other system activity not controlled",
+      "No perceptual speech-quality score",
+      "No GPU memory measurement"
+    ]
+  },
+  "cases": [
+    {
+      "name": "smoke",
+      "text": "Hello there. Your voice is ready.",
+      "voices": [
+        "Jasper"
+      ],
+      "repeats": 1
+    }
+  ],
+  "finishedAt": "2026-09-09T15:22:40.307Z"
+}

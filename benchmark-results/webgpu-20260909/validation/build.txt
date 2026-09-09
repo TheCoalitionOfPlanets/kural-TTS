@@ -1,0 +1,90 @@
+
+> kitten-voice-lab@0.1.0 prebuild
+> node scripts/copy-runtime.mjs && node scripts/build-engine.mjs
+
+Copied ONNX browser runtime.
+npm.cmd : 
+At line:2 char:1
++ npm.cmd run build *> '..\benchmark-results\webgpu-20260909\validation ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  public\engine\tts.worker.js  1.4mb
+
+Done in 136ms
+
+  public\engine\webgpu.worker.js  1.4mb
+
+Done in 126ms
+
+  public\engine\native.worker.js  3.7kb
+
+Done in 6ms
+
+> kitten-voice-lab@0.1.0 build
+> vinext build
+
+
+  vinext build  (Vite 8.2.2)
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the 
+default in a future major version of Vite:
+  - JSON import "./.openai/hosting.json" without import attributes (vite.config.ts:5:27). Add `with { type: 'json' }`
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the 
+default in a future major version of Vite:
+  - JSON import "./.openai/hosting.json" without import attributes (vite.config.ts:5:27). Add `with { type: 'json' }`
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+[1/5] analyze client references...
+transforming...
+✓ 250 modules transformed.
+rendering chunks...
+✓ built in 1.72s
+[2/5] analyze server references...
+transforming...
+✓ 111 modules transformed.
+rendering chunks...
+✓ built in 545ms
+[3/5] build rsc environment...
+transforming...
+✓ 242 modules transformed.
+rendering chunks...
+computing gzip size...
+✓ built in 1.71s
+[4/5] build client environment...
+transforming...
+✓ 1963 modules transformed.
+rendering chunks...
+computing gzip size...
+✓ built in 10.27s
+[33m[PLUGIN_TIMINGS] [0mPlugin hooks ran for 5.2s of this 10.2s build (51%).
+The slowest hooks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is 
+included):
+  - vinext:middleware-server-only resolveId (12%, 1.2s, 5824 calls)
+Additional hook time came from the hooks below and from hooks under 1s.
+2 hooks are listed without a time. Their calls overlapped, so the time inside one call includes work from other calls. 
+To find their cost, profile the build with `node --cpu-prof`:
+  - vinext:og-inline-fetch-assets resolveId (5782 calls)
+  - alias resolveId (5822 calls)
+See https://rolldown.rs/reference/InputOptions.checks#plugintimings for more details.
+
+[5/5] build ssr environment...
+transforming...
+✓ 117 modules transformed.
+rendering chunks...
+computing gzip size...
+✓ built in 1.74s
+[0m
+  Route (app)
+  ┌ ? /       
+  └ λ /api/tts
+
+  λ API  ? Unknown
+
+  ? Some routes could not be classified. vinext currently uses static analysis
+    and cannot detect dynamic API usage (headers(), cookies(), etc.) at build time.
+    Automatic classification will be improved in a future release.
+
+  Build complete. Run `vinext start` to start the production server.
+

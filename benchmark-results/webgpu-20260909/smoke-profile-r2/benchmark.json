@@ -1,0 +1,71 @@
+{
+  "startedAt": "2026-09-09T11:13:06.389Z",
+  "status": "failed",
+  "mode": "smoke",
+  "repeats": 5,
+  "profile": true,
+  "speed": 1.2,
+  "environment": {
+    "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+    "logicalProcessors": 12,
+    "totalMemoryBytes": 16786800640,
+    "os": "10.0.26200",
+    "node": "v24.19.0",
+    "browser": "152.0.7977.83",
+    "browserPage": {
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/152.0.0.0 Safari/537.36",
+      "isolated": true,
+      "hardwareConcurrency": 12
+    }
+  },
+  "modelFiles": [
+    {
+      "name": "kitten_tts_nano_v0_8.onnx",
+      "sha256": "320564d2615f235de972ca27a7f39551c94185cfa24ca85b07a29084135f1e5e",
+      "bytes": 56767095
+    },
+    {
+      "name": "voices.npz",
+      "sha256": "8aa7cee235abb0739cb51e6559685f65a4dacd95568833d05699b1633f519b3f",
+      "bytes": 3278902
+    }
+  ],
+  "workers": {
+    "tts": "195f1cec46859d3d0a7f94099291a3deb1f668ef5818f60e21f1ff3a737a887a",
+    "webgpu": "b103980eea987c2dffa8ae611f1989482d4fa201fc008dd220c845ce21cca80b"
+  },
+  "engines": {},
+  "warmups": [],
+  "trials": [],
+  "checks": [],
+  "console": [],
+  "methodology": {
+    "firstMs": "postMessage to first shaped PCM received; not audible onset",
+    "totalMs": "postMessage to complete PCM received, including CPU/GPU readback and shaping",
+    "order": "Seeded voice shuffle per round; adjacent CPU/GPU pairs alternate order",
+    "concurrency": "Two resident sessions, exactly one inference request at a time",
+    "startup": "Fresh browser context; local hash-verified model responses; includes compilation and built-in warmup, excludes internet download latency",
+    "excluded": [
+      "Model startup",
+      "Per-voice warmups",
+      "Playback",
+      "WAV encoding",
+      "Validation and audio capture after completion"
+    ],
+    "precision": "Original FP32 model; no quantization or retraining",
+    "fallback": "Disabled for every GPU benchmark request; failures remain failures",
+    "limitations": [
+      "One device",
+      "Other system activity not controlled",
+      "No perceptual speech-quality score",
+      "No GPU memory measurement"
+    ]
+  },
+  "active": {
+    "stage": "load",
+    "provider": "gpu",
+    "options": {}
+  },
+  "error": "page.evaluate: Error: no available backend found. ERR: [webgpu] TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:59221/ort/ort-wasm-simd-threaded.asyncify.mjs, [wasm] Error: previous call to 'initWasm()' failed.\n    at worker.onmessage (eval at evaluate (:311:30), <anonymous>:10:186)\n    at load (D:\\KittenTTS\\voice-lab\\scripts\\benchmark-webgpu.mjs:48:29)\n    at async file:///D:/KittenTTS/voice-lab/scripts/benchmark-webgpu.mjs:91:5",
+  "finishedAt": "2026-09-09T11:13:12.000Z"
+}

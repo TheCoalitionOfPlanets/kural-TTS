@@ -1,0 +1,43 @@
+{
+  "checkedAt": "2026-09-09T15:23:55.004Z",
+  "status": "passed",
+  "integrationBase": "3fbe6de",
+  "validatedSourceRevision": "24395f3",
+  "note": "Includes upstream first-word streaming and continuation support in both shared workers. Later documentation and evidence commits do not change these workers.",
+  "productionBuild": "Next.js Vercel production build passed, including TypeScript",
+  "unitTests": {
+    "passed": 34,
+    "failed": 0
+  },
+  "browserTests": {
+    "passed": 4,
+    "failed": 0,
+    "server": "Next.js production, browser inference mode",
+    "model": "Hash-verified local fixtures"
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 1,
+    "note": "Existing postcss.config.mjs anonymous default export warning"
+  },
+  "smoke": {
+    "trials": 2,
+    "valid": 2,
+    "backendChanges": 0,
+    "gpuProvider": "WebGPU + WebAssembly",
+    "gpuSubmissions": 1301,
+    "gpuDispatches": 10041,
+    "note": "Instrumented cumulative execution audit; not used in the 92-trial benchmark table"
+  },
+  "workers": {
+    "tts": "213ed9f72769c64b7774ec8152d83efc91888e866e5a5435874053027d9cba7c",
+    "webgpu": "a436a556057802e2736b8c784a33bc9ea2f8481e19bf9fa247443dd0414fd811"
+  },
+  "rebuiltWorkersMatchSmoke": true,
+  "uploadAudit": {
+    "includedFiles": 81,
+    "prohibitedFiles": 0,
+    "note": "Vercel dry run excludes credentials, model caches, benchmark recordings, dependencies and local build output"
+  },
+  "benchmarkNote": "Original 92-trial paired results retain their original worker hashes; release smoke is a separate validation."
+}

@@ -1,0 +1,22 @@
+{
+  "productionBuild": "passed",
+  "typescript": "passed after next typegen",
+  "unitTests": {
+    "passed": 30,
+    "failed": 0
+  },
+  "browserTests": {
+    "passed": 2,
+    "failed": 0
+  },
+  "recoveryChecks": {
+    "passed": 4,
+    "failed": 0
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 1,
+    "note": "Existing anonymous default export in postcss.config.mjs"
+  },
+  "scope": "Original local evaluation before the subsequent publication request. See release validation for checks after integrating the latest live-streaming commit."
+}
