@@ -1,0 +1,615 @@
+{
+  "rows": [
+    {
+      "voice": "Bella",
+      "base": {
+        "voice": "Bella",
+        "speed": 1,
+        "trials": 5,
+        "firstMs": 12808.274999999441,
+        "totalMs": 12809.120000000112,
+        "totalMinMs": 2873.5400000000373,
+        "totalMaxMs": 13562.544999999925,
+        "totalP95Ms": 13562.544999999925,
+        "durationSeconds": 7.79,
+        "rtf": 1.6443029525032236,
+        "chunkCounts": [
+          1
+        ]
+      },
+      "fast": {
+        "voice": "Bella",
+        "speed": 1.2,
+        "trials": 5,
+        "firstMs": 7384.894999999553,
+        "totalMs": 7385.540000000037,
+        "totalMinMs": 2237.730000000447,
+        "totalMaxMs": 9776.049999999814,
+        "totalP95Ms": 9776.049999999814,
+        "durationSeconds": 6.44,
+        "rtf": 1.1468229813664654,
+        "chunkCounts": [
+          1
+        ]
+      },
+      "medianLatencyReductionPercent": 42.34155039534353,
+      "audioDurationReductionPercent": 17.32991014120667,
+      "pairedMedianReductionPercent": 27.918764509169424,
+      "fasterPairs": 5,
+      "pairs": [
+        {
+          "round": 1,
+          "baselineMs": 2873.5400000000373,
+          "fasterMs": 2237.730000000447,
+          "savedMs": 635.8099999995902,
+          "reductionPercent": 22.126366781029038
+        },
+        {
+          "round": 2,
+          "baselineMs": 12960.09499999974,
+          "fasterMs": 7385.540000000037,
+          "savedMs": 5574.554999999702,
+          "reductionPercent": 43.01322636909539
+        },
+        {
+          "round": 3,
+          "baselineMs": 9560.395000000484,
+          "fasterMs": 8137.589999999851,
+          "savedMs": 1422.8050000006333,
+          "reductionPercent": 14.88228258351837
+        },
+        {
+          "round": 4,
+          "baselineMs": 12809.120000000112,
+          "fasterMs": 7133.370000000112,
+          "savedMs": 5675.75,
+          "reductionPercent": 44.310225839089256
+        },
+        {
+          "round": 5,
+          "baselineMs": 13562.544999999925,
+          "fasterMs": 9776.049999999814,
+          "savedMs": 3786.4950000001118,
+          "reductionPercent": 27.918764509169424
+        }
+      ]
+    },
+    {
+      "voice": "Jasper",
+      "base": {
+        "voice": "Jasper",
+        "speed": 1,
+        "trials": 5,
+        "firstMs": 7753.55999999959,
+        "totalMs": 7754.3149999994785,
+        "totalMinMs": 6037.625,
+        "totalMaxMs": 16565.25,
+        "totalP95Ms": 16565.25,
+        "durationSeconds": 5.615,
+        "rtf": 1.3809999999999072,
+        "chunkCounts": [
+          1
+        ]
+      },
+      "fast": {
+        "voice": "Jasper",
+        "speed": 1.2,
+        "trials": 5,
+        "firstMs": 8521.054999999702,
+        "totalMs": 8521.660000000149,
+        "totalMinMs": 5470.945000000298,
+        "totalMaxMs": 12331.629999999888,
+        "totalP95Ms": 12331.629999999888,
+        "durationSeconds": 4.86,
+        "rtf": 1.744454452405353,
+        "chunkCounts": [
+          1
+        ]
+      },
+      "medianLatencyReductionPercent": -9.895716127094678,
+      "audioDurationReductionPercent": 13.446126447016916,
+      "pairedMedianReductionPercent": 9.38580981759718,
+      "fasterPairs": 3,
+      "pairs": [
+        {
+          "round": 1,
+          "baselineMs": 6037.625,
+          "fasterMs": 5470.945000000298,
+          "savedMs": 566.679999999702,
+          "reductionPercent": 9.38580981759718
+        },
+        {
+          "round": 2,
+          "baselineMs": 16565.25,
+          "fasterMs": 10363.18499999959,
+          "savedMs": 6202.06500000041,
+          "reductionPercent": 37.440213700369206
+        },
+        {
+          "round": 3,
+          "baselineMs": 8567.330000000075,
+          "fasterMs": 7159.8100000005215,
+          "savedMs": 1407.519999999553,
+          "reductionPercent": 16.42892242973646
+        },
+        {
+          "round": 4,
+          "baselineMs": 6943.480000000447,
+          "fasterMs": 12331.629999999888,
+          "savedMs": -5388.149999999441,
+          "reductionPercent": -77.60013710702837
+        },
+        {
+          "round": 5,
+          "baselineMs": 7754.3149999994785,
+          "fasterMs": 8521.660000000149,
+          "savedMs": -767.3450000006706,
+          "reductionPercent": -9.895716127094678
+        }
+      ]
+    },
+    {
+      "voice": "Luna",
+      "base": {
+        "voice": "Luna",
+        "speed": 1,
+        "trials": 5,
+        "firstMs": 7510.7750000003725,
+        "totalMs": 7511.355000000447,
+        "totalMinMs": 4888.1500000003725,
+        "totalMaxMs": 8374.855000000447,
+        "totalP95Ms": 8374.855000000447,
+        "durationSeconds": 5.835,
+        "rtf": 1.2872930591260405,
+        "chunkCounts": [
+          1
+        ]
+      },
+      "fast": {
+        "voice": "Luna",
+        "speed": 1.2,
+        "trials": 5,
+        "firstMs": 5845.004999999888,
+        "totalMs": 5845.1150000002235,
+        "totalMinMs": 1817.0599999995902,
+        "totalMaxMs": 7345.30999999959,
+        "totalP95Ms": 7345.30999999959,
+        "durationSeconds": 4.97,
+        "rtf": 1.176079476861212,
+        "chunkCounts": [
+          1
+        ]
+      },
+      "medianLatencyReductionPercent": 22.182948349533792,
+      "audioDurationReductionPercent": 14.82433590402742,
+      "pairedMedianReductionPercent": 13.682176495430532,
+      "fasterPairs": 5,
+      "pairs": [
+        {
+          "round": 1,
+          "baselineMs": 4888.1500000003725,
+          "fasterMs": 1817.0599999995902,
+          "savedMs": 3071.0900000007823,
+          "reductionPercent": 62.82724548143057
+        },
+        {
+          "round": 2,
+          "baselineMs": 6771.620000000112,
+          "fasterMs": 5845.1150000002235,
+          "savedMs": 926.5049999998882,
+          "reductionPercent": 13.682176495430532
+        },
+        {
+          "round": 3,
+          "baselineMs": 8374.855000000447,
+          "fasterMs": 7234.410000000149,
+          "savedMs": 1140.445000000298,
+          "reductionPercent": 13.61748949683591
+        },
+        {
+          "round": 4,
+          "baselineMs": 7511.355000000447,
+          "fasterMs": 5837.075000000186,
+          "savedMs": 1674.2800000002608,
+          "reductionPercent": 22.28998629408624
+        },
+        {
+          "round": 5,
+          "baselineMs": 8008.404999999329,
+          "fasterMs": 7345.30999999959,
+          "savedMs": 663.0949999997392,
+          "reductionPercent": 8.279988337250611
+        }
+      ]
+    },
+    {
+      "voice": "Bruno",
+      "base": {
+        "voice": "Bruno",
+        "speed": 1,
+        "trials": 5,
+        "firstMs": 13609.160000000149,
+        "totalMs": 13609.290000000037,
+        "totalMinMs": 7344.5449999999255,
+        "totalMaxMs": 15360.669999999925,
+        "totalP95Ms": 15360.669999999925,
+        "durationSeconds": 6.33,
+        "rtf": 2.149966824644556,
+        "chunkCounts": [
+          1
+        ]
+      },
+      "fast": {
+        "voice": "Bruno",
+        "speed": 1.2,
+        "trials": 5,
+        "firstMs": 8087.125,
+        "totalMs": 8087.444999999367,
+        "totalMinMs": 6599.6349999997765,
+        "totalMaxMs": 14748,
+        "totalP95Ms": 14748,
+        "durationSeconds": 5.3,
+        "rtf": 1.525933018867805,
+        "chunkCounts": [
+          1
+        ]
+      },
+      "medianLatencyReductionPercent": 40.574085789932134,
+      "audioDurationReductionPercent": 16.271721958925756,
+      "pairedMedianReductionPercent": 10.142357355018683,
+      "fasterPairs": 4,
+      "pairs": [
+        {
+          "round": 1,
+          "baselineMs": 13609.290000000037,
+          "fasterMs": 14748,
+          "savedMs": -1138.7099999999627,
+          "reductionPercent": -8.367152143866141
+        },
+        {
+          "round": 2,
+          "baselineMs": 15360.669999999925,
+          "fasterMs": 7419.125,
+          "savedMs": 7941.5449999999255,
+          "reductionPercent": 51.700511761531
+        },
+        {
+          "round": 3,
+          "baselineMs": 7344.5449999999255,
+          "fasterMs": 6599.6349999997765,
+          "savedMs": 744.910000000149,
+          "reductionPercent": 10.142357355018683
+        },
+        {
+          "round": 4,
+          "baselineMs": 14495.024999999441,
+          "fasterMs": 9630.424999999814,
+          "savedMs": 4864.5999999996275,
+          "reductionPercent": 33.56048023373409
+        },
+        {
+          "round": 5,
+          "baselineMs": 8250.09499999974,
+          "fasterMs": 8087.444999999367,
+          "savedMs": 162.65000000037253,
+          "reductionPercent": 1.971492449485468
+        }
+      ]
+    },
+    {
+      "voice": "Rosie",
+      "base": {
+        "voice": "Rosie",
+        "speed": 1,
+        "trials": 5,
+        "firstMs": 8004.354999999516,
+        "totalMs": 8004.679999999702,
+        "totalMinMs": 7576.410000000149,
+        "totalMaxMs": 8522.730000000447,
+        "totalP95Ms": 8522.730000000447,
+        "durationSeconds": 7.28,
+        "rtf": 1.1013722527472833,
+        "chunkCounts": [
+          1
+        ]
+      },
+      "fast": {
+        "voice": "Rosie",
+        "speed": 1.2,
+        "trials": 5,
+        "firstMs": 6853.554999999702,
+        "totalMs": 6854.100000000559,
+        "totalMinMs": 6504.0099999997765,
+        "totalMaxMs": 9622.084999999963,
+        "totalP95Ms": 9622.084999999963,
+        "durationSeconds": 5.66,
+        "rtf": 1.210971731448862,
+        "chunkCounts": [
+          1
+        ]
+      },
+      "medianLatencyReductionPercent": 14.373841302827673,
+      "audioDurationReductionPercent": 22.252747252747252,
+      "pairedMedianReductionPercent": 9.533670960251307,
+      "fasterPairs": 4,
+      "pairs": [
+        {
+          "round": 1,
+          "baselineMs": 7576.410000000149,
+          "fasterMs": 6854.100000000559,
+          "savedMs": 722.3099999995902,
+          "reductionPercent": 9.533670960251307
+        },
+        {
+          "round": 2,
+          "baselineMs": 8017.9900000002235,
+          "fasterMs": 9622.084999999963,
+          "savedMs": -1604.0949999997392,
+          "reductionPercent": -20.00619856098218
+        },
+        {
+          "round": 3,
+          "baselineMs": 7851.905000000261,
+          "fasterMs": 7549.129999999888,
+          "savedMs": 302.77500000037253,
+          "reductionPercent": 3.8560705968852416
+        },
+        {
+          "round": 4,
+          "baselineMs": 8522.730000000447,
+          "fasterMs": 6504.0099999997765,
+          "savedMs": 2018.7200000006706,
+          "reductionPercent": 23.686307087055024
+        },
+        {
+          "round": 5,
+          "baselineMs": 8004.679999999702,
+          "fasterMs": 6541.905000000261,
+          "savedMs": 1462.7749999994412,
+          "reductionPercent": 18.27399721162489
+        }
+      ]
+    },
+    {
+      "voice": "Hugo",
+      "base": {
+        "voice": "Hugo",
+        "speed": 1,
+        "trials": 5,
+        "firstMs": 7782.174999999814,
+        "totalMs": 7782.405000000261,
+        "totalMinMs": 4807.975000000559,
+        "totalMaxMs": 20450.604999999516,
+        "totalP95Ms": 20450.604999999516,
+        "durationSeconds": 4.985,
+        "rtf": 1.5611644934804936,
+        "chunkCounts": [
+          1
+        ]
+      },
+      "fast": {
+        "voice": "Hugo",
+        "speed": 1.2,
+        "trials": 5,
+        "firstMs": 7618.694999999367,
+        "totalMs": 7618.949999999255,
+        "totalMinMs": 4568.915000000037,
+        "totalMaxMs": 11648.349999999627,
+        "totalP95Ms": 11648.349999999627,
+        "durationSeconds": 4.585,
+        "rtf": 1.6617121046890415,
+        "chunkCounts": [
+          1
+        ]
+      },
+      "medianLatencyReductionPercent": 2.1003147484742857,
+      "audioDurationReductionPercent": 8.024072216649959,
+      "pairedMedianReductionPercent": 4.972155637258801,
+      "fasterPairs": 3,
+      "pairs": [
+        {
+          "round": 1,
+          "baselineMs": 4807.975000000559,
+          "fasterMs": 4568.915000000037,
+          "savedMs": 239.06000000052154,
+          "reductionPercent": 4.972155637258801
+        },
+        {
+          "round": 2,
+          "baselineMs": 20450.604999999516,
+          "fasterMs": 7618.949999999255,
+          "savedMs": 12831.65500000026,
+          "reductionPercent": 62.74462295859004
+        },
+        {
+          "round": 3,
+          "baselineMs": 7782.405000000261,
+          "fasterMs": 6615.195000000298,
+          "savedMs": 1167.2099999999627,
+          "reductionPercent": 14.998062938126754
+        },
+        {
+          "round": 4,
+          "baselineMs": 9789.625,
+          "fasterMs": 11648.349999999627,
+          "savedMs": -1858.7249999996275,
+          "reductionPercent": -18.986682329503203
+        },
+        {
+          "round": 5,
+          "baselineMs": 7288.729999999516,
+          "fasterMs": 8182.449999999255,
+          "savedMs": -893.7199999997392,
+          "reductionPercent": -12.26166972846845
+        }
+      ]
+    },
+    {
+      "voice": "Kiki",
+      "base": {
+        "voice": "Kiki",
+        "speed": 1,
+        "trials": 5,
+        "firstMs": 6893.9550000000745,
+        "totalMs": 6894.8300000000745,
+        "totalMinMs": 3825.7999999998137,
+        "totalMaxMs": 7001.965000000782,
+        "totalP95Ms": 7001.965000000782,
+        "durationSeconds": 5.94,
+        "rtf": 1.1607457912458037,
+        "chunkCounts": [
+          1
+        ]
+      },
+      "fast": {
+        "voice": "Kiki",
+        "speed": 1.2,
+        "trials": 5,
+        "firstMs": 7909.3849999997765,
+        "totalMs": 7909.7750000003725,
+        "totalMinMs": 5787.174999999814,
+        "totalMaxMs": 8622.359999999404,
+        "totalP95Ms": 8622.359999999404,
+        "durationSeconds": 5.125,
+        "rtf": 1.5433707317073897,
+        "chunkCounts": [
+          1
+        ]
+      },
+      "medianLatencyReductionPercent": -14.720377442232625,
+      "audioDurationReductionPercent": 13.720538720538721,
+      "pairedMedianReductionPercent": -22.28021207176354,
+      "fasterPairs": 1,
+      "pairs": [
+        {
+          "round": 1,
+          "baselineMs": 3825.7999999998137,
+          "fasterMs": 5787.174999999814,
+          "savedMs": -1961.375,
+          "reductionPercent": -51.26705525641946
+        },
+        {
+          "round": 2,
+          "baselineMs": 6468.56500000041,
+          "fasterMs": 7909.7750000003725,
+          "savedMs": -1441.2099999999627,
+          "reductionPercent": -22.28021207176354
+        },
+        {
+          "round": 3,
+          "baselineMs": 6977.43499999959,
+          "fasterMs": 6390.7949999999255,
+          "savedMs": 586.6399999996647,
+          "reductionPercent": 8.407674166791946
+        },
+        {
+          "round": 4,
+          "baselineMs": 7001.965000000782,
+          "fasterMs": 7976.264999999665,
+          "savedMs": -974.2999999988824,
+          "reductionPercent": -13.914665383199921
+        },
+        {
+          "round": 5,
+          "baselineMs": 6894.8300000000745,
+          "fasterMs": 8622.359999999404,
+          "savedMs": -1727.5299999993294,
+          "reductionPercent": -25.055440090608627
+        }
+      ]
+    },
+    {
+      "voice": "Leo",
+      "base": {
+        "voice": "Leo",
+        "speed": 1,
+        "trials": 5,
+        "firstMs": 8432.814999999478,
+        "totalMs": 8433.864999999292,
+        "totalMinMs": 8264.020000000484,
+        "totalMaxMs": 10985.139999999665,
+        "totalP95Ms": 10985.139999999665,
+        "durationSeconds": 7.2,
+        "rtf": 1.1713701388887905,
+        "chunkCounts": [
+          1
+        ]
+      },
+      "fast": {
+        "voice": "Leo",
+        "speed": 1.2,
+        "trials": 5,
+        "firstMs": 7088.929999999702,
+        "totalMs": 7089.530000000261,
+        "totalMinMs": 6649.379999999888,
+        "totalMaxMs": 9642.820000000298,
+        "totalP95Ms": 9642.820000000298,
+        "durationSeconds": 5.925,
+        "rtf": 1.196545147679369,
+        "chunkCounts": [
+          1
+        ]
+      },
+      "medianLatencyReductionPercent": 15.939726329495961,
+      "audioDurationReductionPercent": 17.708333333333336,
+      "pairedMedianReductionPercent": 15.939726329495961,
+      "fasterPairs": 4,
+      "pairs": [
+        {
+          "round": 1,
+          "baselineMs": 9027.115000000224,
+          "fasterMs": 6649.379999999888,
+          "savedMs": 2377.7350000003353,
+          "reductionPercent": 26.339921447774582
+        },
+        {
+          "round": 2,
+          "baselineMs": 8417.839999999851,
+          "fasterMs": 9642.820000000298,
+          "savedMs": -1224.980000000447,
+          "reductionPercent": -14.552189160170181
+        },
+        {
+          "round": 3,
+          "baselineMs": 8433.864999999292,
+          "fasterMs": 7089.530000000261,
+          "savedMs": 1344.3349999990314,
+          "reductionPercent": 15.939726329495961
+        },
+        {
+          "round": 4,
+          "baselineMs": 8264.020000000484,
+          "fasterMs": 7566.25,
+          "savedMs": 697.7700000004843,
+          "reductionPercent": 8.443469401095872
+        },
+        {
+          "round": 5,
+          "baselineMs": 10985.139999999665,
+          "fasterMs": 7087.209999999963,
+          "savedMs": 3897.929999999702,
+          "reductionPercent": 35.48366247494179
+        }
+      ]
+    }
+  ],
+  "gates": [
+    {
+      "speed": 1,
+      "completed": 40,
+      "belowTwoSeconds": 0,
+      "allBelowTwoSeconds": false,
+      "medianMs": 8013.1974999997765,
+      "maxMs": 20450.604999999516
+    },
+    {
+      "speed": 1.2,
+      "completed": 40,
+      "belowTwoSeconds": 1,
+      "allBelowTwoSeconds": false,
+      "medianMs": 7365.424999999814,
+      "maxMs": 14748
+    }
+  ],
+  "inferenceSharePercent": 98.87031784174219
+}

@@ -36,7 +36,7 @@ async function audioFile(pcm:Float32Array,rate:number):Promise<string>{
 export default function Home(){
   const [text,setText]=useState(INITIAL_TEXT);
   const [voice,setVoice]=useState('Bella');
-  const [speed,setSpeed]=useState(1);
+  const [speed,setSpeed]=useState(1.2);
   const [sampleRate,setSampleRate]=useState(24000);
   const dark=useSyncExternalStore(subscribeTheme,readTheme,()=>false);
   const [copied,setCopied]=useState(false);

@@ -1,0 +1,14 @@
+{
+  "baseCommit": "bd3342f538da1d86203d0d3ceb4b0b8d52011b71",
+  "workingTreeChangesAtMeasurement": true,
+  "workerSha256": "76210d50414f0a6bd41e71d581fc451364c87717fe10c9b7af54aac37d3cb88b",
+  "files": {
+    "voice-lab/app/page.tsx": "f08f67bfdb06c30aa59114b7f45e25440d65ab5b7e9f48ecfa09a03ccb3ec90a",
+    "voice-lab/lib/speech-inputs.ts": "83d73ade0a34eb9302423fd5282197c0a997067ce43d0fac61232d6932edfc5a",
+    "voice-lab/lib/model.ts": "2c286edbd47d11d4b90c675e66d6a6c85695cb43d17466fdadc3b81f89e8baf7",
+    "voice-lab/lib/prosody.ts": "cf70ec5d390c2d44d996a045b2750fd66364af3651000bf986079eb903d37438",
+    "voice-lab/lib/tts.worker.ts": "5b26f26422b6ba9ed950e89be67113f964d5625aa46ffecbb579de1bba430b02",
+    "voice-lab/scripts/benchmark-voices.mjs": "36f2c0a706ef5b18e2352065ed4b68168b5019300c58b899d2deae2fc9401ffb",
+    "voice-lab/package-lock.json": "41eb14c5ca315c475a529f39bd44c5e8167e9ea09355b27116516d0d0e0dd327"
+  }
+}

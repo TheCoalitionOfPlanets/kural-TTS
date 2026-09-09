@@ -36,6 +36,7 @@ test('single-card demo renders and plays real browser speech',async({page,contex
   const errors:string[]=[];page.on('pageerror',e=>{errors.push(e.message);console.log('Page error:',e.message);});
   await page.goto('/');
   await expect(page.getByRole('heading',{name:'Kural TTS'})).toBeVisible();
+  await expect(page.getByLabel('Speed:',{exact:true})).toHaveValue('1.2');
   await expect(page.getByText(/WebGPU|comparison|benchmark|blind listening|Sponsor|GitHub|Piper/i)).toHaveCount(0);
   await expect(page.getByTestId('word-count')).toHaveText('39');
   await expect(page.getByTestId('character-count')).toHaveText('215');
@@ -58,6 +59,7 @@ test('single-card demo renders and plays real browser speech',async({page,contex
   await page.getByLabel('Text to speak').fill('Hello there. Your voice is ready.');
   await expect(page.getByTestId('word-count')).toHaveText('6');
   await page.getByLabel('Voice:',{exact:true}).selectOption('Jasper');
+  await expect(page.getByLabel('Speed:',{exact:true})).toHaveValue('1.2');
   await page.getByLabel('Sample Rate:',{exact:true}).selectOption('48000');
   await page.getByLabel('Speed:',{exact:true}).focus();
   await page.keyboard.press('Home');

@@ -16,6 +16,9 @@ const { values } = parseArgs({ options: {
   threads: { type: 'string' },
   voices: { type: 'string' },
   sentence: { type: 'string' },
+  speed: { type: 'string', default: '1' },
+  'compare-speed': { type: 'string' },
+  'model-dir': { type: 'string' },
   profile: { type: 'boolean', default: false },
   audio: { type: 'boolean', default: false },
   model: { type: 'string' },
@@ -23,9 +26,13 @@ const { values } = parseArgs({ options: {
   'enforce-gate': { type: 'boolean', default: false },
 } });
 const repeats = Number(values.repeats);
+const speeds = [Number(values.speed)];
+if(values['compare-speed'] !== undefined)speeds.push(Number(values['compare-speed']));
+if(speeds.some(speed=>!Number.isFinite(speed)||speed<.5||speed>2)||new Set(speeds).size!==speeds.length)throw new Error('Use distinct speeds between 0.5 and 2.');
 if(!['browser','native'].includes(values.backend))throw new Error('Use browser or native backend.');
 const native=values.backend==='native';
-if(native&&(values.model||values['no-spinning']))throw new Error('Configure model and spinning on the native service before benchmarking.');
+if(native&&(values.model||values['model-dir']||values['no-spinning']))throw new Error('Configure model and spinning on the native service before benchmarking.');
+if(values.model&&values['model-dir'])throw new Error('Choose a model override or pinned model directory, not both.');
 const workerPath=native?'/engine/native.worker.js':'/engine/tts.worker.js';
 const seed = Number(values.seed);
 const threads = values.threads === undefined ? undefined : Number(values.threads);
@@ -51,7 +58,7 @@ function shuffle(items) {
 }
 const memorySample = () => ({ freeBytes: os.freemem(), sampledAt: new Date().toISOString() });
 const result = {
-  schemaVersion: 2,
+  schemaVersion: 3,
   startedAt: new Date().toISOString(),
   sourceUrl: origin,
   backend:values.backend,
@@ -59,8 +66,10 @@ const result = {
   voices,
   repeats,
   seed,
-  speed: 1,
-  warmupsPerVoice: 1,
+  speed: speeds[0],
+  speeds,
+  warmupsPerVoice: speeds.length,
+  warmupsPerVoiceAndSpeed: 1,
   requestedThreads: threads ?? (native?'service configuration':'default'),
   profiling: values.profile,
   requestedAllowSpinning: native?'service configuration':!values['no-spinning'],
@@ -69,7 +78,7 @@ const result = {
     firstMs: 'Request postMessage to first processed PCM chunk received on the page.',
     totalMs: 'Request postMessage to complete joined PCM received on the page.',
     excluded: ['Model download and initialization', 'Session and per-voice warmups', 'Audio playback and device latency', 'WAV encoding', 'Post-timing audio validation'],
-    order: 'One shuffled warmup round, then shuffled voice order within each measured round, using a seeded PRNG.',
+    order: 'Shuffled voices each round. Each voice is tested at all requested speeds consecutively; speed order alternates across voices and rounds. Each voice/speed pair receives one excluded warmup.',
     concurrency: 'One resident worker and ONNX session; one request at a time; no UI worker or live playback.',
     networking: native?'Networking remains enabled; includes HTTP transport through the supplied frontend URL.':'Browser networking disabled after engine initialization.',
     interpretation: 'Repeated runs of one sentence describe this device/run; not a general voice ranking or naturalness score. RTF depends on voice duration.',
@@ -85,20 +94,36 @@ const result = {
   trials: [],
 };
 const checkpoint = () => writeFile(resolve(output, 'benchmark.json'), JSON.stringify(result, null, 2) + '\n');
-const summarize = () => voices.map(voice => {
-  const trials = result.trials.filter(trial => trial.voice === voice);
-  if (!trials.length) return {voice,trials:0};
+const summarize = () => voices.flatMap(voice => speeds.map(speed => {
+  const trials = result.trials.filter(trial => trial.voice === voice && trial.speed === speed);
+  if (!trials.length) return {voice,speed,trials:0};
   const totals = trials.map(trial => trial.totalMs).sort((a,b)=>a-b);
-  return {voice,trials:trials.length,
+  return {voice,speed,trials:trials.length,
     firstMs:median(trials.map(trial=>trial.firstMs)),totalMs:median(totals),
     totalMinMs:totals[0],totalMaxMs:totals.at(-1),totalP95Ms:totals[Math.ceil(totals.length*0.95)-1],
     durationSeconds:median(trials.map(trial=>trial.durationSeconds)),rtf:median(trials.map(trial=>trial.rtf)),
     chunkCounts:[...new Set(trials.map(trial=>trial.chunkCount))],
   };
-});
+}));
 const browser = await chromium.launch();
 try {
   const context = await browser.newContext();
+  if(values['model-dir']){
+    result.modelFixtures=[];
+    const expected={
+      'kitten_tts_nano_v0_8.onnx':'320564d2615f235de972ca27a7f39551c94185cfa24ca85b07a29084135f1e5e',
+      'voices.npz':'8aa7cee235abb0739cb51e6559685f65a4dacd95568833d05699b1633f519b3f',
+    };
+    for(const [filename,expectedHash] of Object.entries(expected)){
+      const bytes=await readFile(resolve(values['model-dir'],filename));
+      const sha256=createHash('sha256').update(bytes).digest('hex');
+      if(sha256!==expectedHash)throw new Error('Pinned model fixture hash mismatch: '+filename);
+      result.modelFixtures.push({filename,sha256,bytes:bytes.length});
+      await context.route('https://huggingface.co/KittenML/kitten-tts-nano-0.8/resolve/7a1db645b1f3ab9420761d87428e042b9cec3f26/'+filename,route=>route.fulfill({
+        contentType:'application/octet-stream',body:bytes,headers:{'Access-Control-Allow-Origin':origin},
+      }));
+    }
+  }
   if (values.model) {
     const modelBytes = await readFile(resolve(values.model));
     result.modelOverride = { file: values.model, sha256: createHash('sha256').update(modelBytes).digest('hex'), bytes: modelBytes.length };
@@ -146,8 +171,8 @@ try {
   if (threads !== undefined && result.engine.threads !== threads) throw new Error(`Requested ${threads} threads, engine selected ${result.engine.threads}.`);
   console.log('Ready', JSON.stringify(result.engine));
   if(!native)await context.setOffline(true);
-  async function measure(voice, captureAudio = false) {
-    return await page.evaluate(async ({ voice, text, profile, captureAudio }) => {
+  async function measure(voice, speed, captureAudio = false) {
+    return await page.evaluate(async ({ voice, speed, text, profile, captureAudio }) => {
       const worker = window.benchmarkWorker;
       const job = crypto.randomUUID();
       return await new Promise((resolve, reject) => {
@@ -185,38 +210,45 @@ try {
               for (let i = 0; i < bytes.length; i += 8192) parts.push(String.fromCharCode(...bytes.subarray(i, i + 8192)));
               audioBase64 = btoa(parts.join(''));
             }
-            resolve({ voice, firstMs, totalMs, durationSeconds, rtf: totalMs / (1000 * durationSeconds),
+            resolve({ voice, speed, firstMs, totalMs, durationSeconds, rtf: totalMs / (1000 * durationSeconds),
               chunkCount: chunks.length, chunks, samples: pcm.length, peak, rms: Math.sqrt(energy / pcm.length), timings: data.timings, audioBase64 });
           }
         };
         started = performance.now();
-        worker.postMessage({ type: 'generate', job, text, voice, speed: 1, measure: profile });
+        worker.postMessage({ type: 'generate', job, text, voice, speed, measure: profile });
       });
-    }, { voice, text: sentence, profile: values.profile, captureAudio });
+    }, { voice, speed, text: sentence, profile: values.profile, captureAudio });
   }
   for (const voice of shuffle(voices)) {
-    result.activeRequest = {kind:'warmup',voice};
-    const warmup = await measure(voice, values.audio);
+    for(const speed of speeds){
+    result.activeRequest = {kind:'warmup',voice,speed};
+    const warmup = await measure(voice, speed, values.audio);
     if (warmup.audioBase64) {
       const audio = Buffer.from(warmup.audioBase64, 'base64');
-      await writeFile(resolve(output, `${voice}.f32`), audio);
+      warmup.audioFile = speeds.length===1?`${voice}.f32`:`${voice}-${speed}x.f32`;
+      await writeFile(resolve(output, warmup.audioFile), audio);
       warmup.audioSha256 = createHash('sha256').update(audio).digest('hex');
       delete warmup.audioBase64;
     }
     result.warmups.push(warmup);
     delete result.activeRequest;
-    console.log('Warmup', voice, Math.round(warmup.totalMs) + ' ms');
+    console.log('Warmup', voice, speed+'x', Math.round(warmup.totalMs) + ' ms');
     await checkpoint();
+    }
   }
   for (let round = 1; round <= repeats; round++) {
     const order = shuffle(voices);
-    result.rounds.push({ round, order });
-    for (const voice of order) {
-      result.activeRequest = {kind:'measured',round,voice};
-      const trial = await measure(voice);
+    const requests=order.flatMap(voice=>{
+      const speedOrder=(round+voices.indexOf(voice))%2?[...speeds]:[...speeds].reverse();
+      return speedOrder.map(speed=>({voice,speed}));
+    });
+    result.rounds.push({ round, order, requests });
+    for (const {voice,speed} of requests) {
+      result.activeRequest = {kind:'measured',round,voice,speed};
+      const trial = await measure(voice,speed);
       result.trials.push({ round, ...trial, memoryAfter: memorySample() });
       delete result.activeRequest;
-      console.log('Trial', round, voice, JSON.stringify({ firstMs: Math.round(trial.firstMs), totalMs: Math.round(trial.totalMs), durationSeconds: trial.durationSeconds }));
+      console.log('Trial', round, voice, speed+'x', JSON.stringify({ firstMs: Math.round(trial.firstMs), totalMs: Math.round(trial.totalMs), durationSeconds: trial.durationSeconds }));
       await checkpoint();
     }
   }

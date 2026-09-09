@@ -19,7 +19,7 @@ By default the model runs on the visitor's device, with no Python server, infere
 - **Phrase streaming:** playback begins when the first processed phrase is available, while later phrases are generated.
 - **Auto-play while typing:** an optional 700 ms typing-pause trigger with cancellation and only the newest pending request retained.
 - **Eight pretrained voices:** Bella, Jasper, Luna, Bruno, Rosie, Hugo, Kiki, and Leo.
-- **Speaking controls:** 0.5x–2x speed, Stop, replay, and WAV download.
+- **Speaking controls:** faster **1.2x default for all eight voices**, adjustable from 0.5x–2x, Stop, replay, and WAV download.
 - **Natural speech preparation:** English text normalization, preserved punctuation and contractions, contextual phrase boundaries, and deliberate pauses.
 - **Native 24 kHz output:** optional local resampling to 44.1 or 48 kHz.
 - **Accessible, responsive interface:** labelled controls, keyboard operation, status messages, copy text, and light/dark themes.
@@ -47,7 +47,7 @@ The first visit downloads approximately **60.05 MB of model and voice assets**, 
 
 Open the public [Kural TTS demo](https://kural-tts.vercel.app). For your own Vercel deployment, import this repository with `voice-lab` as the Root Directory; its `vercel.json` configures the build automatically. See the [Vercel deployment guide](voice-lab/README.md#deploy-on-vercel).
 
-This candidate disables automatic Vercel deployments from `main` while the latency gate is failing. Publishing these source changes does not update the live demo. Re-enable automatic deployment only after the agreed release checks pass.
+Automatic Vercel deployments from `main` remain disabled while the latency gate is failing. The browser CPU app has been published through an explicitly authorized production deployment; a Git push alone does not update it. The optional native backend is not enabled on the public demo.
 
 ### Build and run the production version locally
 
@@ -150,6 +150,16 @@ Last keystroke to first audible speech
 
 Manual Play does not add the typing-pause threshold. Device load, phrase length, and the selected voice affect actual response time.
 
+### Why voices have different latency, and the faster default
+
+All eight voices share the same model weights and ONNX session. The selected 256-value voice embedding changes the model's delivery, including its predicted phoneme durations. A longer waveform requires more work in the duration-dependent parts of the model and waveform decoder. The fixed text-processing work remains, so inference latency is not proportional to audio length. CPU scheduling and measurement variation also affect individual requests.
+
+The upstream configuration supplies speed priors of **0.9 for Hugo and 0.8 for the other seven voices**. Kural preserves those priors and multiplies them by the public speed setting. At the old public 1.0x setting, the benchmark sentence produced about **7.79 seconds for Bella and 4.99 seconds for Hugo**. These are output lengths, not generation times. A shared speed setting does not imply a shared speaking rhythm or identical latency.
+
+The interface now starts at **1.2x for every voice**, and keeps that rate when switching voices. The actual model speed inputs become **0.96** for seven voices and **1.08** for Hugo. In the pinned ONNX graph, `speed` feeds a `Div` followed by duration rounding and clipping. Raising it shortens predicted durations before waveform generation; the player still plays the resulting 24 kHz samples at their normal sample rate. This can reduce both speaking time and synthesis work without resampling playback to a higher pitch.
+
+Duration rounding, minimum durations, fixed computation, and quiet-edge shaping mean neither audio length nor inference time is guaranteed to fall by exactly 1/1.2. The slider still allows **1.0x** and the full **0.5x–2x** range. Faster delivery is a user preference, not evidence of better naturalness or a two-second latency guarantee.
+
 ### Would WebGPU reduce latency?
 
 **Possibly, depending on the model, device, and sentence length. It does not make latency decrease continuously with use.** GPU acceleration can shorten model computation, but initialization, shader preparation, transfers between CPU and GPU, and returning audio to CPU memory add overhead. Short phrases can therefore see little benefit or become slower. Warmed inference must be measured separately from the first run. See [ONNX Runtime WebGPU guidance](https://onnxruntime.ai/docs/tutorials/web/ep-webgpu.html).
@@ -198,6 +208,29 @@ The page reads `GET /api/tts` to select its runtime. In browser mode, speech req
 The integration test disables networking after **Ready**, then generates new text and exports a real WAV. This demonstrates local synthesis after initialization. It does not guarantee that a fresh page, private-site sign-in, or missing application assets can load offline. File hosts still receive ordinary request metadata such as IP addresses.
 
 ## Measured results
+
+### Faster speech: paired 1.0x versus 1.2x comparison
+
+The same sentence was synthesized at both rates with one warmed browser CPU session: **five trials per voice per rate, 80 measured requests**, plus 16 excluded warmups. Voice order was seeded and shuffled; rate order alternated within adjacent voice pairs. Generation means request-to-complete-PCM, excluding model startup, WAV export and playback. It is distinct from the output audio duration.
+
+> The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.
+
+| Voice | Generation at 1.0x | Generation at 1.2x | Change in median | Audio at 1.0x | Audio at 1.2x |
+|---|---:|---:|---:|---:|---:|
+| Bella | 12.809 s | 7.386 s | 42.3% less | 7.790 s | 6.440 s |
+| Jasper | 7.754 s | 8.522 s | 9.9% more | 5.615 s | 4.860 s |
+| Luna | 7.511 s | 5.845 s | 22.2% less | 5.835 s | 4.970 s |
+| Bruno | 13.609 s | 8.087 s | 40.6% less | 6.330 s | 5.300 s |
+| Rosie | 8.005 s | 6.854 s | 14.4% less | 7.280 s | 5.660 s |
+| Hugo | 7.782 s | 7.619 s | 2.1% less | 4.985 s | 4.585 s |
+| Kiki | 6.895 s | 7.910 s | 14.7% more | 5.940 s | 5.125 s |
+| Leo | 8.434 s | 7.090 s | 15.9% less | 7.200 s | 5.925 s |
+
+These are medians from one local production-build run on **13th Gen Intel(R) Core(TM) i5-1335U**, Chromium 153.0.8010.12, one WebAssembly thread, pinned FP32 Nano 0.8, 24 kHz, with profiling enabled. Pinned local model files passed SHA-256 checks; networking was disabled after initialization. Timing variation remains despite paired ordering, so the percentages are descriptive, not a guaranteed improvement on another request or device.
+
+At 1.2x, **1/40** measured requests completed below two seconds. The two-second requirement **remains unmet**. All 80 requests returned finite, non-silent PCM. This checks audio integrity, not pronunciation or subjective naturalness. See the [complete comparison, per-request timings and reproduction instructions](benchmark-results/speed-20260909/REPORT.md).
+
+Model inference accounted for **98.9% of aggregate measured generation time** across both rates. Shorter speech helps reduce model work, but this run does not demonstrate faster generation for every voice: Jasper and Kiki had higher generation-time medians at 1.2x.
 
 ### Browser CPU latency work: local experiments, release gate not met
 
@@ -264,13 +297,13 @@ The first run's slowest request spent 11.73 of 12.05 seconds in inference, with 
 
 The following are recorded engineering observations from **8–9 September 2026**, not guarantees for every device or the current Auto-play interaction. The native and browser experiments use different runtimes and workloads and should not be presented as a single direct competition.
 
-### Current pipeline: latency across all eight voices
+### Recorded browser pipeline at 1.0x: latency across all eight voices
 
 Measured on **9 September 2026**, using this exact sentence for every voice:
 
 > The morning sun warmed the quiet garden, and a gentle breeze carried the scent of fresh flowers.
 
-**Conditions:** current production worker from [commit `5e6049f`](https://github.com/Madan94/kural-tts/commit/5e6049f), pinned Nano 0.8 model, public speed **1x**, native **24 kHz** audio, **one WebAssembly CPU thread**, and **five measured runs per voice**. One shared model session was initialized, then each voice received one excluded warm-up on the same sentence. Voice order was shuffled in every round with seed `20260909`. All 40 measured requests invoked real inference directly, bypassing the page's replay cache; browser networking was disabled after initialization.
+**Conditions:** production worker recorded from [commit `5e6049f`](https://github.com/Madan94/kural-tts/commit/5e6049f), pinned Nano 0.8 model, public speed **1x**, native **24 kHz** audio, **one WebAssembly CPU thread**, and **five measured runs per voice**. One shared model session was initialized, then each voice received one excluded warm-up on the same sentence. Voice order was shuffled in every round with seed `20260909`. All 40 measured requests invoked real inference directly, bypassing the page's replay cache; browser networking was disabled after initialization. This is a historical 1.0x snapshot; the current UI default is 1.2x.
 
 The test ran in headless **Chromium 153.0.8010.12** on **Windows, Intel Core i5-1335U, 12 logical processors, about 16 GB RAM**. Vercel served the application assets; synthesis ran on the test laptop. Device activity and memory availability were not controlled, so the observed ranges are included.
 

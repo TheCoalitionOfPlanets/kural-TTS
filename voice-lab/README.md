@@ -19,6 +19,8 @@ Open the Local URL printed by the server, normally http://localhost:3000. Use a 
 
 Enter English text, choose one of eight voices, set the speaking speed, and select **Play**. Audio starts as phrases become available. **Stop** cancels generation or playback. **Download Audio** saves the generated WAV. Changing text, voice, or speed disables an outdated download until fresh audio is generated.
 
+All eight voices start at **1.2x** for faster speech, and switching voices keeps the selected speed. Use **1.0x** for the previous speaking rate. The slider still supports 0.5x–2x. This controls the model's predicted durations: shorter audio can require less synthesis work, but latency does not fall in exact proportion to the speed setting.
+
 The model generates at 24 kHz. The 44.1 kHz and 48 kHz settings resample output for playback and export; they do not increase the model's original audio detail. Speed controls model generation rather than pitch-shifting saved audio. Playback of unchanged text, voice, and speed reuses the completed clip.
 
 Copy text with the upper-right icon. The moon/sun button switches between light and dark mode. There are no comparison panels, benchmark controls, or WebGPU options.
@@ -64,6 +66,14 @@ npm run test:browser -- --output=test-results/browser
 Browser checks require an internet connection for the real model and can take several minutes on a cold cache. The test runner clears only ignored `test-results/browser/`; named exports from older tests also use `test-results/`. Benchmark evidence uses `outputs/benchmarks/` so test-runner cleanup cannot remove it.
 
 For the main browser UI test, `KURAL_TEST_MODEL_DIR` can explicitly select a directory containing the pinned ONNX model and `voices.npz`. Their SHA-256 hashes are checked before test routes supply the files. This still executes real WASM synthesis, but it does not validate live Hugging Face downloads; run without this variable for that check.
+
+To compare the previous 1.0x rate against the new 1.2x default in one warmed worker, run the following against a production server:
+
+```powershell
+node scripts/benchmark-voices.mjs --url http://localhost:3000 --speed 1 --compare-speed 1.2 --repeats 5 --threads 1 --profile --output outputs/benchmarks/speed-comparison --enforce-gate
+```
+
+The harness alternates rate order for each voice and records every request, audio duration and generation time. Add `--model-dir` with the pinned snapshot directory to use hash-verified local model files. The default single-rate benchmark still uses 1.0x unless `--speed` is supplied. See the [all-voice comparison and raw evidence](../benchmark-results/speed-20260909/REPORT.md); a failed latency gate is preserved and exits with code 2.
 
 ## Implementation
 
