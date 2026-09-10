@@ -91,7 +91,7 @@ export default function Home(){
     if(!context||!playback||!job.current)return;
     if(context.state==='running'){
       const timestamp=context.getOutputTimestamp?.();
-      const now=timestamp?.performanceTime
+      const now=timestamp?.performanceTime&&timestamp.contextTime!==undefined
         ?Math.min(context.currentTime,timestamp.contextTime+(performance.now()-timestamp.performanceTime)/1000)
         :Math.max(0,context.currentTime-context.baseLatency-(context.outputLatency||0));
       let end:number|undefined;
