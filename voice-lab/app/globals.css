@@ -108,6 +108,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   color: var(--muted); font-size: 11px; line-height: 1.5;
 }
 .text-counts b { color: #5e6959; margin-left: 5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.read-along { margin: 0 0 24px; padding: 20px 25px; border: 1px solid var(--line); border-radius: 13px; background: var(--field); }
+.read-along h2 { margin: 0 0 12px; color: var(--muted); font-size: 10px; font-weight: 550; letter-spacing: 1.45px; text-transform: uppercase; }
+.read-along p { min-height: 70px; max-height: 240px; margin: 0; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); font-size: 19px; line-height: 1.85; letter-spacing: -.25px; }
+.read-along p span { color: var(--muted); font-size: 14px; }
 .voice-controls { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .control-group { display: flex; align-items: center; gap: 13px; white-space: nowrap; }
 .control-group label { font-size: 12px; color: #67725f; font-weight: 500; }
@@ -212,6 +216,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .text-input textarea { min-height: 175px; height: 175px; padding: 4px 17px 16px; font-size: 16px; line-height: 1.85; }
   .copy-button { top: 10px; right: 9px; }
   .text-meta { margin: 10px 0 20px; gap: 4px 12px; }
+  .read-along { padding: 17px; margin-bottom: 20px; }
+  .read-along p { font-size: 16px; }
   .text-counts { gap: 14px; font-size: 10px; }
   .auto-play-toggle { font-size: 10px; }
   .voice-controls { display: grid; grid-template-columns: 1fr; gap: 20px; }
