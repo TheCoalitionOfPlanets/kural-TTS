@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ArrowUp, Check, Copy, Download, LoaderCircle, Moon, Settings, Square, Sun } from 'lucide-react';
+import { ArrowUp, Check, Copy, LoaderCircle, Moon, Settings, Square, Sun, Volume2 } from 'lucide-react';
 import { wav } from '../lib/audio';
 import { playbackFor, wordCues, type SpeechPhrase, type PhraseCue, type TranscriptPlayback } from '../lib/speech-stream';
 import { AnswerSegmenter, streamAnswer } from '../lib/chat-stream';
@@ -76,6 +76,8 @@ export default function Home(){
   const scheduledUntil=useRef(0);
   const objectUrls=useRef<string[]>([]);
   const copyTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+  const replay=useRef<HTMLAudioElement|null>(null);
+  const [replayingId,setReplayingId]=useState('');
   const busy=phase!=='idle';
 
   const finishIfDone=useCallback(()=>{
@@ -224,7 +226,7 @@ export default function Home(){
       live.current=null;answer.current?.abort();
       if(transcriptFrame.current!==null)cancelAnimationFrame(transcriptFrame.current);
       transcriptPlayback.current=null;job.current='';
-      urls.forEach(URL.revokeObjectURL);void player.current?.close();if(copyTimer.current)clearTimeout(copyTimer.current);
+      replay.current?.pause();replay.current=null;urls.forEach(URL.revokeObjectURL);void player.current?.close();if(copyTimer.current)clearTimeout(copyTimer.current);
     };
   },[]);
   useEffect(()=>{
@@ -250,6 +252,19 @@ export default function Home(){
     try{localStorage.setItem('kural-theme',next?'dark':'light');}catch{/* The theme still works for this visit. */}
     window.dispatchEvent(new Event('kural-theme'));
   }
+  function stopReplay(){
+    replay.current?.pause();replay.current=null;setReplayingId('');
+  }
+  function toggleReplay(message:Message){
+    if(replayingId===message.id){stopReplay();return;}
+    if(!message.audio||busy)return;
+    stopReplay();
+    // Replays the answer's saved recording, so the model does not run again.
+    const audio=new Audio(message.audio.url);replay.current=audio;setReplayingId(message.id);
+    const finished=()=>{if(replay.current===audio){replay.current=null;setReplayingId('');}};
+    audio.onended=finished;audio.onerror=finished;
+    audio.play().catch(()=>{finished();setError('This answer could not be played. Please try again.');});
+  }
   async function copyMessage(message:Message){
     try{
       await navigator.clipboard.writeText(message.text);setCopiedId(message.id);
@@ -260,7 +275,7 @@ export default function Home(){
   function retry(){stop();setError('');readyRef.current=false;setReady(false);setLoading('Loading model…');setProgress(0);setEngineVersion(version=>version+1);}
   const ask=useCallback(async(prompt:string)=>{
     if(!readyRef.current)return;
-    stop();setError('');
+    stop();stopReplay();setError('');
     const id=crypto.randomUUID();
     setMessages(list=>[...list,{id:id+':you',role:'user',text:prompt},{id,role:'assistant',text:'',voice}]);
     setSpeaking(id);setReveal({id,start:0,end:0});setPhase('generating');
@@ -344,7 +359,7 @@ export default function Home(){
                   :<span className="chat-thinking" aria-label="Preparing the answer"><i/><i/><i/></span>}</p>
                 {!streaming&&message.text&&<div className="chat-tools">
                   <button type="button" onClick={()=>void copyMessage(message)} aria-label={copiedId===message.id?'Answer copied':'Copy answer'} title={copiedId===message.id?'Copied!':'Copy'}>{copiedId===message.id?<Check size={15}/>:<Copy size={15}/>}</button>
-                  {message.audio&&message.audio.rate===sampleRate&&<button type="button" aria-label="Download this answer as audio" title="Download audio" onClick={()=>{const anchor=document.createElement('a');anchor.href=message.audio!.url;anchor.download='kural-'+(message.voice??voice).toLowerCase()+'.wav';anchor.click();}}><Download size={15}/></button>}
+                  {message.audio&&<button type="button" className={replayingId===message.id?'active':undefined} disabled={busy&&replayingId!==message.id} onClick={()=>toggleReplay(message)} aria-pressed={replayingId===message.id} aria-label={replayingId===message.id?'Stop playing this answer':'Play this answer aloud'} title={replayingId===message.id?'Stop':'Listen'}>{replayingId===message.id?<Square size={14}/>:<Volume2 size={15}/>}</button>}
                 </div>}
               </div>
             </article>;

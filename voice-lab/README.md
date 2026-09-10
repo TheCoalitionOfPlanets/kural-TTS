@@ -35,7 +35,7 @@ Speech delivery now preserves sentence context, quoted questions, and paragraph 
 
 ## Ask AI
 
-The **Ask AI** button sends whatever is in the text box to [Groq](https://groq.com) and speaks the answer while it is still being written. Words are cut into phrases at real punctuation as they arrive, each phrase is synthesised by the same on-device engine, and the clips are scheduled back to back so the answer plays as one continuous voice. The live transcript reveals each phrase in step with the audio, and the finished answer can be downloaded like any other clip.
+The **Ask AI** button sends whatever is in the text box to [Groq](https://groq.com) and speaks the answer while it is still being written. Words are cut into phrases at real punctuation as they arrive, each phrase is synthesised by the same on-device engine, and the clips are scheduled back to back so the answer plays as one continuous voice. The live transcript reveals each phrase in step with the audio, and the speaker button under a finished answer replays its recording without running the model again.
 
 Create `voice-lab/.env.local` (already ignored by Git and by `.vercelignore`):
 

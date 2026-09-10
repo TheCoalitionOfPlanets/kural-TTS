@@ -156,6 +156,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   transition: color .2s, background .2s;
 }
 .chat-tools button:hover { color: var(--accent); background: var(--accent-soft); }
+.chat-tools button.active { color: var(--accent); background: var(--accent-soft); }
+.chat-tools button:disabled { opacity: .4; }
+.chat-tools button:disabled:hover { color: inherit; background: transparent; }
 
 /* Composer ------------------------------------------------------------------------ */
 .composer-bar { flex: none; border-top: 1px solid #dedfd566; background: #f6f4efcc; backdrop-filter: blur(8px); }
