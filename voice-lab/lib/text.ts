@@ -121,8 +121,8 @@ function expressivePhrases(text:string):SpeechPhrase[] {
   for(let p=0;p<paragraphs.length;p++){
     for(const sentence of naturalSentences(paragraphs[p])){
       let rest=sentence;
-      while(rest.length>(phrases.length===0?110:210)){
-        const first=phrases.length===0,min=first?40:85,max=first?125:210;
+      while(rest.length>220){
+        const min=85,max=210;
         const punctuation=[...rest.matchAll(/[,;:—]\s+/g)].map(m=>m.index!+m[0].length).filter(i=>i>=min&&i<=max);
         const clauses=[...rest.matchAll(/\s+(?=(?:and|but|because|while|so|although|where|which)\s)/gi)].map(m=>m.index!+m[0].length).filter(i=>i>=min&&i<=max);
         let cut=punctuation.at(-1)??clauses.at(-1)??-1;

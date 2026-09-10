@@ -111,7 +111,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .read-along { margin: 0 0 24px; padding: 20px 25px; border: 1px solid var(--line); border-radius: 13px; background: var(--field); }
 .read-along h2 { margin: 0 0 12px; color: var(--muted); font-size: 10px; font-weight: 550; letter-spacing: 1.45px; text-transform: uppercase; }
 .read-along p { min-height: 70px; max-height: 240px; margin: 0; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); font-size: 19px; line-height: 1.85; letter-spacing: -.25px; }
-.read-along p span { color: var(--muted); font-size: 14px; }
+.read-along-placeholder { color: var(--muted); font-size: 14px; }
+.read-along mark { color: var(--ink); background: var(--accent-soft); border-radius: 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .voice-controls { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .control-group { display: flex; align-items: center; gap: 13px; white-space: nowrap; }
 .control-group label { font-size: 12px; color: #67725f; font-weight: 500; }
