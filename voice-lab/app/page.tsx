@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ArrowUp, Check, Copy, Download, LoaderCircle, Moon, Square, Sun } from 'lucide-react';
+import { ArrowUp, Check, Copy, Download, LoaderCircle, Moon, Settings, Square, Sun } from 'lucide-react';
 import { wav } from '../lib/audio';
 import { playbackFor, wordCues, type SpeechPhrase, type PhraseCue, type TranscriptPlayback } from '../lib/speech-stream';
 import { AnswerSegmenter, streamAnswer } from '../lib/chat-stream';
@@ -56,6 +56,8 @@ export default function Home(){
   const [speaking,setSpeaking]=useState('');
   const [reveal,setReveal]=useState<Reveal|null>(null);
   const [copiedId,setCopiedId]=useState('');
+  const [settingsOpen,setSettingsOpen]=useState(false);
+  const settingsMenu=useRef<HTMLDivElement|null>(null);
   const live=useRef<Session|null>(null);
   const answer=useRef<AbortController|null>(null);
   const log=useRef<HTMLDivElement|null>(null);
@@ -236,6 +238,13 @@ export default function Home(){
     field.style.height='auto';field.style.height=Math.min(field.scrollHeight,168)+'px';
   },[draft]);
 
+  useEffect(()=>{
+    if(!settingsOpen)return;
+    const outside=(event:PointerEvent)=>{if(!settingsMenu.current?.contains(event.target as Node))setSettingsOpen(false);};
+    const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'){setSettingsOpen(false);settingsMenu.current?.querySelector<HTMLButtonElement>('.settings-button')?.focus();}};
+    document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape);
+    return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);};
+  },[settingsOpen]);
   function toggleTheme(){
     const next=!dark;sessionTheme=next;
     try{localStorage.setItem('kural-theme',next?'dark':'light');}catch{/* The theme still works for this visit. */}
@@ -301,9 +310,14 @@ export default function Home(){
     <header className="site-header"><div className="header-inner">
       <div className="brand"><span className="brand-symbol" aria-hidden="true"><i/><i/><i/><i/></span><div><h1>Kural <span>TTS</span></h1><p>Give your words a voice.</p></div></div>
       <div className="header-settings">
-        <div className="control-group"><label htmlFor="voice">Voice:</label><select id="voice" value={voice} disabled={busy} onChange={event=>setVoice(event.target.value)}>{VOICES.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></div>
-        <div className="control-group speed-control"><label htmlFor="speed">Speed:</label><input id="speed" type="range" min="0.5" max="2" step="0.1" value={speed} disabled={busy} onChange={event=>setSpeed(Number(event.target.value))} aria-valuetext={speed+' times normal speed'}/><output htmlFor="speed">{speed}x</output></div>
-        <div className="control-group"><label htmlFor="sample-rate">Sample Rate:</label><select id="sample-rate" value={sampleRate} disabled={busy} onChange={event=>setSampleRate(Number(event.target.value))}><option value={24000}>24 kHz (Native)</option><option value={44100}>44.1 kHz</option><option value={48000}>48 kHz</option></select></div>
+        <div className="settings-menu" ref={settingsMenu}>
+          <button type="button" className="theme-button settings-button" aria-haspopup="true" aria-expanded={settingsOpen} aria-controls="speech-settings" aria-label="Speech settings" title="Speech settings" onClick={()=>setSettingsOpen(open=>!open)}><Settings size={20}/></button>
+          {settingsOpen&&<div className="settings-panel" id="speech-settings" role="group" aria-label="Speech settings">
+            <div className="control-group"><label htmlFor="voice">Voice:</label><select id="voice" value={voice} disabled={busy} onChange={event=>setVoice(event.target.value)}>{VOICES.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></div>
+            <div className="control-group speed-control"><label htmlFor="speed">Speed:</label><input id="speed" type="range" min="0.5" max="2" step="0.1" value={speed} disabled={busy} onChange={event=>setSpeed(Number(event.target.value))} aria-valuetext={speed+' times normal speed'}/><output htmlFor="speed">{speed}x</output></div>
+            <div className="control-group"><label htmlFor="sample-rate">Sample Rate:</label><select id="sample-rate" value={sampleRate} disabled={busy} onChange={event=>setSampleRate(Number(event.target.value))}><option value={24000}>24 kHz (Native)</option><option value={44100}>44.1 kHz</option><option value={48000}>48 kHz</option></select></div>
+          </div>}
+        </div>
         <button className="theme-button" onClick={toggleTheme} aria-label={dark?'Switch to light mode':'Switch to dark mode'} title={dark?'Switch to light mode':'Switch to dark mode'}>{dark?<Sun size={20}/>:<Moon size={20}/>}</button>
       </div>
     </div></header>
