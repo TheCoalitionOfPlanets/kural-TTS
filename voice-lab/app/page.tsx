@@ -7,7 +7,7 @@ import { playbackFor, wordCues, type SpeechPhrase, type PhraseCue, type Transcri
 import { AnswerSegmenter, streamAnswer } from '../lib/chat-stream';
 import type { SpeechConfiguration, WorkerReply } from '../lib/types';
 
-const VOICES=[['Bella','Bella · Female'],['Jasper','Jasper · Male'],['Luna','Luna · Female'],['Bruno','Bruno · Male'],['Rosie','Rosie · Female'],['Hugo','Hugo · Male'],['Kiki','Kiki · Female'],['Leo','Leo · Male']];
+const VOICE='Hugo';
 const SUGGESTIONS=['Why does the sky look blue?','Tell me a two-sentence bedtime story.','What should I cook with rice and eggs?'];
 type Message={id:string;role:'user'|'assistant';text:string;voice?:string;audio?:{url:string;rate:number}};
 type Reveal={id:string;start:number;end:number};
@@ -39,7 +39,6 @@ async function audioFile(pcm:Float32Array,rate:number):Promise<string>{
 export default function Home(){
   const [messages,setMessages]=useState<Message[]>([]);
   const [draft,setDraft]=useState('');
-  const [voice,setVoice]=useState('Bella');
   const [speed,setSpeed]=useState(1);
   const [sampleRate,setSampleRate]=useState(24000);
   const dark=useSyncExternalStore(subscribeTheme,readTheme,()=>false);
@@ -277,10 +276,10 @@ export default function Home(){
     if(!readyRef.current)return;
     stop();stopReplay();setError('');
     const id=crypto.randomUUID();
-    setMessages(list=>[...list,{id:id+':you',role:'user',text:prompt},{id,role:'assistant',text:'',voice}]);
+    setMessages(list=>[...list,{id:id+':you',role:'user',text:prompt},{id,role:'assistant',text:'',voice:VOICE}]);
     setSpeaking(id);setReveal({id,start:0,end:0});setPhase('generating');
     job.current=id;active.current=true;generating.current=true;outputRate.current=sampleRate;
-    const stream:Session={id,phrases:[],cursor:0,inFlight:false,voice,speed,pieces:[],samples:0,text:'',textDone:false,pending:[],requestStarted:0,generationMs:0};
+    const stream:Session={id,phrases:[],cursor:0,inFlight:false,voice:VOICE,speed,pieces:[],samples:0,text:'',textDone:false,pending:[],requestStarted:0,generationMs:0};
     transcriptPlayback.current=playbackFor();live.current=stream;
     const controller=new AbortController();answer.current=controller;
     try{
@@ -306,7 +305,7 @@ export default function Home(){
       stop();setError(e instanceof Error?e.message:'The assistant could not answer. Please retry.');
       if(!stream.text)setMessages(list=>list.filter(message=>message.id!==id));
     }finally{if(answer.current===controller)answer.current=null;}
-  },[getPlayer,pumpLive,sampleRate,speed,stop,voice]);
+  },[getPlayer,pumpLive,sampleRate,speed,stop]);
   function send(){
     if(busy){stop();return;}
     const prompt=draft.trim();
@@ -328,7 +327,7 @@ export default function Home(){
         <div className="settings-menu" ref={settingsMenu}>
           <button type="button" className="theme-button settings-button" aria-haspopup="true" aria-expanded={settingsOpen} aria-controls="speech-settings" aria-label="Speech settings" title="Speech settings" onClick={()=>setSettingsOpen(open=>!open)}><Settings size={20}/></button>
           {settingsOpen&&<div className="settings-panel" id="speech-settings" role="group" aria-label="Speech settings">
-            <div className="control-group"><label htmlFor="voice">Voice:</label><select id="voice" value={voice} disabled={busy} onChange={event=>setVoice(event.target.value)}>{VOICES.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></div>
+            <div className="control-group fixed-voice"><span>Voice</span><strong>{VOICE}</strong></div>
             <div className="control-group speed-control"><label htmlFor="speed">Speed:</label><input id="speed" type="range" min="0.5" max="2" step="0.1" value={speed} disabled={busy} onChange={event=>setSpeed(Number(event.target.value))} aria-valuetext={speed+' times normal speed'}/><output htmlFor="speed">{speed}x</output></div>
             <div className="control-group"><label htmlFor="sample-rate">Sample Rate:</label><select id="sample-rate" value={sampleRate} disabled={busy} onChange={event=>setSampleRate(Number(event.target.value))}><option value={24000}>24 kHz (Native)</option><option value={44100}>44.1 kHz</option><option value={48000}>48 kHz</option></select></div>
           </div>}
