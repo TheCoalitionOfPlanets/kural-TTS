@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ArrowUp, Check, Copy, LoaderCircle, Moon, Settings, Square, Sun, Volume2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Check, Copy, LoaderCircle, Moon, Settings, Square, Sun, Volume2 } from 'lucide-react';
 import { wav } from '../lib/audio';
 import { playbackFor, wordCues, type SpeechPhrase, type PhraseCue, type TranscriptPlayback } from '../lib/speech-stream';
 import { AnswerSegmenter, streamAnswer } from '../lib/chat-stream';
@@ -60,6 +60,9 @@ export default function Home(){
   const live=useRef<Session|null>(null);
   const answer=useRef<AbortController|null>(null);
   const log=useRef<HTMLDivElement|null>(null);
+  const content=useRef<HTMLDivElement|null>(null);
+  const followLatest=useRef(true);
+  const [showLatest,setShowLatest]=useState(false);
   const composer=useRef<HTMLTextAreaElement|null>(null);
   const transcriptPlayback=useRef<TranscriptPlayback|null>(null);
   const transcriptFrame=useRef<number|null>(null);
@@ -229,9 +232,15 @@ export default function Home(){
     };
   },[]);
   useEffect(()=>{
-    const view=log.current;
-    if(view)view.scrollTop=view.scrollHeight;
-  },[messages,reveal]);
+    const view=log.current,thread=content.current;
+    if(!view||!thread)return;
+    const observer=new ResizeObserver(()=>{
+      if(followLatest.current)view.scrollTop=view.scrollHeight;
+      else if(view.scrollHeight<=view.clientHeight){followLatest.current=true;setShowLatest(false);}
+    });
+    observer.observe(view);observer.observe(thread);
+    return()=>observer.disconnect();
+  },[]);
   useEffect(()=>{
     // Grow the composer with the draft instead of scrolling a one-line box.
     const field=composer.current;
@@ -275,6 +284,7 @@ export default function Home(){
   const ask=useCallback(async(prompt:string)=>{
     if(!readyRef.current)return;
     stop();stopReplay();setError('');
+    followLatest.current=true;setShowLatest(false);
     const id=crypto.randomUUID();
     setMessages(list=>[...list,{id:id+':you',role:'user',text:prompt},{id,role:'assistant',text:'',voice:VOICE}]);
     setSpeaking(id);setReveal({id,start:0,end:0});setPhase('generating');
@@ -315,6 +325,15 @@ export default function Home(){
   function composerKey(event:React.KeyboardEvent<HTMLTextAreaElement>){
     if(event.key==='Enter'&&!event.shiftKey&&!event.nativeEvent.isComposing){event.preventDefault();send();}
   }
+  function trackScroll(){
+    const view=log.current;if(!view)return;
+    const atEnd=view.scrollHeight-view.scrollTop-view.clientHeight<64;
+    followLatest.current=atEnd;setShowLatest(!atEnd);
+  }
+  function scrollToLatest(){
+    followLatest.current=true;setShowLatest(false);
+    const view=log.current;if(view)view.scrollTop=view.scrollHeight;
+  }
 
   const status=!ready?`${loading} ${progress}%`
     :speaking?(phase==='generating'?'Thinking and preparing speech…':'Speaking the answer…')
@@ -337,7 +356,8 @@ export default function Home(){
     </div></header>
 
     <main className="chat-main">
-      <div className="chat-log" ref={log} role="log" aria-live="off" aria-label="Conversation">
+      <div className="chat-log" ref={log} role="log" aria-live="off" aria-label="Conversation" tabIndex={0} onScroll={trackScroll}>
+        <div className="chat-content" ref={content}>
         {messages.length===0
           ?<div className="chat-empty">
             <h2>Ask anything, hear the answer.</h2>
@@ -363,7 +383,9 @@ export default function Home(){
               </div>
             </article>;
           })}
+        </div>
       </div>
+      {showLatest&&<button type="button" className="jump-latest" onClick={scrollToLatest} aria-label="Jump to latest message" title="Jump to latest message"><ArrowDown size={18}/></button>}
     </main>
 
     <footer className="composer-bar"><div className="composer-inner">
