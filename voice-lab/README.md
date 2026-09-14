@@ -33,6 +33,18 @@ Select **Live Streaming** inside the text box to type a sample paragraph word by
 
 Speech delivery now preserves sentence context, quoted questions, and paragraph pauses, with gentle audio joins and safer quiet endings. Read [how the complete browser pipeline works](docs/VOICE_PIPELINE.md), including network requests, latency tradeoffs, and the limits of naturalness improvements without retraining.
 
+## Ask AI
+
+The **Ask AI** button sends whatever is in the text box to [Groq](https://groq.com) and speaks the answer while it is still being written. Words are cut into phrases at real punctuation as they arrive, each phrase is synthesised by the same on-device engine, and the clips are scheduled back to back so the answer plays as one continuous voice. The live transcript reveals each phrase in step with the audio, and the speaker button under a finished answer replays its recording without running the model again.
+
+Create `voice-lab/.env.local` (already ignored by Git and by `.vercelignore`):
+
+```powershell
+GROQ_API_KEY=your-groq-api-key
+```
+
+`GROQ_MODEL` optionally selects a different chat model; the default is `openai/gpt-oss-120b`. Without a key the button reports that the assistant is not configured and the rest of the app is unaffected. On Vercel, add `GROQ_API_KEY` as a project environment variable.
+
 ## Deploy on Vercel
 
 Import `Madan94/kural-tts` in Vercel and select `voice-lab` as the **Root Directory**. The included `vercel.json` selects Next.js, installs with `npm ci`, and runs `npm run build:vercel`. Browser mode requires no application environment variables or inference API keys. The optional [native service guide](native/README.md) describes the separate persistent CPU process and private server configuration; the current native candidate is not approved by its latency gate.
@@ -57,6 +69,8 @@ npx tsc --noEmit
 npm run lint
 npm run build
 ```
+
+`npm run test:browser` drives a real browser against a running `npm run dev`. `tests/browser/chat.spec.ts` covers Ask AI and needs `GROQ_API_KEY` in `voice-lab/.env.local`; it checks that the answer is synthesised phrase by phrase, that the scheduled clips leave no silence between them, and that stopping an answer leaves nothing behind for the next question.
 
 Next.js and vinext both generate route declarations in `.next/types`. Running `next typegen` before the standalone TypeScript check refreshes the Next.js declarations after switching build paths.
 

@@ -1,18 +1,19 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Check, Copy, Download, LoaderCircle, Moon, Play, Radio, Square, Sun } from 'lucide-react';
+import { ArrowUp, Check, Copy, LoaderCircle, Moon, Settings, Square, Sun, Volume2 } from 'lucide-react';
 import { wav } from '../lib/audio';
-import { planText } from '../lib/text';
-import { phraseCue, playbackFor, speechPhrases, type SpeechPhrase, type Transcript, type PhraseCue, type TranscriptPlayback, type TranscriptView } from '../lib/speech-stream';
+import { playbackFor, wordCues, type SpeechPhrase, type PhraseCue, type TranscriptPlayback } from '../lib/speech-stream';
+import { AnswerSegmenter, streamAnswer } from '../lib/chat-stream';
 import type { SpeechConfiguration, WorkerReply } from '../lib/types';
 
-const INITIAL_TEXT='When I arrived at the station, the platform was unusually quiet and the little coffee shop beside the entrance had already closed for the evening. I checked my ticket and looked at the clock. Had I missed the train?';
 const VOICES=[['Bella','Bella · Female'],['Jasper','Jasper · Male'],['Luna','Luna · Female'],['Bruno','Bruno · Male'],['Rosie','Rosie · Female'],['Hugo','Hugo · Male'],['Kiki','Kiki · Female'],['Leo','Leo · Male']];
-type Clip={key:string;pcm:Float32Array;url:string;rate:number;transcript?:Transcript};
-type SpeechInput={text:string;voice:string;speed:number;sampleRate:number};
-type LiveSession={id:string;phrases:SpeechPhrase[];cursor:number;inFlight:boolean;voice:string;speed:number;pieces:Float32Array[];samples:number;transcript:Transcript;pending:{pcm:Float32Array;cue:PhraseCue}[];requestStarted:number;generationMs:number};
-const AUTO_PLAY_DELAY=700;
+const SUGGESTIONS=['Why does the sky look blue?','Tell me a two-sentence bedtime story.','What should I cook with rice and eggs?'];
+type Message={id:string;role:'user'|'assistant';text:string;voice?:string;audio?:{url:string;rate:number}};
+type Reveal={id:string;start:number;end:number};
+/** One answer being written by the model and spoken phrase by phrase at the same time. */
+type Session={id:string;phrases:SpeechPhrase[];cursor:number;inFlight:boolean;voice:string;speed:number;pieces:Float32Array[];samples:number;text:string;textDone:boolean;pending:{pcm:Float32Array;cues:PhraseCue[]}[];requestStarted:number;generationMs:number};
+
 let sessionTheme:boolean|undefined;
 function readTheme(){
   if(sessionTheme!==undefined)return sessionTheme;
@@ -36,53 +37,52 @@ async function audioFile(pcm:Float32Array,rate:number):Promise<string>{
 }
 
 export default function Home(){
-  const [text,setText]=useState(INITIAL_TEXT);
+  const [messages,setMessages]=useState<Message[]>([]);
+  const [draft,setDraft]=useState('');
   const [voice,setVoice]=useState('Bella');
   const [speed,setSpeed]=useState(1);
   const [sampleRate,setSampleRate]=useState(24000);
   const dark=useSyncExternalStore(subscribeTheme,readTheme,()=>false);
-  const [copied,setCopied]=useState(false);
   const [ready,setReady]=useState(false);
   const [loading,setLoading]=useState('Loading model…');
   const [progress,setProgress]=useState(0);
   const [error,setError]=useState('');
   const [phase,setPhase]=useState<'idle'|'generating'|'playing'>('idle');
-  const [clip,setClip]=useState<Clip|null>(null);
   const [engineVersion,setEngineVersion]=useState(0);
   const [serverMode,setServerMode]=useState(false);
   const [forceBrowser,setForceBrowser]=useState(false);
   const [gpuAcceleration,setGpuAcceleration]=useState(false);
   const [accelerationStatus,setAccelerationStatus]=useState('');
-  const [autoPlay,setAutoPlay]=useState(false);
-  const [liveStreaming,setLiveStreaming]=useState(false);
-  const [readAlong,setReadAlong]=useState<TranscriptView|null>(null);
-  const live=useRef<LiveSession|null>(null);
-  const transcriptView=useRef<HTMLParagraphElement|null>(null);
+  const [speaking,setSpeaking]=useState('');
+  const [reveal,setReveal]=useState<Reveal|null>(null);
+  const [copiedId,setCopiedId]=useState('');
+  const [settingsOpen,setSettingsOpen]=useState(false);
+  const settingsMenu=useRef<HTMLDivElement|null>(null);
+  const live=useRef<Session|null>(null);
+  const answer=useRef<AbortController|null>(null);
+  const log=useRef<HTMLDivElement|null>(null);
+  const composer=useRef<HTMLTextAreaElement|null>(null);
   const transcriptPlayback=useRef<TranscriptPlayback|null>(null);
   const transcriptFrame=useRef<number|null>(null);
-  const [autoRequest,setAutoRequest]=useState<SpeechInput|null>(null);
-  const pendingAuto=useRef<SpeechInput|null>(null);
   const engine=useRef<Worker|null>(null);
   const readyRef=useRef(false);
-  const composing=useRef(false);
   const player=useRef<AudioContext|null>(null);
   const sources=useRef(new Set<AudioBufferSourceNode>());
   const active=useRef(false);
   const job=useRef('');
   const generating=useRef(false);
   const outputRate=useRef(24000);
-  const outputKey=useRef('');
-  const scheduledUntil=useRef(0);
   const pendingSources=useRef(0);
+  const scheduledUntil=useRef(0);
   const objectUrls=useRef<string[]>([]);
   const copyTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
-  const clipKey=JSON.stringify([text,voice,speed]);
+  const replay=useRef<HTMLAudioElement|null>(null);
+  const [replayingId,setReplayingId]=useState('');
   const busy=phase!=='idle';
-  const requestAuto=useCallback((input:SpeechInput|null)=>{pendingAuto.current=input;setAutoRequest(input);},[]);
 
   const finishIfDone=useCallback(()=>{
     if(!generating.current&&pendingSources.current===0){
-      active.current=false;setPhase('idle');setLiveStreaming(false);
+      active.current=false;setPhase('idle');setSpeaking('');
     }else if(generating.current&&pendingSources.current===0)setPhase('generating');
   },[]);
   const syncTranscript=useCallback(function sync(){
@@ -100,16 +100,18 @@ export default function Home(){
         playback.end=playback.active.end;changed=true;
       }
       if(playback.active&&now>=playback.active.until){playback.active=null;changed=true;}
-      if(changed)setReadAlong({text:playback.text.slice(0,playback.end),start:playback.active?.start??playback.end});
+      if(changed){
+        const id=job.current,start=playback.active?.start??playback.end,end=playback.end;
+        setReveal(previous=>previous&&previous.id===id&&previous.start===start&&previous.end===end?previous:{id,start,end});
+      }
     }
     if(generating.current||pendingSources.current>0||playback.active||playback.cursor<playback.cues.length)transcriptFrame.current=requestAnimationFrame(sync);
   },[]);
-  const queueAudio=useCallback((pcm:Float32Array,jobId:string,cues:PhraseCue[]=[])=>{
+  const queueAudio=useCallback((pcm:Float32Array,jobId:string,cues:PhraseCue[])=>{
     const context=player.current;if(!context||jobId!==job.current)return;
     const buffer=context.createBuffer(1,pcm.length,24000);buffer.getChannelData(0).set(pcm);
     const source=context.createBufferSource();source.buffer=buffer;source.connect(context.destination);
-    const lead=live.current?.id===jobId ? .015 : .04;
-    const at=Math.max(context.currentTime+lead,scheduledUntil.current);scheduledUntil.current=at+buffer.duration;
+    const at=Math.max(context.currentTime+.015,scheduledUntil.current);scheduledUntil.current=at+buffer.duration;
     sources.current.add(source);
     pendingSources.current++;source.onended=()=>{sources.current.delete(source);source.disconnect();if(jobId!==job.current)return;pendingSources.current--;finishIfDone();};
     source.start(at);setPhase('playing');
@@ -119,11 +121,10 @@ export default function Home(){
     }
   },[finishIfDone,syncTranscript]);
   const stop=useCallback(()=>{
-    live.current=null;
+    live.current=null;answer.current?.abort();answer.current=null;
     if(transcriptFrame.current!==null)cancelAnimationFrame(transcriptFrame.current);
     transcriptFrame.current=null;transcriptPlayback.current=null;
-    setLiveStreaming(false);
-    setReadAlong(previous=>previous?{...previous,start:previous.text.length}:null);
+    setSpeaking('');
     const previousJob=job.current;job.current='';generating.current=false;active.current=false;pendingSources.current=0;scheduledUntil.current=0;
     for(const source of sources.current){try{source.stop();}catch{/* A source may already have ended. */}source.disconnect();}sources.current.clear();
     if(previousJob)engine.current?.postMessage({type:'cancel',job:previousJob});
@@ -135,21 +136,21 @@ export default function Home(){
     }
     return player.current;
   },[]);
-  const saveClip=useCallback(async(pcm:Float32Array,id:string,transcript?:Transcript)=>{
+  const attachAudio=useCallback(async(pcm:Float32Array,id:string)=>{
     try{
-      const rate=outputRate.current,key=outputKey.current;
-      const url=await audioFile(pcm,rate);
+      const rate=outputRate.current,url=await audioFile(pcm,rate);
       if(job.current!==id){URL.revokeObjectURL(url);return;}
-      objectUrls.current.forEach(URL.revokeObjectURL);objectUrls.current=[url];
-      setClip({key,pcm,url,rate,transcript});
-    }catch{if(job.current===id)setError('Audio played, but the download could not be prepared. Try the native sample rate.');}
+      objectUrls.current.push(url);
+      setMessages(list=>list.map(message=>message.id===id?{...message,audio:{url,rate}}:message));
+    }catch{/* The answer was spoken; only the download could not be prepared. */}
     if(job.current===id)finishIfDone();
   },[finishIfDone]);
   const pumpLive=useCallback(function pump(){
     const stream=live.current;
     if(!stream||job.current!==stream.id)return;
     if(stream.inFlight)return;
-    const done=stream.cursor===stream.phrases.length;
+    const drained=stream.cursor===stream.phrases.length;
+    const done=drained&&stream.textDone;
     const ahead=Math.max(0,scheduledUntil.current-(player.current?.currentTime??0));
     const buffered=stream.pending.reduce((sum,piece)=>sum+piece.pcm.length/24000,0);
     const spokenCharacters=stream.phrases.slice(0,stream.cursor).reduce((sum,phrase)=>sum+phrase.text.length,0);
@@ -157,21 +158,26 @@ export default function Home(){
     const remainingSeconds=stream.phrases.slice(stream.cursor).reduce((sum,phrase)=>sum+phrase.text.length*secondsPerCharacter,0);
     const nextSeconds=(stream.phrases[stream.cursor]?.text.length??0)*secondsPerCharacter;
     const generationRate=stream.generationMs/Math.max(1,stream.samples/24);
-    const reserve=Math.max(3,nextSeconds*generationRate*1.25+.5,remainingSeconds*Math.max(0,generationRate*1.15-1)+1);
-    if(done||ahead>.1||(stream.pending.length>=2&&buffered>=reserve)){
-      for(const piece of stream.pending)queueAudio(piece.pcm,stream.id,[piece.cue]);
+    // The model writes faster than the engine can speak, so a short head start is enough;
+    // the adaptive terms still hold playback back when the engine cannot keep ahead.
+    const reserve=Math.max(1.5,nextSeconds*generationRate*1.25+.5,remainingSeconds*Math.max(0,generationRate*1.15-1)+1);
+    if(done||ahead>.1||buffered>=reserve){
+      for(const piece of stream.pending)queueAudio(piece.pcm,stream.id,piece.cues);
       stream.pending=[];
     }
     if(done){
       live.current=null;generating.current=false;
+      if(!stream.samples){active.current=false;setPhase('idle');setSpeaking('');return;}
       const pcm=new Float32Array(stream.samples);
       let offset=0;for(const piece of stream.pieces){pcm.set(piece,offset);offset+=piece.length;}
-      void saveClip(pcm,stream.id,stream.transcript);
+      void attachAudio(pcm,stream.id);
       return;
     }
+    // A streamed answer waits here until the next words arrive.
+    if(drained)return;
     stream.inFlight=true;stream.requestStarted=performance.now();
-    engine.current?.postMessage({type:'generate',job:stream.id,text:stream.phrases[stream.cursor].text,voice:stream.voice,speed:stream.speed,continuation:stream.cursor<stream.phrases.length-1});
-  },[queueAudio,saveClip]);
+    engine.current?.postMessage({type:'generate',job:stream.id,text:stream.phrases[stream.cursor].text,voice:stream.voice,speed:stream.speed,continuation:!stream.textDone||stream.cursor<stream.phrases.length-1});
+  },[attachAudio,queueAudio]);
   useEffect(()=>{
     const controller=new AbortController();let instance:Worker|undefined;
     void(async()=>{
@@ -187,145 +193,194 @@ export default function Home(){
     if(controller.signal.aborted)return;
     setServerMode(configuration.mode==='native');
     instance=new Worker(configuration.mode==='native'?'/engine/native.worker.js':gpuAcceleration?'/engine/webgpu.worker.js':'/engine/tts.worker.js',{type:'module'});engine.current=instance;
-    instance.onmessage=async(event:MessageEvent<WorkerReply>)=>{
+    instance.onmessage=(event:MessageEvent<WorkerReply>)=>{
       const data=event.data;
       if(data.type==='ready'||data.type==='backend')setAccelerationStatus(data.info.fallbackReason?'Using CPU fallback':data.info.provider==='WebGPU + WebAssembly'?'GPU acceleration active':'');
       if(data.type==='loading'){setLoading(data.message);setProgress(data.progress);}
       if(data.type==='ready'){readyRef.current=true;setReady(true);setLoading('Ready');setProgress(100);}
       if(data.type==='error'){
         if(data.job&&data.job!==job.current)return;
-        stop();requestAuto(null);setError(data.message);
+        stop();setError(data.message);
         if(!data.job){readyRef.current=false;setReady(false);}
-      }
-      if(data.type==='chunk'&&data.job===job.current&&live.current?.id!==data.job){
-        queueAudio(data.chunk,data.job);
       }
       if(data.type==='complete'&&data.job===job.current){
         const stream=live.current;
-        if(stream?.id===data.job){
-          const cue=phraseCue(data.pcm,stream.phrases[stream.cursor]);
-          stream.pending.push({pcm:data.pcm,cue});
-          stream.transcript.cues.push({...cue,at:stream.samples/24000+cue.at,until:stream.samples/24000+cue.until});
-          stream.pieces.push(data.pcm);stream.samples+=data.pcm.length;
-          stream.generationMs+=performance.now()-stream.requestStarted;
-          stream.cursor++;stream.inFlight=false;pumpLive();
-        }else{
-          generating.current=false;await saveClip(data.pcm,data.job);
-        }
+        if(stream?.id!==data.job)return;
+        const phrase=stream.phrases[stream.cursor];
+        const cues=wordCues(data.pcm,stream.text,phrase);
+        stream.pending.push({pcm:data.pcm,cues});
+        stream.pieces.push(data.pcm);stream.samples+=data.pcm.length;
+        stream.generationMs+=performance.now()-stream.requestStarted;
+        stream.cursor++;stream.inFlight=false;pumpLive();
       }
     };
-    instance.onerror=()=>{stop();requestAuto(null);readyRef.current=false;setReady(false);setError('The voice could not load. Please retry in a current Chrome or Edge browser.');};
+    instance.onerror=()=>{stop();readyRef.current=false;setReady(false);setError('The voice could not load. Please retry in a current Chrome or Edge browser.');};
     instance.postMessage({type:'load',info:configuration.info});
     })().catch(error=>{if(controller.signal.aborted)return;readyRef.current=false;setReady(false);setError(error instanceof Error?error.message:'The speech engine could not load. Please retry.');});
     return()=>{controller.abort();instance?.terminate();engine.current=null;readyRef.current=false;};
-  },[engineVersion,forceBrowser,gpuAcceleration,pumpLive,queueAudio,requestAuto,saveClip,stop]);
+  },[engineVersion,forceBrowser,gpuAcceleration,pumpLive,stop]);
   useEffect(()=>{
+    // The list keeps its identity for the life of the page, so the cleanup sees every URL.
+    const urls=objectUrls.current;
     return()=>{
-      live.current=null;
+      live.current=null;answer.current?.abort();
       if(transcriptFrame.current!==null)cancelAnimationFrame(transcriptFrame.current);
       transcriptPlayback.current=null;job.current='';
-      objectUrls.current.forEach(URL.revokeObjectURL);void player.current?.close();if(copyTimer.current)clearTimeout(copyTimer.current);
+      replay.current?.pause();replay.current=null;urls.forEach(URL.revokeObjectURL);void player.current?.close();if(copyTimer.current)clearTimeout(copyTimer.current);
     };
   },[]);
   useEffect(()=>{
-    if(transcriptView.current)transcriptView.current.scrollTop=transcriptView.current.scrollHeight;
-  },[readAlong]);
+    const view=log.current;
+    if(view)view.scrollTop=view.scrollHeight;
+  },[messages,reveal]);
+  useEffect(()=>{
+    // Grow the composer with the draft instead of scrolling a one-line box.
+    const field=composer.current;
+    if(!field)return;
+    field.style.height='auto';field.style.height=Math.min(field.scrollHeight,168)+'px';
+  },[draft]);
 
+  useEffect(()=>{
+    if(!settingsOpen)return;
+    const outside=(event:PointerEvent)=>{if(!settingsMenu.current?.contains(event.target as Node))setSettingsOpen(false);};
+    const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'){setSettingsOpen(false);settingsMenu.current?.querySelector<HTMLButtonElement>('.settings-button')?.focus();}};
+    document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape);
+    return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);};
+  },[settingsOpen]);
   function toggleTheme(){
     const next=!dark;sessionTheme=next;
     try{localStorage.setItem('kural-theme',next?'dark':'light');}catch{/* The theme still works for this visit. */}
     window.dispatchEvent(new Event('kural-theme'));
   }
-  async function copyText(){
-    try{await navigator.clipboard.writeText(text);setCopied(true);if(copyTimer.current)clearTimeout(copyTimer.current);copyTimer.current=setTimeout(()=>setCopied(false),1800);}
-    catch{setError('Copy is unavailable in this browser. Select the text to copy it manually.');}
+  function stopReplay(){
+    replay.current?.pause();replay.current=null;setReplayingId('');
   }
-  function retry(){requestAuto(null);stop();setError('');readyRef.current=false;setReady(false);setLoading('Loading model…');setProgress(0);setEngineVersion(v=>v+1);}
-  const startSpeech=useCallback(async(input:SpeechInput)=>{
-    if(!readyRef.current)return;
-    try{planText(input.text,'enhanced');}catch(e){setError((e as Error).message);return;}
-    stop();
-    active.current=true;setPhase('generating');setError('');setReadAlong(null);
-    const key=JSON.stringify([input.text,input.voice,input.speed]);
-    const id=crypto.randomUUID();job.current=id;outputRate.current=input.sampleRate;outputKey.current=key;
+  function toggleReplay(message:Message){
+    if(replayingId===message.id){stopReplay();return;}
+    if(!message.audio||busy)return;
+    stopReplay();
+    // Replays the answer's saved recording, so the model does not run again.
+    const audio=new Audio(message.audio.url);replay.current=audio;setReplayingId(message.id);
+    const finished=()=>{if(replay.current===audio){replay.current=null;setReplayingId('');}};
+    audio.onended=finished;audio.onerror=finished;
+    audio.play().catch(()=>{finished();setError('This answer could not be played. Please try again.');});
+  }
+  async function copyMessage(message:Message){
     try{
-      const context=getPlayer(input.sampleRate);await context.resume();
-      if(job.current!==id)return;
-      if(clip?.key===key){
-        if(clip.transcript){transcriptPlayback.current=playbackFor(clip.transcript.text);setReadAlong({text:'',start:0});}
-        generating.current=false;queueAudio(clip.pcm,id,clip.transcript?.cues);
-        if(clip.rate!==input.sampleRate){const url=await audioFile(clip.pcm,input.sampleRate);if(job.current!==id){URL.revokeObjectURL(url);return;}objectUrls.current.forEach(URL.revokeObjectURL);objectUrls.current=[url];setClip({...clip,url,rate:input.sampleRate});}
-      }else{
-        generating.current=true;setClip(null);engine.current?.postMessage({type:'generate',job:id,text:input.text,voice:input.voice,speed:input.speed});
-      }
-    }catch(e){if(job.current!==id)return;stop();setError(e instanceof Error?e.message:'Playback could not start. Please try again.');}
-  },[clip,getPlayer,queueAudio,stop]);
-  useEffect(()=>{
-    if(!autoPlay||!autoRequest||!ready)return;
-    const timer=setTimeout(()=>{
-      // Input events invalidate the old request immediately, even before effect cleanup runs.
-      if(pendingAuto.current!==autoRequest||composing.current)return;
-      requestAuto(null);void startSpeech(autoRequest);
-    },AUTO_PLAY_DELAY);
-    return()=>clearTimeout(timer);
-  },[autoPlay,autoRequest,ready,requestAuto,startSpeech]);
-  function play(){
-    requestAuto(null);
-    if(active.current){stop();return;}
-    void startSpeech({text,voice,speed,sampleRate});
+      await navigator.clipboard.writeText(message.text);setCopiedId(message.id);
+      if(copyTimer.current)clearTimeout(copyTimer.current);
+      copyTimer.current=setTimeout(()=>setCopiedId(''),1800);
+    }catch{setError('Copy is unavailable in this browser. Select the text to copy it manually.');}
   }
-  async function startLive(){
-    if(liveStreaming){stop();return;}
-    if(!readyRef.current||active.current)return;
-    let phrases:SpeechPhrase[];
-    try{phrases=speechPhrases(text);}catch(e){setError((e as Error).message);return;}
-    requestAuto(null);setAutoPlay(false);stop();setClip(null);setError('');setReadAlong({text:'',start:0});
-    const id=crypto.randomUUID();job.current=id;active.current=true;generating.current=true;
-    outputRate.current=sampleRate;outputKey.current=JSON.stringify([text,voice,speed]);
-    const stream:LiveSession={id,phrases,cursor:0,inFlight:false,voice,speed,pieces:[],samples:0,transcript:{text,cues:[]},pending:[],requestStarted:0,generationMs:0};
-    transcriptPlayback.current=playbackFor(text);
-    live.current=stream;setLiveStreaming(true);setPhase('generating');
+  function retry(){stop();setError('');readyRef.current=false;setReady(false);setLoading('Loading model…');setProgress(0);setEngineVersion(version=>version+1);}
+  const ask=useCallback(async(prompt:string)=>{
+    if(!readyRef.current)return;
+    stop();stopReplay();setError('');
+    const id=crypto.randomUUID();
+    setMessages(list=>[...list,{id:id+':you',role:'user',text:prompt},{id,role:'assistant',text:'',voice}]);
+    setSpeaking(id);setReveal({id,start:0,end:0});setPhase('generating');
+    job.current=id;active.current=true;generating.current=true;outputRate.current=sampleRate;
+    const stream:Session={id,phrases:[],cursor:0,inFlight:false,voice,speed,pieces:[],samples:0,text:'',textDone:false,pending:[],requestStarted:0,generationMs:0};
+    transcriptPlayback.current=playbackFor();live.current=stream;
+    const controller=new AbortController();answer.current=controller;
     try{
       await getPlayer(sampleRate).resume();
       if(live.current!==stream)return;
-      pumpLive();
-    }catch(e){if(job.current!==id)return;stop();setError(e instanceof Error?e.message:'Live streaming could not start. Please try again.');}
+      const segmenter=new AnswerSegmenter();
+      // Hand every completed phrase to the engine the moment the answer allows one.
+      const drain=()=>{
+        for(let phrase=segmenter.next();phrase;phrase=segmenter.next())stream.phrases.push(phrase);
+        stream.text=segmenter.text;
+        setMessages(list=>list.map(message=>message.id===id?{...message,text:segmenter.text}:message));
+        pumpLive();
+      };
+      for await(const delta of streamAnswer(prompt,controller.signal)){
+        if(live.current!==stream)return;
+        segmenter.append(delta);drain();
+      }
+      if(live.current!==stream)return;
+      segmenter.finish();stream.textDone=true;drain();
+      if(!stream.phrases.length)throw new Error('The assistant returned an empty answer. Please retry.');
+    }catch(e){
+      if(live.current!==stream||controller.signal.aborted)return;
+      stop();setError(e instanceof Error?e.message:'The assistant could not answer. Please retry.');
+      if(!stream.text)setMessages(list=>list.filter(message=>message.id!==id));
+    }finally{if(answer.current===controller)answer.current=null;}
+  },[getPlayer,pumpLive,sampleRate,speed,stop,voice]);
+  function send(){
+    if(busy){stop();return;}
+    const prompt=draft.trim();
+    if(!prompt||!ready)return;
+    setDraft('');void ask(prompt);
   }
-  function editText(value:string,isComposing=false){
-    setText(value);setError('');setReadAlong(null);transcriptPlayback.current=null;
-    if(autoPlay){stop();requestAuto(!isComposing&&value.trim()?{text:value,voice,speed,sampleRate}:null);}
+  function composerKey(event:React.KeyboardEvent<HTMLTextAreaElement>){
+    if(event.key==='Enter'&&!event.shiftKey&&!event.nativeEvent.isComposing){event.preventDefault();send();}
   }
-  function toggleAutoPlay(){
-    requestAuto(null);stop();
-    const next=!autoPlay;setAutoPlay(next);
-    if(next){
-      // Unlock audio during the toggle gesture, then reuse this context from typing timers.
-      void getPlayer(sampleRate).resume().catch(()=>{setAutoPlay(false);requestAuto(null);setError('Audio could not start. Please enable auto-play again.');});
-    }
-  }
-  function changeVoice(value:string){setVoice(value);requestAuto(pendingAuto.current?{...pendingAuto.current,voice:value}:null);}
-  function changeSpeed(value:number){setSpeed(value);requestAuto(pendingAuto.current?{...pendingAuto.current,speed:value}:null);}
-  function changeSampleRate(value:number){
-    setSampleRate(value);requestAuto(pendingAuto.current?{...pendingAuto.current,sampleRate:value}:null);
-    if(autoPlay)void getPlayer(value).resume().catch(()=>{setAutoPlay(false);requestAuto(null);setError('Audio could not start at this sample rate. Try 24 kHz.');});
-  }
-  const canDownload=clip?.key===clipKey&&clip.rate===sampleRate;
-  const words=text.trim()?text.trim().split(/\s+/).length:0;
 
-  return <div className={'demo-shell'+(dark?' dark':'')}>
+  const status=!ready?`${loading} ${progress}%`
+    :speaking?(phase==='generating'?'Thinking and preparing speech…':'Speaking the answer…')
+    :'Press Enter to send · Shift + Enter for a new line';
+
+  return <div className={'chat-shell'+(dark?' dark':'')}>
     <header className="site-header"><div className="header-inner">
       <div className="brand"><span className="brand-symbol" aria-hidden="true"><i/><i/><i/><i/></span><div><h1>Kural <span>TTS</span></h1><p>Give your words a voice.</p></div></div>
-      <button className="theme-button" onClick={toggleTheme} aria-label={dark?'Switch to light mode':'Switch to dark mode'} title={dark?'Switch to light mode':'Switch to dark mode'}>{dark?<Sun size={20}/>:<Moon size={20}/>}</button>
+      <div className="header-settings">
+        <div className="settings-menu" ref={settingsMenu}>
+          <button type="button" className="theme-button settings-button" aria-haspopup="true" aria-expanded={settingsOpen} aria-controls="speech-settings" aria-label="Speech settings" title="Speech settings" onClick={()=>setSettingsOpen(open=>!open)}><Settings size={20}/></button>
+          {settingsOpen&&<div className="settings-panel" id="speech-settings" role="group" aria-label="Speech settings">
+            <div className="control-group"><label htmlFor="voice">Voice:</label><select id="voice" value={voice} disabled={busy} onChange={event=>setVoice(event.target.value)}>{VOICES.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></div>
+            <div className="control-group speed-control"><label htmlFor="speed">Speed:</label><input id="speed" type="range" min="0.5" max="2" step="0.1" value={speed} disabled={busy} onChange={event=>setSpeed(Number(event.target.value))} aria-valuetext={speed+' times normal speed'}/><output htmlFor="speed">{speed}x</output></div>
+            <div className="control-group"><label htmlFor="sample-rate">Sample Rate:</label><select id="sample-rate" value={sampleRate} disabled={busy} onChange={event=>setSampleRate(Number(event.target.value))}><option value={24000}>24 kHz (Native)</option><option value={44100}>44.1 kHz</option><option value={48000}>48 kHz</option></select></div>
+          </div>}
+        </div>
+        <button className="theme-button" onClick={toggleTheme} aria-label={dark?'Switch to light mode':'Switch to dark mode'} title={dark?'Switch to light mode':'Switch to dark mode'}>{dark?<Sun size={20}/>:<Moon size={20}/>}</button>
+      </div>
     </div></header>
-    <main className="demo-main"><section className="speech-card" aria-label="Text to speech">
-      <div className="text-input"><label className="input-label" htmlFor="speech-text">Text to speak</label><textarea id="speech-text" value={text} onChange={e=>editText(e.target.value,composing.current)} onCompositionStart={()=>{composing.current=true;if(autoPlay){requestAuto(null);stop();}}} onCompositionEnd={e=>{composing.current=false;editText(e.currentTarget.value);}} disabled={busy&&!autoPlay&&!liveStreaming} readOnly={liveStreaming} maxLength={1500} spellCheck={false} placeholder="Write something you’d like to hear…"/><button className={'copy-button'+(copied?' copied':'')} onClick={()=>void copyText()} aria-label={copied?'Text copied':'Copy text'} title={copied?'Copied!':'Copy text'}>{copied?<Check size={18}/>:<Copy size={18}/>}</button><button type="button" className="live-stream-button" disabled={!ready||!text.trim()||(busy&&!liveStreaming)} aria-pressed={liveStreaming} title={liveStreaming?'Stop streaming speech':'Speak naturally and follow each phrase in sync with the audio'} onClick={()=>void startLive()}>{liveStreaming?<Square size={14}/>:<Radio size={15}/>}<span>{liveStreaming?'Stop streaming':'Live Streaming'}</span></button></div>
-      <div className="text-meta"><button className="auto-play-toggle" type="button" role="switch" aria-checked={autoPlay} aria-label="Auto-play while typing" disabled={liveStreaming} title="Speak the text after a short typing pause" onClick={toggleAutoPlay}><span className="toggle-track" aria-hidden="true"><span/></span>Auto-play</button><div className="text-counts"><span>Words: <b data-testid="word-count">{words}</b></span><span>Characters: <b data-testid="character-count">{text.length}</b></span></div></div>
-      {readAlong!==null&&<section className="read-along" aria-label="Live transcript"><h2>Live transcript</h2><p ref={transcriptView} aria-live="off">{readAlong.text?<>{readAlong.text.slice(0,readAlong.start)}<mark>{readAlong.text.slice(readAlong.start)}</mark></>:<span className="read-along-placeholder">Follow each phrase as it is spoken.</span>}</p></section>}
-      <div className="voice-controls"><div className="control-group"><label htmlFor="voice">Voice:</label><select id="voice" value={voice} disabled={busy} onChange={e=>changeVoice(e.target.value)}>{VOICES.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></div><div className="control-group speed-control"><label htmlFor="speed">Speed:</label><input id="speed" type="range" min="0.5" max="2" step="0.1" value={speed} disabled={busy} onChange={e=>changeSpeed(Number(e.target.value))} aria-valuetext={speed+' times normal speed'}/><output htmlFor="speed">{speed}x</output></div><div className="control-group"><label htmlFor="sample-rate">Sample Rate:</label><select id="sample-rate" value={sampleRate} disabled={busy} onChange={e=>changeSampleRate(Number(e.target.value))}><option value={24000}>24 kHz (Native)</option><option value={44100}>44.1 kHz</option><option value={48000}>48 kHz</option></select></div></div>
-      <div className="actions"><button className="play-button" onClick={play} disabled={!ready} aria-label={busy?'Stop playback':ready?'Play':'Loading model'}>{busy?<Square size={19}/>:!ready?<LoaderCircle className="spinner" size={20}/>:<Play size={21}/>}<span>{busy?'Stop':ready?'Play':'Loading…'}</span></button><button className="download-button" disabled={!canDownload} onClick={()=>{if(!clip||!canDownload)return;const anchor=document.createElement('a');anchor.href=clip.url;anchor.download='kural-'+voice.toLowerCase()+'.wav';anchor.click();}}><Download size={19}/>Download Audio</button><span className={ready&&!busy&&!autoRequest?'sr-only':'playback-status'} role="status" data-testid="engine-status">{!ready?`${loading} ${progress}%`:liveStreaming?(phase==='generating'?'Buffering natural speech…':'Streaming your paragraph…'):phase==='generating'?'Preparing your audio…':phase==='playing'?'Playing…':autoRequest?'Waiting for a typing pause…':'Ready'}</span></div>
-      {!serverMode&&<p className="service-note"><label><input type="checkbox" checked={gpuAcceleration} onChange={event=>{setGpuAcceleration(event.target.checked);setAccelerationStatus('');setClip(null);retry();}}/> Use GPU acceleration</label>{gpuAcceleration&&ready&&<span role="status"> · {accelerationStatus}</span>}</p>}
-      {serverMode&&<p className="service-note">Speech is generated on the server and requires an internet connection. <button type="button" onClick={()=>{setForceBrowser(true);retry();}}>Use on-device speech</button></p>}
+
+    <main className="chat-main">
+      <div className="chat-log" ref={log} role="log" aria-live="off" aria-label="Conversation">
+        {messages.length===0
+          ?<div className="chat-empty">
+            <h2>Ask anything, hear the answer.</h2>
+            <p>Every reply is written by Groq and spoken on your device, word by word, as it arrives.</p>
+            <div className="chat-suggestions">{SUGGESTIONS.map(suggestion=>
+              <button key={suggestion} type="button" disabled={!ready||busy} onClick={()=>{setDraft('');void ask(suggestion);}}>{suggestion}</button>)}
+            </div>
+          </div>
+          :messages.map(message=>{
+            const streaming=message.id===speaking&&reveal?.id===message.id;
+            const shown=streaming?message.text.slice(0,reveal.end):message.text;
+            const mark=streaming?Math.min(reveal.start,shown.length):shown.length;
+            return <article key={message.id} className={'chat-row '+message.role}>
+              <div className="chat-bubble">
+                {message.role==='assistant'&&<span className="chat-voice">{message.voice}</span>}
+                <p>{shown
+                  ?<>{shown.slice(0,mark)}<mark>{shown.slice(mark)}</mark></>
+                  :<span className="chat-thinking" aria-label="Preparing the answer"><i/><i/><i/></span>}</p>
+                {!streaming&&message.text&&<div className="chat-tools">
+                  <button type="button" onClick={()=>void copyMessage(message)} aria-label={copiedId===message.id?'Answer copied':'Copy answer'} title={copiedId===message.id?'Copied!':'Copy'}>{copiedId===message.id?<Check size={15}/>:<Copy size={15}/>}</button>
+                  {message.audio&&<button type="button" className={replayingId===message.id?'active':undefined} disabled={busy&&replayingId!==message.id} onClick={()=>toggleReplay(message)} aria-pressed={replayingId===message.id} aria-label={replayingId===message.id?'Stop playing this answer':'Play this answer aloud'} title={replayingId===message.id?'Stop':'Listen'}>{replayingId===message.id?<Square size={14}/>:<Volume2 size={15}/>}</button>}
+                </div>}
+              </div>
+            </article>;
+          })}
+      </div>
+    </main>
+
+    <footer className="composer-bar"><div className="composer-inner">
       {error&&<p className="error-message" role="alert">{error}{!ready&&<button onClick={retry}>Retry</button>}</p>}
-    </section></main>
+      <div className="composer">
+        <label className="sr-only" htmlFor="prompt">Ask the assistant</label>
+        <textarea id="prompt" ref={composer} value={draft} onChange={event=>setDraft(event.target.value)} onKeyDown={composerKey} rows={1} maxLength={1500} spellCheck={false} placeholder={ready?'Ask anything…':'Loading the voice…'} disabled={!ready&&!busy}/>
+        <button className="send-button" onClick={send} disabled={!ready||(!busy&&!draft.trim())} aria-label={busy?'Stop speaking':'Send'} title={busy?'Stop':'Send'}>
+          {busy?<Square size={17}/>:!ready?<LoaderCircle className="spinner" size={18}/>:<ArrowUp size={19}/>}
+        </button>
+      </div>
+      <div className="composer-meta">
+        <span className={ready&&!busy?'composer-hint':'playback-status'} role="status" data-testid="engine-status">{status}</span>
+        {!serverMode&&<label className="gpu-toggle"><input type="checkbox" checked={gpuAcceleration} disabled={busy} onChange={event=>{setGpuAcceleration(event.target.checked);setAccelerationStatus('');retry();}}/> GPU acceleration{gpuAcceleration&&ready&&accelerationStatus&&<span role="status"> · {accelerationStatus}</span>}</label>}
+        {serverMode&&<button type="button" className="link-button" onClick={()=>{setForceBrowser(true);retry();}}>Use on-device speech</button>}
+      </div>
+    </div></footer>
   </div>;
 }
