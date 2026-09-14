@@ -40,7 +40,7 @@ export default function Home(){
   const [messages,setMessages]=useState<Message[]>([]);
   const [draft,setDraft]=useState('');
   const [speed,setSpeed]=useState(1.2);
-  const [sampleRate,setSampleRate]=useState(24000);
+  const [sampleRate,setSampleRate]=useState(48000);
   const dark=useSyncExternalStore(subscribeTheme,readTheme,()=>false);
   const [ready,setReady]=useState(false);
   const [loading,setLoading]=useState('Loading model…');
@@ -70,7 +70,7 @@ export default function Home(){
   const active=useRef(false);
   const job=useRef('');
   const generating=useRef(false);
-  const outputRate=useRef(24000);
+  const outputRate=useRef(48000);
   const pendingSources=useRef(0);
   const scheduledUntil=useRef(0);
   const objectUrls=useRef<string[]>([]);
