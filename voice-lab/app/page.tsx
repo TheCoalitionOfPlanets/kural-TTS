@@ -343,6 +343,7 @@ export default function Home(){
     <header className="site-header"><div className="header-inner">
       <div className="brand"><span className="brand-symbol" aria-hidden="true"><i/><i/><i/><i/></span><div><h1>Kural <span>TTS</span></h1><p>Give your words a voice.</p></div></div>
       <div className="header-settings">
+        <div className="voice-badge" aria-label="Voice: Hugo"><span aria-hidden="true"/>{VOICE}</div>
         <div className="settings-menu" ref={settingsMenu}>
           <button type="button" className="theme-button settings-button" aria-haspopup="true" aria-expanded={settingsOpen} aria-controls="speech-settings" aria-label="Speech settings" title="Speech settings" onClick={()=>setSettingsOpen(open=>!open)}><Settings size={20}/></button>
           {settingsOpen&&<div className="settings-panel" id="speech-settings" role="group" aria-label="Speech settings">
@@ -371,11 +372,13 @@ export default function Home(){
             const shown=streaming?message.text.slice(0,reveal.end):message.text;
             const mark=streaming?Math.min(reveal.start,shown.length):shown.length;
             return <article key={message.id} className={'chat-row '+message.role}>
+              <div className="chat-message">
               <div className="chat-bubble">
-                {message.role==='assistant'&&<span className="chat-voice">{message.voice}</span>}
+                {message.role==='assistant'&&<span className="chat-voice"><Volume2 size={14} aria-hidden="true"/>{message.voice}</span>}
                 <p>{shown
                   ?<>{shown.slice(0,mark)}<mark>{shown.slice(mark)}</mark></>
                   :<span className="chat-thinking" aria-label="Preparing the answer"><i/><i/><i/></span>}</p>
+              </div>
                 {!streaming&&message.text&&<div className="chat-tools">
                   <button type="button" onClick={()=>void copyMessage(message)} aria-label={copiedId===message.id?'Answer copied':'Copy answer'} title={copiedId===message.id?'Copied!':'Copy'}>{copiedId===message.id?<Check size={15}/>:<Copy size={15}/>}</button>
                   {message.audio&&<button type="button" className={replayingId===message.id?'active':undefined} disabled={busy&&replayingId!==message.id} onClick={()=>toggleReplay(message)} aria-pressed={replayingId===message.id} aria-label={replayingId===message.id?'Stop playing this answer':'Play this answer aloud'} title={replayingId===message.id?'Stop':'Listen'}>{replayingId===message.id?<Square size={14}/>:<Volume2 size={15}/>}</button>}
