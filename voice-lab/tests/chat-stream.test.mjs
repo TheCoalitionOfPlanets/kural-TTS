@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {AnswerSegmenter} from '../lib/chat-stream.ts';
+import {AnswerSegmenter,streamAnswer} from '../lib/chat-stream.ts';
 
 const drain=segmenter=>{const out=[];for(let phrase=segmenter.next();phrase;phrase=segmenter.next())out.push(phrase);return out;};
 
@@ -86,4 +86,23 @@ test('never emits a phrase the speech planner would reject',async()=>{
   for(const character of answer)segmenter.append(character);
   segmenter.finish();
   for(const phrase of drain(segmenter))assert.ok(planText(phrase.text,'enhanced',true).phrases.length>0);
+});
+
+test('long unbroken words cannot stall a finished answer',()=>{
+  const segmenter=new AnswerSegmenter();
+  segmenter.append('a'.repeat(450));segmenter.finish();
+  const phrases=drain(segmenter);
+  assert.equal(phrases.map(phrase=>phrase.text).join(''),'a'.repeat(450));
+  assert.ok(phrases.every(phrase=>phrase.text.length<=200));
+  assert.ok(segmenter.drained);
+});
+
+test('answer client requires completion and reads a final frame without a newline',async t=>{
+  const collect=async()=>{const out=[];for await(const value of streamAnswer('Hello',new AbortController().signal))out.push(value);return out;};
+  const mocked=t.mock.method(globalThis,'fetch',async()=>new Response('{"delta":"Hello"}\n{"done":true}'));
+  assert.deepEqual(await collect(),['Hello']);
+  mocked.mock.mockImplementation(async()=>new Response('{"delta":"Hello"}\n'));
+  await assert.rejects(collect(),/stopped early/);
+  mocked.mock.mockImplementation(async()=>new Response('{"delta":"Hello"}\n{"error":"Upstream failed"}\n'));
+  await assert.rejects(collect(),/Upstream failed/);
 });

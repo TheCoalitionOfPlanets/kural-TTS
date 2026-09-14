@@ -1,4 +1,5 @@
-import {parseSpeechRequest,readLimitedBody,MAX_REQUEST_BYTES,MAX_AUDIO_BYTES} from '../../../lib/speech-request';
+import {parseSpeechRequest,MAX_REQUEST_BYTES,MAX_AUDIO_BYTES} from '../../../lib/speech-request';
+import {BodyTooLargeError,readLimitedBody} from '../../../lib/http-body';
 
 export const dynamic='force-dynamic';
 export const maxDuration=60;
@@ -33,7 +34,7 @@ export async function POST(request:Request){
   try{
     const parsed=parseSpeechRequest(JSON.parse(new TextDecoder().decode(await readLimitedBody(request,MAX_REQUEST_BYTES))));
     body=JSON.stringify({text:parsed.text,voice:parsed.voice,speed:parsed.speed,format:parsed.format,continuation:parsed.continuation});
-  }catch(error){return json({error:error instanceof Error?error.message:'Invalid speech request.'},400);}
+  }catch(error){return json({error:error instanceof SyntaxError?'Invalid JSON.':error instanceof Error?error.message:'Invalid speech request.'},error instanceof BodyTooLargeError?413:400);}
   try{
     const config=backend()!,started=performance.now();
     const response=await fetch(new URL('/v1/speech',config.url),{method:'POST',headers:{...config.headers,'Content-Type':'application/json'},body,cache:'no-store',redirect:'error',signal:AbortSignal.any([request.signal,AbortSignal.timeout(55000)])});

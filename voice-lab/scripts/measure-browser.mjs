@@ -3,7 +3,8 @@ import { chromium } from '@playwright/test';
 import { parseArgs } from 'node:util';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { wav, median } from '../lib/audio.ts';
+import { wav } from '../lib/audio.ts';
+import { median } from './statistics.mjs';
 
 const {values}=parseArgs({options:{url:{type:'string',default:'http://localhost:3000'},before:{type:'string'},output:{type:'string',default:'test-results/performance'},repeats:{type:'string',default:'3'}}});
 const repeats=Number(values.repeats);

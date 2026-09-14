@@ -5,7 +5,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import os from 'node:os';
-import { median } from '../lib/audio.ts';
+import { median } from './statistics.mjs';
 
 const { values } = parseArgs({ options: {
   url: { type: 'string', default: 'http://localhost:3000' },

@@ -43,7 +43,7 @@ export class AnswerSegmenter{
       if(cut<0&&(!this.started||body.length>=CLAUSE_AT))cut=boundary(CLAUSE,body,min,HARD_MAX);
       if(cut<0){
         const force=this.started?HARD_MAX:FIRST_FORCE;
-        if(body.length>force){const space=body.lastIndexOf(' ',force);if(space>=min)cut=space;}
+        if(body.length>force){const space=body.lastIndexOf(' ',force);cut=space>=min?space:force;}
       }
       if(cut<0)return null;
       const text=body.slice(0,cut).trim(),end=start+lead+cut;
@@ -57,7 +57,7 @@ export class AnswerSegmenter{
 }
 
 const MAX_ANSWER_BYTES=65536;
-/** Streams one answer from the Groq route as plain text deltas. */
+/** Streams one answer from the chat route as plain text deltas. */
 export async function* streamAnswer(prompt:string,signal:AbortSignal):AsyncGenerator<string>{
   const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt}),cache:'no-store',signal});
   if(!response.ok||!response.body){
@@ -70,18 +70,19 @@ export async function* streamAnswer(prompt:string,signal:AbortSignal):AsyncGener
   try{
     while(true){
       const {done,value}=await reader.read();
-      if(done)break;
-      size+=value.length;
+      if(done)buffer+=decoder.decode()+'\n';
+      else {size+=value.length;buffer+=decoder.decode(value,{stream:true});}
       if(size>MAX_ANSWER_BYTES)throw new Error('The answer was too long to read aloud.');
-      buffer+=decoder.decode(value,{stream:true});
       let index;
       while((index=buffer.indexOf('\n'))>=0){
         const line=buffer.slice(0,index).trim();buffer=buffer.slice(index+1);
         if(!line)continue;
-        const event=JSON.parse(line) as {delta?:unknown;error?:unknown};
+        const event=JSON.parse(line) as {delta?:unknown;error?:unknown;done?:unknown};
         if(typeof event.error==='string')throw new Error(event.error);
         if(typeof event.delta==='string'&&event.delta)yield event.delta;
+        if(event.done===true)return;
       }
+      if(done)throw new Error('The answer stopped early. Please retry.');
     }
-  }finally{await reader.cancel().catch(()=>{/* The stream may already be closed. */});}
+  }finally{await reader.cancel().catch(()=>{/* The stream may already be closed. */});reader.releaseLock();}
 }

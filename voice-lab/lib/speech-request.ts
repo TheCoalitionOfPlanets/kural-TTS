@@ -18,16 +18,6 @@ export function parseSpeechRequest(value:unknown){
   return {text:input.text,voice:input.voice,speed:input.speed,format:(input.format??'f32') as AudioFormat,continuation,plan};
 }
 
-export async function readLimitedBody(response:Response|Request,limit:number):Promise<ArrayBuffer>{
-  if(Number(response.headers.get('content-length'))>limit){await response.body?.cancel();throw new Error('The response or request is too large.');}
-  const reader=response.body?.getReader();if(!reader)return new ArrayBuffer(0);
-  const chunks:Uint8Array[]=[];let size=0;
-  try{
-    while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>limit){await reader.cancel();throw new Error('The response or request is too large.');}chunks.push(value);}
-  }finally{reader.releaseLock();}
-  const joined=new Uint8Array(size);let offset=0;for(const chunk of chunks){joined.set(chunk,offset);offset+=chunk.length;}return joined.buffer;
-}
-
 export function decodePcm(buffer:ArrayBuffer,format:string,samples:number,sampleRate:number):Float32Array{
   if(!['f32','pcm16'].includes(format)||sampleRate!==24000||!Number.isSafeInteger(samples)||samples<=0||samples>24000*240||buffer.byteLength!==samples*(format==='f32'?4:2))throw new Error('The speech service returned an invalid audio format.');
   const pcm=new Float32Array(samples),view=new DataView(buffer);let peak=0;

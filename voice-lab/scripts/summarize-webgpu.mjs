@@ -1,6 +1,7 @@
 import {readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
-import {median,wav} from '../lib/audio.ts';
+import {wav} from '../lib/audio.ts';
+import {median} from './statistics.mjs';
 
 const root=resolve(process.argv[2]??'../benchmark-results/webgpu-20260909');
 const data=JSON.parse(await readFile(resolve(root,'paired','benchmark.json'),'utf8'));

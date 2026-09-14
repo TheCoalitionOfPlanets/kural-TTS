@@ -1,5 +1,6 @@
 import {LatestJobQueue} from './latest-job';
-import {decodePcm,readLimitedBody,MAX_AUDIO_BYTES} from './speech-request';
+import {decodePcm,MAX_AUDIO_BYTES} from './speech-request';
+import {readLimitedBody} from './http-body';
 import type {EngineInfo,GenerateRequest,SpeechConfiguration,WorkerReply} from './types';
 
 const scope=self as unknown as {postMessage:(data:WorkerReply,transfer?:Transferable[])=>void;onmessage:((event:MessageEvent)=>void)|null};

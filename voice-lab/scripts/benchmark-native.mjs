@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import os from 'node:os';
 import { buildNativePipeline } from './native-pipeline.mjs';
-import { median } from '../lib/audio.ts';
+import { median } from './statistics.mjs';
 
 const snapshot='../.cache/repo-review/models/models--KittenML--kitten-tts-nano-0.8/snapshots/7a1db645b1f3ab9420761d87428e042b9cec3f26';
 const {values}=parseArgs({options:{

@@ -1,4 +1,4 @@
-import {readLimitedBody} from '../../../lib/speech-request';
+import {BodyTooLargeError,readLimitedBody} from '../../../lib/http-body';
 
 export const dynamic='force-dynamic';
 export const maxDuration=60;
@@ -19,17 +19,18 @@ export async function POST(request:Request){
   const origin=request.headers.get('origin');
   if(request.headers.get('sec-fetch-site')==='cross-site'||(origin&&origin!==new URL(request.url).origin))return json({error:'Cross-origin requests are not allowed.'},403);
   const key=process.env.OPENROUTER_API_KEY?.trim();
-  if(!key)return json({error:'The assistant is not configured. Add OPENROUTER_API_KEY to your environment.'},503);
+  if(!key)return json({error:'The assistant is unavailable. Please try again later.'},503);
   if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type')??''))return json({error:'Use application/json.'},415);
   if(Number(request.headers.get('content-length'))>MAX_REQUEST_BYTES)return json({error:'The request is too large.'},413);
 
   let prompt:string;
   try{
-    const body=JSON.parse(new TextDecoder().decode(await readLimitedBody(request,MAX_REQUEST_BYTES))) as {prompt?:unknown};
+    const body=JSON.parse(new TextDecoder().decode(await readLimitedBody(request,MAX_REQUEST_BYTES))) as {prompt?:unknown}|null;
+    if(!body||typeof body!=='object'||Array.isArray(body))throw new Error('Provide a question.');
     if(typeof body.prompt!=='string'||!body.prompt.trim())throw new Error('Write something to ask first.');
     if(body.prompt.length>MAX_PROMPT)throw new Error('Please use 1,500 characters or fewer.');
     prompt=body.prompt.trim();
-  }catch(error){return json({error:error instanceof Error?error.message:'Invalid request.'},400);}
+  }catch(error){return json({error:error instanceof SyntaxError?'Invalid JSON.':error instanceof Error?error.message:'Invalid request.'},error instanceof BodyTooLargeError?413:400);}
 
   const model=process.env.OPENROUTER_MODEL?.trim()||'google/gemini-3.1-flash-lite';
   const controller=new AbortController();
@@ -50,29 +51,21 @@ export async function POST(request:Request){
       cache:'no-store',redirect:'manual',
       signal:AbortSignal.any([request.signal,controller.signal,AbortSignal.timeout(45000)]),
     });
-  }catch(error){console.error('[chat] OpenRouter request failed:',error);return json({error:'The assistant could not be reached. Please retry.'},502);}
+  }catch{console.error('[chat] OpenRouter request failed');return json({error:'The assistant could not be reached. Please retry.'},502);}
   if(!upstream.ok||!upstream.body){
     console.error('[chat] OpenRouter responded '+upstream.status);
     await upstream.body?.cancel();
-    return json({error:upstream.status===429?'The assistant is busy right now. Please retry in a moment.':upstream.status===402?'The assistant has insufficient OpenRouter credits.':upstream.status===401||upstream.status===403?'The assistant rejected the configured API key.':'The assistant could not answer. Please retry.'},upstream.status===429?429:upstream.status===402?503:502);
+    return json({error:upstream.status===429?'The assistant is busy right now. Please retry in a moment.':'The assistant could not answer. Please retry.'},upstream.status===429?429:upstream.status===402?503:502);
   }
 
   const reader=upstream.body.getReader(),decoder=new TextDecoder();
-  let cancelled=false;
+  let cancelled=false,buffer='',size=0;
+  const data:string[]=[];
   const stream=new ReadableStream<Uint8Array>({
     async pull(output){
-      let buffer='',size=0;
-      const data:string[]=[];
       try{
         while(true){
-          const {done,value}=await reader.read();
           if(cancelled)return;
-          if(done)buffer+=decoder.decode()+'\n\n';
-          else{
-            size+=value.byteLength;
-            if(size>131072)throw new Error('OpenRouter stream exceeded its size limit.');
-            buffer+=decoder.decode(value,{stream:true});
-          }
           let index;
           while((index=buffer.indexOf('\n'))>=0){
             const raw=buffer.slice(0,index).replace(/\r$/,'');buffer=buffer.slice(index+1);
@@ -80,7 +73,10 @@ export async function POST(request:Request){
             if(!data.length)continue;
             const payload=data.join('\n').trim();data.length=0;
             if(!payload)continue;
-            if(payload==='[DONE]')return;
+            if(payload==='[DONE]'){
+              output.enqueue(line({done:true}));output.close();
+              await reader.cancel().catch(()=>{});reader.releaseLock();return;
+            }
             const event=JSON.parse(payload) as {error?:unknown;choices?:{delta?:{content?:unknown};finish_reason?:string}[]};
             const choice=event.choices?.[0];
             if(event.error||choice?.finish_reason==='error')throw new Error('OpenRouter reported a streaming error.');
@@ -88,15 +84,19 @@ export async function POST(request:Request){
             const delta=choice?.delta?.content;
             // Send each token the moment it lands so speech can start early.
             const spoken=typeof delta==='string'&&speakable(delta);
-            if(spoken)output.enqueue(line({delta:spoken}));
+            if(spoken){output.enqueue(line({delta:spoken}));return;}
           }
-          if(done)break;
+          const {done,value}=await reader.read();
+          if(cancelled)return;
+          if(done)throw new Error('OpenRouter stopped before completing the answer.');
+          size+=value.byteLength;
+          if(size>131072)throw new Error('OpenRouter stream exceeded its size limit.');
+          buffer+=decoder.decode(value,{stream:true});
         }
       }catch{
-        if(!cancelled)output.enqueue(line({error:'The answer stopped early. Please retry.'}));
-      }finally{
+        if(!cancelled){output.enqueue(line({error:'The answer stopped early. Please retry.'}));output.close();}
         await reader.cancel().catch(()=>{});
-        if(!cancelled)output.close();
+        reader.releaseLock();
       }
     },
     cancel(){cancelled=true;controller.abort();return reader.cancel().catch(()=>{});},

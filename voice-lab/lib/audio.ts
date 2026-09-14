@@ -1,13 +1,3 @@
-import type { Trial } from './types';
-
-export function median(values:number[]):number {
-  if(!values.length)return 0;
-  const sorted=[...values].sort((a,b)=>a-b);const middle=Math.floor(sorted.length/2);
-  return sorted.length%2?sorted[middle]:(sorted[middle-1]+sorted[middle])/2;
-}
-export function summarize(trials:Trial[]) {
-  return {firstMs:median(trials.map(t=>t.firstMs)),totalMs:median(trials.map(t=>t.totalMs)),duration:median(trials.map(t=>t.duration)),rtf:median(trials.map(t=>t.rtf))};
-}
 /** IEEE float WAV preserves the model's samples without integer clipping. */
 export function wav(samples:Float32Array,sampleRate=24000):ArrayBuffer {
   const buffer=new ArrayBuffer(44+samples.length*4);const view=new DataView(buffer);
