@@ -85,6 +85,7 @@ export default function Home(){
   const replay=useRef<HTMLAudioElement|null>(null);
   const [replayingId,setReplayingId]=useState('');
   const busy=phase!=='idle';
+  const hasMessages=messages.length>0;
 
   const finishIfDone=useCallback(()=>{
     if(!generating.current&&pendingSources.current===0){
@@ -237,14 +238,14 @@ export default function Home(){
   },[]);
   useEffect(()=>{
     const view=log.current,thread=content.current;
-    if(!view||!thread)return;
+    if(!view||!thread||!hasMessages)return;
     const observer=new ResizeObserver(()=>{
       if(followLatest.current)view.scrollTop=view.scrollHeight;
       else if(view.scrollHeight<=view.clientHeight){followLatest.current=true;setShowLatest(false);}
     });
     observer.observe(view);observer.observe(thread);
     return()=>observer.disconnect();
-  },[]);
+  },[hasMessages]);
   useEffect(()=>{
     // Grow the composer with the draft instead of scrolling a one-line box.
     const field=composer.current;
@@ -254,6 +255,7 @@ export default function Home(){
 
   useEffect(()=>{
     if(!settingsOpen)return;
+    settingsMenu.current?.querySelector<HTMLElement>('[role="dialog"]')?.focus();
     const outside=(event:PointerEvent)=>{if(!settingsMenu.current?.contains(event.target as Node))setSettingsOpen(false);};
     const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'){setSettingsOpen(false);settingsMenu.current?.querySelector<HTMLButtonElement>('.settings-button')?.focus();}};
     document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape);
@@ -349,11 +351,16 @@ export default function Home(){
       <div className="header-settings">
         <div className="voice-badge" aria-label="Voice: Hugo"><span aria-hidden="true"/>{VOICE}</div>
         <div className="settings-menu" ref={settingsMenu}>
-          <button type="button" className="theme-button settings-button" aria-haspopup="true" aria-expanded={settingsOpen} aria-controls="speech-settings" aria-label="Speech settings" title="Speech settings" onClick={()=>setSettingsOpen(open=>!open)}><Settings size={20}/></button>
-          {settingsOpen&&<div className="settings-panel" id="speech-settings" role="group" aria-label="Speech settings">
-            <div className="control-group fixed-voice"><span>Voice</span><strong>{VOICE}</strong></div>
-            <div className="control-group speed-control"><label htmlFor="speed">Speed:</label><input id="speed" type="range" min="0.5" max="2" step="0.1" value={speed} disabled={busy} onChange={event=>setSpeed(Number(event.target.value))} aria-valuetext={speed+' times normal speed'}/><output htmlFor="speed">{speed}x</output></div>
-            <div className="control-group"><label htmlFor="sample-rate">Sample Rate:</label><select id="sample-rate" value={sampleRate} disabled={busy} onChange={event=>setSampleRate(Number(event.target.value))}><option value={24000}>24 kHz (Native)</option><option value={44100}>44.1 kHz</option><option value={48000}>48 kHz</option></select></div>
+          <button type="button" className="theme-button settings-button" aria-haspopup="dialog" aria-expanded={settingsOpen} aria-controls={settingsOpen?'speech-settings':undefined} aria-label="Speech settings" title="Speech settings" onClick={()=>setSettingsOpen(open=>!open)}><Settings size={20}/></button>
+          {settingsOpen&&<div className="settings-panel" id="speech-settings" role="dialog" aria-labelledby="speech-settings-title" tabIndex={-1}>
+            <div className="settings-heading"><strong id="speech-settings-title">Voice & playback</strong><span>Make yourself comfortable.</span></div>
+            <div className="control-group fixed-voice"><span><Volume2 size={16} aria-hidden="true"/>Your voice</span><strong>{VOICE}</strong></div>
+            <div className="control-group speed-control"><label htmlFor="speed">Speed</label><input id="speed" type="range" min="0.5" max="2" step="0.1" value={speed} disabled={busy} onChange={event=>setSpeed(Number(event.target.value))} aria-valuetext={speed+' times normal speed'}/><output htmlFor="speed">{speed.toFixed(1)}×</output></div>
+            <div className="control-group"><label htmlFor="sample-rate">Sample rate</label><select id="sample-rate" value={sampleRate} disabled={busy} onChange={event=>setSampleRate(Number(event.target.value))}><option value={24000}>24 kHz (Native)</option><option value={44100}>44.1 kHz</option><option value={48000}>48 kHz</option></select></div>
+            <div className="settings-extra">
+              {!serverMode&&<label className="gpu-toggle"><input type="checkbox" role="switch" checked={gpuAcceleration} disabled={busy} onChange={event=>{setGpuAcceleration(event.target.checked);setAccelerationStatus('');retry();}}/> GPU acceleration{gpuAcceleration&&ready&&accelerationStatus&&<span role="status">{accelerationStatus}</span>}</label>}
+              {serverMode&&<button type="button" className="link-button" disabled={busy} onClick={()=>{setForceBrowser(true);retry();}}>Use on-device speech</button>}
+            </div>
           </div>}
         </div>
         <button className="theme-button" onClick={toggleTheme} aria-label={dark?'Switch to light mode':'Switch to dark mode'} title={dark?'Switch to light mode':'Switch to dark mode'}>{dark?<Sun size={20}/>:<Moon size={20}/>}</button>
@@ -406,9 +413,8 @@ export default function Home(){
         </button>
       </div>
       <div className="composer-meta">
+        <span className="voice-summary">{VOICE}<span aria-hidden="true"> · </span>{speed.toFixed(1)}×<span aria-hidden="true"> · </span>{sampleRate/1000} kHz</span>
         <span className={ready&&!busy?'composer-hint':'playback-status'} role="status" data-testid="engine-status">{status}</span>
-        {!serverMode&&<label className="gpu-toggle"><input type="checkbox" checked={gpuAcceleration} disabled={busy} onChange={event=>{setGpuAcceleration(event.target.checked);setAccelerationStatus('');retry();}}/> GPU acceleration{gpuAcceleration&&ready&&accelerationStatus&&<span role="status"> · {accelerationStatus}</span>}</label>}
-        {serverMode&&<button type="button" className="link-button" onClick={()=>{setForceBrowser(true);retry();}}>Use on-device speech</button>}
       </div>
     </div></footer>
   </div>;
