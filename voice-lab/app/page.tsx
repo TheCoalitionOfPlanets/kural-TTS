@@ -1,14 +1,18 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ArrowDown, ArrowUp, Check, Copy, LoaderCircle, Moon, Settings, Square, Sun, Volume2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpRight, Check, Copy, LoaderCircle, Moon, Settings, Square, Sun, Volume2 } from 'lucide-react';
 import { wav } from '../lib/audio';
 import { playbackFor, wordCues, type SpeechPhrase, type PhraseCue, type TranscriptPlayback } from '../lib/speech-stream';
 import { AnswerSegmenter, streamAnswer } from '../lib/chat-stream';
 import type { SpeechConfiguration, WorkerReply } from '../lib/types';
 
 const VOICE='Hugo';
-const SUGGESTIONS=['Why does the sky look blue?','Tell me a two-sentence bedtime story.','What should I cook with rice and eggs?'];
+const SUGGESTIONS=[
+  {title:'Learn something',prompt:'Why does the sky look blue?'},
+  {title:'Find inspiration',prompt:'Tell me a two-sentence bedtime story.'},
+  {title:'Make a little plan',prompt:'What should I cook with rice and eggs?'},
+];
 type Message={id:string;role:'user'|'assistant';text:string;voice?:string;audio?:{url:string;rate:number}};
 type Reveal={id:string;start:number;end:number};
 /** One answer being written by the model and spoken phrase by phrase at the same time. */
@@ -356,15 +360,16 @@ export default function Home(){
       </div>
     </div></header>
 
-    <main className="chat-main">
+    <main className={'chat-main'+(messages.length===0?' empty':'')}>
       <div className="chat-log" ref={log} role="log" aria-live="off" aria-label="Conversation" tabIndex={0} onScroll={trackScroll}>
         <div className="chat-content" ref={content}>
         {messages.length===0
           ?<div className="chat-empty">
-            <h2>Ask anything, hear the answer.</h2>
-            <p>Every reply is written by Groq and spoken on your device, word by word, as it arrives.</p>
+            <span className="empty-symbol" aria-hidden="true"><Volume2 size={24}/></span>
+            <h2>What’s on your mind?</h2>
+            <p>Ask a question. Hugo will talk you through it.</p>
             <div className="chat-suggestions">{SUGGESTIONS.map(suggestion=>
-              <button key={suggestion} type="button" disabled={!ready||busy} onClick={()=>{setDraft('');void ask(suggestion);}}>{suggestion}</button>)}
+              <button key={suggestion.prompt} type="button" disabled={!ready||busy} onClick={()=>{setDraft('');void ask(suggestion.prompt);}}><strong>{suggestion.title}<ArrowUpRight size={14} aria-hidden="true"/></strong><span>{suggestion.prompt}</span></button>)}
             </div>
           </div>
           :messages.map(message=>{
