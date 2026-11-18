@@ -45,6 +45,18 @@ GROQ_API_KEY=your-groq-api-key
 
 `GROQ_MODEL` optionally selects a different chat model; the default is `openai/gpt-oss-120b`. Without a key the button reports that the assistant is not configured and the rest of the app is unaffected. On Vercel, add `GROQ_API_KEY` as a project environment variable.
 
+## Jack voice
+
+Click the voice name (**Hugo**) in the header and choose **Jack**. Jack is the fine-tuned KittenTTS 2 nano voice trained in the sibling `jack-tts` project, and like Hugo it runs entirely in your browser: no server or API call is involved. The first switch downloads about 43 MB from `public/jack/`; later visits reuse the browser cache.
+
+KittenTTS 2 reads a different phoneme alphabet from the built-in model, so Jack has its own front end in `lib/jack-g2p.ts`, a TypeScript port of the one it was trained with: misaki's US lexicon and its stress and suffix rules, then CMUdict, then espeak for unknown words. `lib/jack.worker.ts` runs the int8 ONNX graph with ONNX Runtime Web and shapes phrases the same way as the other voices.
+
+`public/jack/` is generated from a jack-tts export. After re-training or re-exporting Jack, refresh it from `voice-lab/`:
+
+```powershell
+..\..\jack-tts\.venv\Scripts\python.exe scripts\import-jack.py --model ..\..\jack-tts\exports\jack-nano
+```
+
 ## Deploy on Vercel
 
 Import `Madan94/kural-tts` in Vercel and select `voice-lab` as the **Root Directory**. The included `vercel.json` selects Next.js, installs with `npm ci`, and runs `npm run build:vercel`. Browser mode requires no application environment variables or inference API keys. The optional [native service guide](native/README.md) describes the separate persistent CPU process and private server configuration; the current native candidate is not approved by its latency gate.
