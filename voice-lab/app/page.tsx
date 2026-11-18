@@ -8,7 +8,7 @@ import { AnswerSegmenter, streamAnswer } from '../lib/chat-stream';
 import type { SpeechConfiguration, WorkerReply } from '../lib/types';
 
 /** Both voices run on-device. Hugo is KittenTTS 0.8; Jack is the fine-tuned KittenTTS 2 nano voice from jack-tts (public/jack). */
-const VOICES=[{name:'Hugo',detail:'Built-in · runs on your device'},{name:'Jack',detail:'Fine-tuned · runs on your device'}] as const;
+const VOICES=[{name:'Hugo',detail:'Built-in · runs on your device'},{name:'Jack',detail:'Fine-tuned · runs on your device'},{name:'Madhan',detail:'Fine-tuned · WebGPU · 740 MB download'}] as const;
 type Voice=typeof VOICES[number]['name'];
 const SUGGESTIONS=[
   {title:'Learn something',prompt:'Why does the sky look blue?'},
@@ -194,7 +194,7 @@ export default function Home(){
     const controller=new AbortController();let instance:Worker|undefined;
     void(async()=>{
     let configuration:SpeechConfiguration;
-    if(voice==='Jack')configuration={mode:'browser'};
+    if(voice==='Jack'||voice==='Madhan')configuration={mode:'browser'};
     else if(forceBrowser)configuration={mode:'browser'};
     else{
       const response=await fetch('/api/tts',{cache:'no-store',signal:controller.signal});
@@ -205,7 +205,7 @@ export default function Home(){
     }
     if(controller.signal.aborted)return;
     setServerMode(configuration.mode==='native');
-    instance=new Worker(voice==='Jack'?'/engine/jack.worker.js':configuration.mode==='native'?'/engine/native.worker.js':gpuAcceleration?'/engine/webgpu.worker.js':'/engine/tts.worker.js',{type:'module'});engine.current=instance;
+    instance=new Worker(voice==='Madhan'?'/engine/madhan.worker.js':voice==='Jack'?'/engine/jack.worker.js':configuration.mode==='native'?'/engine/native.worker.js':gpuAcceleration?'/engine/webgpu.worker.js':'/engine/tts.worker.js',{type:'module'});engine.current=instance;
     instance.onmessage=(event:MessageEvent<WorkerReply>)=>{
       const data=event.data;
       if(data.type==='ready'||data.type==='backend')setAccelerationStatus(data.info.fallbackReason?'Using CPU fallback':data.info.provider==='WebGPU + WebAssembly'?'GPU acceleration active':'');
@@ -279,7 +279,7 @@ export default function Home(){
     setVoiceMenuOpen(false);
     if(next===voice||busy)return;
     // Each voice has its own engine: switching loads it, as a retry does.
-    stop();stopReplay();setError('');readyRef.current=false;setReady(false);setLoading(next==='Jack'?'Loading Jack…':'Loading model…');setProgress(0);setAccelerationStatus('');setVoice(next);
+    stop();stopReplay();setError('');readyRef.current=false;setReady(false);setLoading(next==='Madhan'?'Loading Madhan…':next==='Jack'?'Loading Jack…':'Loading model…');setProgress(0);setAccelerationStatus('');setVoice(next);
   }
   function toggleTheme(){
     const next=!dark;sessionTheme=next;
@@ -385,8 +385,8 @@ export default function Home(){
             <div className="control-group speed-control"><label htmlFor="speed">Speed</label><input id="speed" type="range" min="0.5" max="2" step="0.1" value={speed} disabled={busy} onChange={event=>setSpeed(Number(event.target.value))} aria-valuetext={speed+' times normal speed'}/><output htmlFor="speed">{speed.toFixed(1)}×</output></div>
             <div className="control-group"><label htmlFor="sample-rate">Sample rate</label><select id="sample-rate" value={sampleRate} disabled={busy} onChange={event=>setSampleRate(Number(event.target.value))}><option value={24000}>24 kHz (Native)</option><option value={44100}>44.1 kHz</option><option value={48000}>48 kHz</option></select></div>
             <div className="settings-extra">
-              {!serverMode&&voice!=='Jack'&&<label className="gpu-toggle"><input type="checkbox" role="switch" checked={gpuAcceleration} disabled={busy} onChange={event=>{setGpuAcceleration(event.target.checked);setAccelerationStatus('');retry();}}/> GPU acceleration{gpuAcceleration&&ready&&accelerationStatus&&<span role="status">{accelerationStatus}</span>}</label>}
-              {serverMode&&voice!=='Jack'&&<button type="button" className="link-button" disabled={busy} onClick={()=>{setForceBrowser(true);retry();}}>Use on-device speech</button>}
+              {!serverMode&&voice==='Hugo'&&<label className="gpu-toggle"><input type="checkbox" role="switch" checked={gpuAcceleration} disabled={busy} onChange={event=>{setGpuAcceleration(event.target.checked);setAccelerationStatus('');retry();}}/> GPU acceleration{gpuAcceleration&&ready&&accelerationStatus&&<span role="status">{accelerationStatus}</span>}</label>}
+              {serverMode&&voice==='Hugo'&&<button type="button" className="link-button" disabled={busy} onClick={()=>{setForceBrowser(true);retry();}}>Use on-device speech</button>}
             </div>
           </div>}
         </div>

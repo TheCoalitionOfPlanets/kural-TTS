@@ -45,6 +45,10 @@ GROQ_API_KEY=your-groq-api-key
 
 `GROQ_MODEL` optionally selects a different chat model; the default is `openai/gpt-oss-120b`. Without a key the button reports that the assistant is not configured and the rest of the app is unaffected. On Vercel, add `GROQ_API_KEY` as a project environment variable.
 
+## Madhan voice
+
+Choose **Madhan** in the header voice menu to use the trained Madhan-6 F5 voice. It runs in the browser and downloads about **740 MB from Hugging Face** when selected; the weights are kept outside Vercel. Hardware WebGPU with float16 support is required. It is experimental and can be slow: one Intel laptop generated a 2.14-second sample in 31.3 seconds. Original weights and recording remain private; converted voice assets are public. See [Madhan setup, validation, and model terms](docs/MADHAN.md).
+
 ## Jack voice
 
 Click the voice name (**Hugo**) in the header and choose **Jack**. Jack is the fine-tuned KittenTTS 2 nano voice trained in the sibling `jack-tts` project, and like Hugo it runs entirely in your browser: no server or API call is involved. The first switch downloads about 43 MB from `public/jack/`; later visits reuse the browser cache.
