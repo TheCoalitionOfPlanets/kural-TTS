@@ -1,13 +1,15 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpRight, Check, Copy, LoaderCircle, Moon, Settings, Square, Sun, Volume2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpRight, Check, ChevronDown, Copy, LoaderCircle, Moon, Settings, Square, Sun, Volume2 } from 'lucide-react';
 import { wav } from '../lib/audio';
 import { playbackFor, wordCues, type SpeechPhrase, type PhraseCue, type TranscriptPlayback } from '../lib/speech-stream';
 import { AnswerSegmenter, streamAnswer } from '../lib/chat-stream';
 import type { SpeechConfiguration, WorkerReply } from '../lib/types';
 
-const VOICE='Hugo';
+/** Both voices run on-device. Hugo is KittenTTS 0.8; Jack is the fine-tuned KittenTTS 2 nano voice from jack-tts (public/jack). */
+const VOICES=[{name:'Hugo',detail:'Built-in · runs on your device'},{name:'Jack',detail:'Fine-tuned · runs on your device'}] as const;
+type Voice=typeof VOICES[number]['name'];
 const SUGGESTIONS=[
   {title:'Learn something',prompt:'Why does the sky look blue?'},
   {title:'Find inspiration',prompt:'Tell me a two-sentence bedtime story.'},
@@ -60,6 +62,9 @@ export default function Home(){
   const [reveal,setReveal]=useState<Reveal|null>(null);
   const [copiedId,setCopiedId]=useState('');
   const [settingsOpen,setSettingsOpen]=useState(false);
+  const [voice,setVoice]=useState<Voice>('Hugo');
+  const [voiceMenuOpen,setVoiceMenuOpen]=useState(false);
+  const voiceMenu=useRef<HTMLDivElement|null>(null);
   const settingsMenu=useRef<HTMLDivElement|null>(null);
   const live=useRef<Session|null>(null);
   const answer=useRef<AbortController|null>(null);
@@ -189,7 +194,8 @@ export default function Home(){
     const controller=new AbortController();let instance:Worker|undefined;
     void(async()=>{
     let configuration:SpeechConfiguration;
-    if(forceBrowser)configuration={mode:'browser'};
+    if(voice==='Jack')configuration={mode:'browser'};
+    else if(forceBrowser)configuration={mode:'browser'};
     else{
       const response=await fetch('/api/tts',{cache:'no-store',signal:controller.signal});
       configuration=await response.json() as SpeechConfiguration;
@@ -199,7 +205,7 @@ export default function Home(){
     }
     if(controller.signal.aborted)return;
     setServerMode(configuration.mode==='native');
-    instance=new Worker(configuration.mode==='native'?'/engine/native.worker.js':gpuAcceleration?'/engine/webgpu.worker.js':'/engine/tts.worker.js',{type:'module'});engine.current=instance;
+    instance=new Worker(voice==='Jack'?'/engine/jack.worker.js':configuration.mode==='native'?'/engine/native.worker.js':gpuAcceleration?'/engine/webgpu.worker.js':'/engine/tts.worker.js',{type:'module'});engine.current=instance;
     instance.onmessage=(event:MessageEvent<WorkerReply>)=>{
       const data=event.data;
       if(data.type==='ready'||data.type==='backend')setAccelerationStatus(data.info.fallbackReason?'Using CPU fallback':data.info.provider==='WebGPU + WebAssembly'?'GPU acceleration active':'');
@@ -225,7 +231,7 @@ export default function Home(){
     instance.postMessage({type:'load',info:configuration.info});
     })().catch(error=>{if(controller.signal.aborted)return;readyRef.current=false;setReady(false);setError(error instanceof Error?error.message:'The speech engine could not load. Please retry.');});
     return()=>{controller.abort();instance?.terminate();engine.current=null;readyRef.current=false;};
-  },[engineVersion,forceBrowser,gpuAcceleration,pumpLive,stop]);
+  },[engineVersion,forceBrowser,gpuAcceleration,pumpLive,stop,voice]);
   useEffect(()=>{
     // The list keeps its identity for the life of the page, so the cleanup sees every URL.
     const urls=objectUrls.current;
@@ -261,6 +267,20 @@ export default function Home(){
     document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape);
     return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);};
   },[settingsOpen]);
+  useEffect(()=>{
+    if(!voiceMenuOpen)return;
+    voiceMenu.current?.querySelector<HTMLElement>('[role="menuitemradio"][aria-checked="true"]')?.focus();
+    const outside=(event:PointerEvent)=>{if(!voiceMenu.current?.contains(event.target as Node))setVoiceMenuOpen(false);};
+    const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'){setVoiceMenuOpen(false);voiceMenu.current?.querySelector<HTMLButtonElement>('.voice-badge')?.focus();}};
+    document.addEventListener('pointerdown',outside);document.addEventListener('keydown',escape);
+    return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);};
+  },[voiceMenuOpen]);
+  function chooseVoice(next:Voice){
+    setVoiceMenuOpen(false);
+    if(next===voice||busy)return;
+    // Each voice has its own engine: switching loads it, as a retry does.
+    stop();stopReplay();setError('');readyRef.current=false;setReady(false);setLoading(next==='Jack'?'Loading Jack…':'Loading model…');setProgress(0);setAccelerationStatus('');setVoice(next);
+  }
   function toggleTheme(){
     const next=!dark;sessionTheme=next;
     try{localStorage.setItem('kural-theme',next?'dark':'light');}catch{/* The theme still works for this visit. */}
@@ -292,10 +312,10 @@ export default function Home(){
     stop();stopReplay();setError('');
     followLatest.current=true;setShowLatest(false);
     const id=crypto.randomUUID();
-    setMessages(list=>[...list,{id:id+':you',role:'user',text:prompt},{id,role:'assistant',text:'',voice:VOICE}]);
+    setMessages(list=>[...list,{id:id+':you',role:'user',text:prompt},{id,role:'assistant',text:'',voice}]);
     setSpeaking(id);setReveal({id,start:0,end:0});setPhase('generating');
     job.current=id;active.current=true;generating.current=true;outputRate.current=sampleRate;
-    const stream:Session={id,phrases:[],cursor:0,inFlight:false,voice:VOICE,speed,pieces:[],samples:0,text:'',textDone:false,pending:[],requestStarted:0,generationMs:0};
+    const stream:Session={id,phrases:[],cursor:0,inFlight:false,voice,speed,pieces:[],samples:0,text:'',textDone:false,pending:[],requestStarted:0,generationMs:0};
     transcriptPlayback.current=playbackFor();live.current=stream;
     const controller=new AbortController();answer.current=controller;
     try{
@@ -321,7 +341,7 @@ export default function Home(){
       stop();setError(e instanceof Error?e.message:'The assistant could not answer. Please retry.');
       if(!stream.text)setMessages(list=>list.filter(message=>message.id!==id));
     }finally{if(answer.current===controller)answer.current=null;}
-  },[getPlayer,pumpLive,sampleRate,speed,stop]);
+  },[getPlayer,pumpLive,sampleRate,speed,stop,voice]);
   function send(){
     if(busy){stop();return;}
     const prompt=draft.trim();
@@ -349,17 +369,24 @@ export default function Home(){
     <header className="site-header"><div className="header-inner">
       <div className="brand"><span className="brand-symbol" aria-hidden="true"><i/><i/><i/><i/></span><div><h1>Kural <span>TTS</span></h1><p>Give your words a voice.</p></div></div>
       <div className="header-settings">
-        <div className="voice-badge" aria-label="Voice: Hugo"><span aria-hidden="true"/>{VOICE}</div>
+        <div className="voice-menu" ref={voiceMenu}>
+          <button type="button" className="voice-badge" aria-haspopup="menu" aria-expanded={voiceMenuOpen} aria-controls={voiceMenuOpen?'voice-options':undefined} aria-label={'Voice: '+voice+'. Change voice'} title="Change voice" disabled={busy} onClick={()=>setVoiceMenuOpen(open=>!open)}><span aria-hidden="true"/>{voice}<ChevronDown size={14} aria-hidden="true"/></button>
+          {voiceMenuOpen&&<div className="voice-options" id="voice-options" role="menu" aria-label="Choose a voice">
+            {VOICES.map(option=><button key={option.name} type="button" role="menuitemradio" aria-checked={option.name===voice} onClick={()=>chooseVoice(option.name)}>
+              <span className="voice-option-name">{option.name}{option.name===voice&&<Check size={14} aria-hidden="true"/>}</span><span className="voice-option-detail">{option.detail}</span>
+            </button>)}
+          </div>}
+        </div>
         <div className="settings-menu" ref={settingsMenu}>
           <button type="button" className="theme-button settings-button" aria-haspopup="dialog" aria-expanded={settingsOpen} aria-controls={settingsOpen?'speech-settings':undefined} aria-label="Speech settings" title="Speech settings" onClick={()=>setSettingsOpen(open=>!open)}><Settings size={20}/></button>
           {settingsOpen&&<div className="settings-panel" id="speech-settings" role="dialog" aria-labelledby="speech-settings-title" tabIndex={-1}>
             <div className="settings-heading"><strong id="speech-settings-title">Voice & playback</strong><span>Make yourself comfortable.</span></div>
-            <div className="control-group fixed-voice"><span><Volume2 size={16} aria-hidden="true"/>Your voice</span><strong>{VOICE}</strong></div>
+            <div className="control-group fixed-voice"><span><Volume2 size={16} aria-hidden="true"/>Your voice</span><strong>{voice}</strong></div>
             <div className="control-group speed-control"><label htmlFor="speed">Speed</label><input id="speed" type="range" min="0.5" max="2" step="0.1" value={speed} disabled={busy} onChange={event=>setSpeed(Number(event.target.value))} aria-valuetext={speed+' times normal speed'}/><output htmlFor="speed">{speed.toFixed(1)}×</output></div>
             <div className="control-group"><label htmlFor="sample-rate">Sample rate</label><select id="sample-rate" value={sampleRate} disabled={busy} onChange={event=>setSampleRate(Number(event.target.value))}><option value={24000}>24 kHz (Native)</option><option value={44100}>44.1 kHz</option><option value={48000}>48 kHz</option></select></div>
             <div className="settings-extra">
-              {!serverMode&&<label className="gpu-toggle"><input type="checkbox" role="switch" checked={gpuAcceleration} disabled={busy} onChange={event=>{setGpuAcceleration(event.target.checked);setAccelerationStatus('');retry();}}/> GPU acceleration{gpuAcceleration&&ready&&accelerationStatus&&<span role="status">{accelerationStatus}</span>}</label>}
-              {serverMode&&<button type="button" className="link-button" disabled={busy} onClick={()=>{setForceBrowser(true);retry();}}>Use on-device speech</button>}
+              {!serverMode&&voice!=='Jack'&&<label className="gpu-toggle"><input type="checkbox" role="switch" checked={gpuAcceleration} disabled={busy} onChange={event=>{setGpuAcceleration(event.target.checked);setAccelerationStatus('');retry();}}/> GPU acceleration{gpuAcceleration&&ready&&accelerationStatus&&<span role="status">{accelerationStatus}</span>}</label>}
+              {serverMode&&voice!=='Jack'&&<button type="button" className="link-button" disabled={busy} onClick={()=>{setForceBrowser(true);retry();}}>Use on-device speech</button>}
             </div>
           </div>}
         </div>
@@ -374,7 +401,7 @@ export default function Home(){
           ?<div className="chat-empty">
             <span className="empty-symbol" aria-hidden="true"><Volume2 size={24}/></span>
             <h2>What’s on your mind?</h2>
-            <p>Ask a question. Hugo will talk you through it.</p>
+            <p>Ask a question. {voice} will talk you through it.</p>
             <div className="chat-suggestions">{SUGGESTIONS.map(suggestion=>
               <button key={suggestion.prompt} type="button" disabled={!ready||busy} onClick={()=>{setDraft('');void ask(suggestion.prompt);}}><strong>{suggestion.title}<ArrowUpRight size={14} aria-hidden="true"/></strong><span>{suggestion.prompt}</span></button>)}
             </div>
@@ -413,7 +440,7 @@ export default function Home(){
         </button>
       </div>
       <div className="composer-meta">
-        <span className="voice-summary">{VOICE}<span aria-hidden="true"> · </span>{speed.toFixed(1)}×<span aria-hidden="true"> · </span>{sampleRate/1000} kHz</span>
+        <span className="voice-summary">{voice}<span aria-hidden="true"> · </span>{speed.toFixed(1)}×<span aria-hidden="true"> · </span>{sampleRate/1000} kHz</span>
         <span className={ready&&!busy?'composer-hint':'playback-status'} role="status" data-testid="engine-status">{status}</span>
       </div>
     </div></footer>
