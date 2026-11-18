@@ -6,11 +6,13 @@ Kural TTS is a browser-based text-to-speech application built on **KittenTTS Nan
 
 By default the model runs on the visitor's device, with no Python server, inference API key or GPU required. An optional persistent native CPU service is implemented locally and selected with server-side configuration. Its two-second release gate has not passed; the public demo still uses browser inference.
 
+The voice selector also includes the trained **Madhan-6** F5 voice. It downloads about **740 MB from Hugging Face** and runs locally on hardware WebGPU with float16 support. The original checkpoint and recording remain private. This experimental voice can be slow; see [Madhan setup, measured results, and non-commercial model terms](voice-lab/docs/MADHAN.md).
+
 ![Kural TTS brand preview](voice-lab/public/og.png)
 
 [Quick start](#quick-start) · [Architecture](#architecture) · [Optimizations](#latency-optimizations) · [Speech delivery](#more-natural-speech-delivery) · [Results](#measured-results) · [Presentation guide](#presentation-guide)
 
-> **Project scope:** Kural TTS improves the application pipeline around existing KittenTTS weights. It does not introduce a newly trained model. Recorded browser experiments show earlier first audio for specific workloads; they do not establish a general advantage over native KittenTTS or a measured human-naturalness score.
+> **Project scope:** The KittenTTS pipeline improvements below use existing pretrained weights. Madhan-6 integrates a separately trained F5 checkpoint through a dedicated browser worker. Recorded browser experiments show earlier first audio for specific KittenTTS workloads; they do not establish a general advantage over native KittenTTS or a measured human-naturalness score.
 
 ## Features
 

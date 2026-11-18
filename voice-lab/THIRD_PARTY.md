@@ -5,5 +5,7 @@
 - [ONNX Runtime](https://github.com/microsoft/onnxruntime): browser inference runtime; MIT.
 - [phonemizer.js](https://github.com/xenova/phonemizer.js): browser phonemization wrapper; Apache-2.0. It embeds [eSpeak NG](https://github.com/espeak-ng/espeak-ng), whose own source and license are available upstream.
 - [fflate](https://github.com/101arrowz/fflate): voice archive decompression; MIT.
+- [F5-TTS](https://github.com/SWivid/F5-TTS), source commit `600e5fdfbf319f84735557aca80a7aaf60d487e6`: Madhan-6 architecture/export source; MIT code. The [base model weights](https://huggingface.co/SWivid/F5-TTS/tree/84e5a410d9cead4de2f847e7c9369a6440bdfaca) and the adapted [Madhan browser model](https://huggingface.co/Dijo-404/madhan-6-browser) are CC BY-NC 4.0, not covered by this repository's code license.
+- [Vocos](https://github.com/gemelo-ai/vocos) and [Vocos mel-24kHz weights](https://huggingface.co/charactr/vocos-mel-24khz): Madhan's frozen spectral decoder; MIT. The browser ISTFT reconstructs its output without external waveform processing.
 
 Other framework dependencies and their license files are included in the npm dependency tree. The generated worker retains bundled legal comments. `public/licenses/` includes the bundled speech components' available notices.
