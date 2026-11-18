@@ -26,9 +26,10 @@ async function fetchFile(name:string,onProgress:(fraction:number)=>void):Promise
   try{cache=await caches.open('kural-jack');const hit=await cache.match(url);if(hit){onProgress(1);return {data:await hit.arrayBuffer(),cached:true};}}catch{/* Storage may be disabled. */}
   const response=await fetch(url);
   if(!response.ok)throw new Error(`Jack’s voice files are missing (${name}, ${response.status}). Run scripts/import-jack.py.`);
-  const total=Number(response.headers.get('content-length'))||0;const reader=response.body?.getReader();let data:ArrayBuffer;
-  if(!reader||!total)data=await response.arrayBuffer();
-  else{const parts:Uint8Array[]=[];let received=0;for(;;){const {done,value}=await reader.read();if(done)break;parts.push(value);received+=value.length;onProgress(received/total);}const all=new Uint8Array(received);let o=0;for(const p of parts){all.set(p,o);o+=p.length;}data=all.buffer;}
+  const total=Number(response.headers.get('content-length'))||0;
+  const reader=total>0?response.body?.getReader():undefined;let data:ArrayBuffer;
+  if(!reader){data=await response.arrayBuffer();onProgress(1);}
+  else{const parts:Uint8Array[]=[];let received=0;for(;;){const {done,value}=await reader.read();if(done)break;parts.push(value);received+=value.length;onProgress(Math.min(received/total,1));}const all=new Uint8Array(received);let o=0;for(const p of parts){all.set(p,o);o+=p.length;}data=all.buffer;}
   if(cache)try{await cache.put(url,new Response(data.slice(0)));}catch{/* Quota errors do not stop synthesis. */}
   return {data,cached:false};
 }
