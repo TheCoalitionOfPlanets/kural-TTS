@@ -61,6 +61,14 @@ KittenTTS 2 reads a different phoneme alphabet from the built-in model, so Jack 
 ..\..\jack-tts\.venv\Scripts\python.exe scripts\import-jack.py --model ..\..\jack-tts\exports\jack-nano
 ```
 
+## Female Student voice
+
+Choose **Female Student** in the voice menu. It is a KittenTTS 2 nano voice fine-tuned with `SelectiveFineTunePipeline` (TTS-Training), shipped as the **fp32** ONNX graph, and it runs in the browser through the same worker as Jack (`/engine/jack.worker.js?voice=female-student`). The first switch downloads about 75 MB from `public/female-student/`. Refresh it from `voice-lab/` after re-exporting:
+
+```powershell
+..\..\TTS-Training\.venv\Scripts\python.exe scripts\import-jack.py --model ..\..\SelectiveFineTunePipeline\final-output\female-student\model-fp32 --out public\female-student --onnx-name female-student.onnx
+```
+
 ## Deploy on Vercel
 
 Import `Madan94/kural-tts` in Vercel and select `voice-lab` as the **Root Directory**. The included `vercel.json` selects Next.js, installs with `npm ci`, and runs `npm run build:vercel`. Browser mode requires no application environment variables or inference API keys. The optional [native service guide](native/README.md) describes the separate persistent CPU process and private server configuration; the current native candidate is not approved by its latency gate.

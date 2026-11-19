@@ -7,8 +7,8 @@ import { playbackFor, wordCues, type SpeechPhrase, type PhraseCue, type Transcri
 import { AnswerSegmenter, streamAnswer } from '../lib/chat-stream';
 import type { SpeechConfiguration, WorkerReply } from '../lib/types';
 
-/** Both voices run on-device. Hugo is KittenTTS 0.8; Jack is the fine-tuned KittenTTS 2 nano voice from jack-tts (public/jack). */
-const VOICES=[{name:'Hugo',detail:'Built-in · runs on your device'},{name:'Jack',detail:'Fine-tuned · runs on your device'},{name:'Madhan',detail:'Fine-tuned · WebGPU · 740 MB download'}] as const;
+/** Hugo is KittenTTS 0.8; Jack and Female Student are fine-tuned KittenTTS 2 nano voices (public/jack, public/female-student). */
+const VOICES=[{name:'Hugo',detail:'Built-in · runs on your device'},{name:'Jack',detail:'Fine-tuned · runs on your device'},{name:'Female Student',detail:'Fine-tuned · FP32 · runs on your device'},{name:'Madhan',detail:'Fine-tuned · WebGPU · 740 MB download'}] as const;
 type Voice=typeof VOICES[number]['name'];
 const SUGGESTIONS=[
   {title:'Learn something',prompt:'Why does the sky look blue?'},
@@ -194,7 +194,7 @@ export default function Home(){
     const controller=new AbortController();let instance:Worker|undefined;
     void(async()=>{
     let configuration:SpeechConfiguration;
-    if(voice==='Jack'||voice==='Madhan')configuration={mode:'browser'};
+    if(voice==='Jack'||voice==='Female Student'||voice==='Madhan')configuration={mode:'browser'};
     else if(forceBrowser)configuration={mode:'browser'};
     else{
       const response=await fetch('/api/tts',{cache:'no-store',signal:controller.signal});
@@ -205,7 +205,7 @@ export default function Home(){
     }
     if(controller.signal.aborted)return;
     setServerMode(configuration.mode==='native');
-    instance=new Worker(voice==='Madhan'?'/engine/madhan.worker.js':voice==='Jack'?'/engine/jack.worker.js':configuration.mode==='native'?'/engine/native.worker.js':gpuAcceleration?'/engine/webgpu.worker.js':'/engine/tts.worker.js',{type:'module'});engine.current=instance;
+    instance=new Worker(voice==='Madhan'?'/engine/madhan.worker.js':voice==='Jack'?'/engine/jack.worker.js':voice==='Female Student'?'/engine/jack.worker.js?voice=female-student&name=Female%20Student':configuration.mode==='native'?'/engine/native.worker.js':gpuAcceleration?'/engine/webgpu.worker.js':'/engine/tts.worker.js',{type:'module'});engine.current=instance;
     instance.onmessage=(event:MessageEvent<WorkerReply>)=>{
       const data=event.data;
       if(data.type==='ready'||data.type==='backend')setAccelerationStatus(data.info.fallbackReason?'Using CPU fallback':data.info.provider==='WebGPU + WebAssembly'?'GPU acceleration active':'');
@@ -279,7 +279,7 @@ export default function Home(){
     setVoiceMenuOpen(false);
     if(next===voice||busy)return;
     // Each voice has its own engine: switching loads it, as a retry does.
-    stop();stopReplay();setError('');readyRef.current=false;setReady(false);setLoading(next==='Madhan'?'Loading Madhan…':next==='Jack'?'Loading Jack…':'Loading model…');setProgress(0);setAccelerationStatus('');setVoice(next);
+    stop();stopReplay();setError('');readyRef.current=false;setReady(false);setLoading(next==='Madhan'?'Loading Madhan…':next==='Jack'?'Loading Jack…':next==='Female Student'?'Loading Female Student…':'Loading model…');setProgress(0);setAccelerationStatus('');setVoice(next);
   }
   function toggleTheme(){
     const next=!dark;sessionTheme=next;

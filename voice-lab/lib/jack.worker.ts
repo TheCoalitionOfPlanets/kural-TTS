@@ -7,25 +7,31 @@ import {LatestJobQueue} from './latest-job';
 import {selectWasmThreads} from './runtime';
 import type {EngineInfo,GenerateRequest,GenerationTimings,WorkerReply} from './types';
 
-/** Jack: the fine-tuned KittenTTS 2 nano voice from jack-tts, run on-device like the built-in voices.
- * Files live in public/jack/ (scripts/import-jack.py). Synthesis follows kittenml's KittenTTS2Tiny:
+/** A fine-tuned KittenTTS 2 nano voice (Jack, Female Student, ...), run on-device like the built-in voices.
+ * The worker URL picks the voice folder: /engine/jack.worker.js?voice=<folder>&name=<label>, default public/jack/.
+ * Files come from scripts/import-jack.py. Synthesis follows kittenml's KittenTTS2Tiny:
  * tokens [0] + phonemes + [10] + [0], the style row of the token count, end-token frames cut, 5 ms fades. */
 const scope=self as unknown as {postMessage:(data:WorkerReply,transfer?:Transferable[])=>void;onmessage:((event:MessageEvent)=>void)|null};
 const send=(data:WorkerReply)=>scope.postMessage(data);
 const SR=24000,END_TOKEN=10,MAX_PHON=350,GAP=Math.round(.15*SR);
 /** phonemize_v1.FOLD: espeak marks the vocabulary has no row for. */
 const FOLD:[RegExp,string][]=[[/[̪̩̯̍\u0005-\u0008{}[\]¿¡]/g,''],[/[ɭɫ]/g,'l'],[/ɵ/g,'ø'],[/ε/g,'ɛ'],[/ /g,' ']];
-type Meta={name:string;step:number;sampleRate:number;styleRows:number;vocab:Record<string,number>;files:Record<string,string>};
+type Meta={name:string;step:number;sampleRate:number;styleRows:number;vocab:Record<string,number>;files:Record<string,string>;model?:string;downloadMB?:number};
+const params=new URL(self.location.href).searchParams;
+const requested=params.get('voice')??'jack';
+const DIR=/^[a-z0-9-]+$/.test(requested)?requested:'jack';
+const LABEL=params.get('name')||(DIR==='jack'?'Jack':DIR);
+const BASE='/'+DIR+'/';
 
 let session:ort.InferenceSession;let g2p:JackG2P;let styles:Float32Array;let meta:Meta;let vocab:Map<string,number>;
 let loading:Promise<void>|undefined;let info:EngineInfo;
 
 async function fetchFile(name:string,onProgress:(fraction:number)=>void):Promise<{data:ArrayBuffer;cached:boolean}>{
-  const url=new URL('/jack/'+name,self.location.origin).href+(meta?'?v='+meta.files[name]:'');
+  const url=new URL(BASE+name,self.location.origin).href+(meta?'?v='+meta.files[name]:'');
   let cache:Cache|undefined;
-  try{cache=await caches.open('kural-jack');const hit=await cache.match(url);if(hit){onProgress(1);return {data:await hit.arrayBuffer(),cached:true};}}catch{/* Storage may be disabled. */}
+  try{cache=await caches.open('kural-'+DIR);const hit=await cache.match(url);if(hit){onProgress(1);return {data:await hit.arrayBuffer(),cached:true};}}catch{/* Storage may be disabled. */}
   const response=await fetch(url);
-  if(!response.ok)throw new Error(`Jack’s voice files are missing (${name}, ${response.status}). Run scripts/import-jack.py.`);
+  if(!response.ok)throw new Error(`${LABEL}’s voice files are missing (${name}, ${response.status}). Run scripts/import-jack.py.`);
   const total=Number(response.headers.get('content-length'))||0;
   const reader=total>0?response.body?.getReader():undefined;let data:ArrayBuffer;
   if(!reader){data=await response.arrayBuffer();onProgress(1);}
@@ -36,27 +42,28 @@ async function fetchFile(name:string,onProgress:(fraction:number)=>void):Promise
 
 async function initialize(options:{threads?:number}){
   const start=performance.now();
-  send({type:'loading',progress:2,message:'Loading Jack’s voice…'});
-  const response=await fetch('/jack/meta.json',{cache:'no-store'});
-  if(!response.ok)throw new Error('Jack’s voice files are missing. Run scripts/import-jack.py.');
+  send({type:'loading',progress:2,message:`Loading ${LABEL}’s voice…`});
+  const response=await fetch(BASE+'meta.json',{cache:'no-store'});
+  if(!response.ok)throw new Error(`${LABEL}’s voice files are missing. Run scripts/import-jack.py.`);
   meta=await response.json() as Meta;
   // jack-tts trains English with the v1 symbol set (vocab minus U+0289).
   vocab=new Map(Object.entries(meta.vocab).filter(([symbol])=>symbol!=='ʉ'));
-  let mp=0,lp=0;const progress=()=>send({type:'loading',progress:Math.round(5+mp*70+lp*15),message:'Downloading Jack · about 43 MB on first visit'});
+  let mp=0,lp=0;const progress=()=>send({type:'loading',progress:Math.round(5+mp*70+lp*15),message:`Downloading ${LABEL} · about ${meta.downloadMB??43} MB on first visit`});
+  const modelFile=meta.model??'jack.onnx';
   const [model,lexicon,style]=await Promise.all([
-    fetchFile('jack.onnx',p=>{mp=p;progress();}),fetchFile('lexicon.json',p=>{lp=p;progress();}),fetchFile('style.bin',()=>{}),phonemize('Ready.','en-us'),
+    fetchFile(modelFile,p=>{mp=p;progress();}),fetchFile('lexicon.json',p=>{lp=p;progress();}),fetchFile('style.bin',()=>{}),phonemize('Ready.','en-us'),
   ]);
-  send({type:'loading',progress:91,message:'Preparing Jack’s pronunciation dictionary…'});
+  send({type:'loading',progress:91,message:`Preparing ${LABEL}’s pronunciation dictionary…`});
   g2p=new JackG2P(JSON.parse(new TextDecoder().decode(lexicon.data)) as JackLexiconData);
   styles=new Float32Array(style.data);
-  if(styles.length!==meta.styleRows*256)throw new Error('Jack’s voice style file is damaged. Run scripts/import-jack.py again.');
+  if(styles.length!==meta.styleRows*256)throw new Error(`${LABEL}’s voice style file is damaged. Run scripts/import-jack.py again.`);
   ort.env.wasm.numThreads=selectWasmThreads({isolated:self.crossOriginIsolated,sharedMemory:typeof SharedArrayBuffer!=='undefined',hardwareConcurrency:navigator.hardwareConcurrency,requested:options.threads});
   ort.env.wasm.wasmPaths=new URL('/ort/',self.location.origin).href;
-  send({type:'loading',progress:94,message:'Starting Jack on your device…'});
+  send({type:'loading',progress:94,message:`Starting ${LABEL} on your device…`});
   session=await ort.InferenceSession.create(model.data,{executionProviders:['wasm'],graphOptimizationLevel:'all'});
-  send({type:'loading',progress:97,message:'Getting Jack ready…'});
+  send({type:'loading',progress:97,message:`Getting ${LABEL} ready…`});
   await speakPhrase('Ready.',1);
-  info={model:`${meta.name} (jack-tts step ${meta.step})`,revision:'step-'+meta.step,provider:'WebAssembly CPU',threads:ort.env.wasm.numThreads,sampleRate:SR,loadMs:performance.now()-start,cached:model.cached&&lexicon.cached,warmed:true,isolated:self.crossOriginIsolated};
+  info={model:`${meta.name} (fine-tuned step ${meta.step})`,revision:'step-'+meta.step,provider:'WebAssembly CPU',threads:ort.env.wasm.numThreads,sampleRate:SR,loadMs:performance.now()-start,cached:model.cached&&lexicon.cached,warmed:true,isolated:self.crossOriginIsolated};
   send({type:'ready',info});
 }
 
@@ -87,12 +94,12 @@ async function runChunk(phonemes:string,speed:number,keepStart:boolean):Promise<
 }
 async function speakPhrase(text:string,speed:number):Promise<Float32Array>{
   const chunks=phonemeChunks(await g2p.phonemize(text));
-  if(!chunks.length)throw new Error('Jack could not pronounce this text.');
+  if(!chunks.length)throw new Error(`${LABEL} could not pronounce this text.`);
   const pieces:Float32Array[]=[];
   for(let i=0;i<chunks.length;i++){if(i)pieces.push(new Float32Array(GAP));pieces.push(await runChunk(chunks[i],speed,i===0));}
   const out=new Float32Array(pieces.reduce((n,p)=>n+p.length,0));let o=0;for(const p of pieces){out.set(p,o);o+=p.length;}
   let peak=0;for(const v of out)peak=Math.max(peak,Math.abs(v));
-  if(peak<.001)throw new Error('Jack returned silent audio.');
+  if(peak<.001)throw new Error(`${LABEL} returned silent audio.`);
   return out;
 }
 
@@ -115,12 +122,12 @@ const jobs=new LatestJobQueue<GenerateRequest>(async(message,isCurrent)=>{
   const joined=new Float32Array(pieces.reduce((n,a)=>n+a.length,0));let offset=0;
   for(const piece of pieces){joined.set(piece,offset);offset+=piece.length;}
   scope.postMessage({type:'complete',job:message.job,pcm:joined,timings,provider:info.provider},[joined.buffer]);
-},(error,message)=>send({type:'error',job:message.job,message:error instanceof Error?error.message:'Jack could not speak.'}));
+},(error,message)=>send({type:'error',job:message.job,message:error instanceof Error?error.message:`${LABEL} could not speak.`}));
 
 scope.onmessage=async({data})=>{
   try{
     if(data.type==='load'){loading??=initialize(data);await loading;}
     if(data.type==='generate')jobs.submit(data);
     if(data.type==='cancel')jobs.cancel(data.job);
-  }catch(error){loading=undefined;send({type:'error',message:error instanceof Error?error.message:'Jack’s voice could not load.'});}
+  }catch(error){loading=undefined;send({type:'error',message:error instanceof Error?error.message:`${LABEL}’s voice could not load.`});}
 };
