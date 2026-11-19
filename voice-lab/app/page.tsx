@@ -8,7 +8,7 @@ import { AnswerSegmenter, streamAnswer } from '../lib/chat-stream';
 import type { SpeechConfiguration, WorkerReply } from '../lib/types';
 
 /** Both voices run on-device. Hugo is KittenTTS 0.8; Jack is the fine-tuned KittenTTS 2 nano voice from jack-tts (public/jack). */
-const VOICES=[{name:'Hugo',detail:'Built-in · runs on your device'},{name:'Jack',detail:'Fine-tuned · runs on your device'},{name:'Madhan',detail:'Fine-tuned · WebGPU · 740 MB download'}] as const;
+const VOICES=[{name:'Hugo',detail:'Built-in · runs on your device'},{name:'Jack',detail:'Fine-tuned · runs on your device'},{name:'Madhan',detail:'Fine-tuned · runs on your GPU'}] as const;
 type Voice=typeof VOICES[number]['name'];
 const SUGGESTIONS=[
   {title:'Learn something',prompt:'Why does the sky look blue?'},

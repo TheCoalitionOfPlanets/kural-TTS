@@ -1,9 +1,57 @@
 export type MadhanConditioning={audioFrames:number;mel:number[][];rmsScale:number;text:string;vocab:Record<string,number>};
 export type MadhanAsset={bytes:number;sha256:string};
+export type MadhanManifest={sampleRate:number;steps:number;cfgStrength:number;maxFrames:number;files:Record<string,MadhanAsset>;encoder?:string;frozenSchedule?:{indexInput:string;times:number[]};specializeShapes?:boolean;maxRangeRetries?:0|2};
 type MadhanAdapter={info:{vendor:string;architecture:string;isFallbackAdapter:boolean};features:ReadonlySet<string>;requestDevice:(options:{requiredFeatures:string[]})=>Promise<{lost:Promise<unknown>;destroy:()=>void}>};
 
-export async function prepareMadhanGpu(gpu:{requestAdapter:()=>Promise<MadhanAdapter|null>}|undefined):Promise<MadhanAdapter>{
-  const probeAdapter=await gpu?.requestAdapter();
+export function madhanModelFiles(manifest:MadhanManifest):string[]{
+  const names=['diffusion.onnx','vocoder.onnx','conditioning.json'];
+  if(!manifest||manifest.sampleRate!==24000||manifest.steps!==32||manifest.cfgStrength!==2||manifest.maxFrames!==2048||manifest.encoder!==undefined&&manifest.encoder!=='encoder.onnx')throw new Error('Invalid Madhan model manifest.');
+  if(manifest.encoder)names.push(manifest.encoder);
+  if(names.some(name=>!manifest.files?.[name]||!Number.isSafeInteger(manifest.files[name].bytes)||manifest.files[name].bytes<1||manifest.files[name].bytes>2_000_000_000||!/^[a-f0-9]{64}$/.test(manifest.files[name].sha256)))throw new Error('Invalid Madhan model manifest.');
+  const schedule=manifest.frozenSchedule,times=swaySchedule();
+  if(schedule!==undefined&&(!schedule||!manifest.encoder||schedule.indexInput!=='step_index'||!Array.isArray(schedule.times)||schedule.times.length!==32||schedule.times.some((value,i)=>value!==times[i])))throw new Error('The model requires a different denoising schedule.');
+  if(manifest.specializeShapes!==undefined&&(typeof manifest.specializeShapes!=='boolean'||manifest.specializeShapes&&(!manifest.encoder||!schedule)))throw new Error('Invalid Madhan model manifest.');
+  if(manifest.maxRangeRetries!==undefined&&manifest.maxRangeRetries!==0&&manifest.maxRangeRetries!==2)throw new Error('Invalid Madhan model manifest.');
+  return names;
+}
+
+export function madhanDimensionOverrides(metadata:readonly {name:string;isTensor:boolean;shape?:readonly (number|string)[]}[],shapes:Record<string,readonly number[]>):Record<string,number>{
+  const overrides=new Map<string,number>();
+  for(const input of metadata){
+    const shape=shapes[input.name];
+    if(!input.isTensor||!input.shape||!shape||input.shape.length!==shape.length)throw new Error('Invalid model input dimensions.');
+    input.shape.forEach((dimension,i)=>{
+      const size=shape[i];
+      if(!Number.isSafeInteger(size)||size<1||typeof dimension==='number'&&dimension!==size)throw new Error('Invalid model input dimensions.');
+      if(typeof dimension==='string'){
+        if(!dimension||overrides.has(dimension)&&overrides.get(dimension)!==size)throw new Error('Conflicting symbolic model dimensions.');
+        overrides.set(dimension,size);
+      }
+    });
+  }
+  return Object.fromEntries(overrides);
+}
+
+export class MadhanAudioRangeError extends Error {
+  constructor(){super('Madhan exceeded the audio playback range. Try a longer sentence.');this.name='MadhanAudioRangeError';}
+}
+
+export async function generateMadhanPhrase(infer:()=>Promise<Float32Array|null>,isCurrent:()=>boolean):Promise<{pcm:Float32Array|null;rangeRetries:number}>{
+  let rangeRetries=0;
+  for(;;){
+    if(!isCurrent())return {pcm:null,rangeRetries};
+    try{
+      const pcm=await infer();return {pcm:isCurrent()?pcm:null,rangeRetries};
+    }catch(error){
+      if(!isCurrent())return {pcm:null,rangeRetries};
+      if(!(error instanceof MadhanAudioRangeError)||rangeRetries>=2)throw error;
+      rangeRetries++;
+    }
+  }
+}
+
+export async function prepareMadhanGpu(gpu:{requestAdapter:(options?:{powerPreference:'high-performance'})=>Promise<MadhanAdapter|null>}|undefined):Promise<MadhanAdapter>{
+  const probeAdapter=await gpu?.requestAdapter({powerPreference:'high-performance'});
   if(!probeAdapter||probeAdapter.info.isFallbackAdapter)throw new Error('Madhan needs hardware WebGPU. Try current Chrome or Edge with GPU acceleration, or choose Hugo or Jack.');
   if(!probeAdapter.features.has('shader-f16'))throw new Error('Madhan needs WebGPU float16 support. Choose Hugo or Jack on this device.');
   try{
@@ -15,7 +63,7 @@ export async function prepareMadhanGpu(gpu:{requestAdapter:()=>Promise<MadhanAda
     }finally{probe.destroy();}
   }catch{throw new Error('Madhan could not start a GPU device. Check browser GPU acceleration, or choose Hugo or Jack.');}
   // requestDevice consumes its adapter. ORT must receive a fresh adapter for its own device.
-  const adapter=await gpu!.requestAdapter();
+  const adapter=await gpu!.requestAdapter({powerPreference:'high-performance'});
   if(!adapter||adapter.info.isFallbackAdapter||!adapter.features.has('shader-f16'))throw new Error('Madhan could not reserve a compatible GPU device. Choose Hugo or Jack.');
   return adapter;
 }
