@@ -1,0 +1,786 @@
+{
+  "status": "complete",
+  "source": {
+    "repository": "https://github.com/vidalmaxime/voices-in-your-head",
+    "commit": "775c51a16ee9d4f482e835151f97e4318571afba",
+    "modelRepository": "maxime/pocket-tts-18m-onnx",
+    "modelRevision": "9b874ef8e0be4a95a352a0fe0455e064e75404e0"
+  },
+  "provider": "wasm",
+  "threads": 1,
+  "precision": "float32",
+  "referenceSha256": "a01a709b8eb369e954f1be6214f00f46aa74f684c156e0f4299ca9c64f05a386",
+  "workerSha256": "9357754d5c96f1d94e525807cda65403240f15b308b62fc331bfd0e79da95515",
+  "patches": [
+    "Existing local ORT1.29 self-hosted, no CDN",
+    "Force WASM one thread",
+    "Use original reference with native frame padding; omit upstream reference trim/fade",
+    "Omit upstream5ms output fade",
+    "Reject frame cap without EOS"
+  ],
+  "files": [
+    {
+      "name": "text_conditioner.onnx",
+      "bytes": 8194294,
+      "sha256": "48f1d6edfaebced28b110992625a29209eb96dd303ae70fed0538a50f59e62ec"
+    },
+    {
+      "name": "flow_lm_main.onnx",
+      "bytes": 50808640,
+      "sha256": "a80e8f1123b8b6bbacc0a30cd8a7a6e1874a552b2ece2296f427c09b61fed6e9"
+    },
+    {
+      "name": "flow_lm_flow.onnx",
+      "bytes": 3402841,
+      "sha256": "328ad17e38feafd0f4bd23022d4c62d3066e826d1028305a7710a561aa2ff61d"
+    },
+    {
+      "name": "mimi_decoder.onnx",
+      "bytes": 10806594,
+      "sha256": "93a0020ea8e55a51921bf3f2c49234b6aace265b13a8123e4af10dd6d1b352da"
+    },
+    {
+      "name": "tokenizer.model",
+      "bytes": 59339,
+      "sha256": "d461765ae179566678c93091c5fa6f2984c31bbe990bf1aa62d92c64d91bc3f6"
+    },
+    {
+      "name": "bos_before_voice.npy",
+      "bytes": 2176,
+      "sha256": "d97e3da56daa983e0413ba4ef0658f5a62882b3096ad55e8c84508924c5fc2d4"
+    }
+  ],
+  "trials": [
+    {
+      "error": null,
+      "totalMs": 572.6000000014901,
+      "firstAudioMs": 101.39999999850988,
+      "metrics": {
+        "rtfx": 4.406457739822251,
+        "genTime": 0.5264999999962747,
+        "totalTime": 0.5643000000007451,
+        "audioDuration": 2.32,
+        "frames": 29,
+        "flowMsPerStep": 11.244827586129821,
+        "decodeMs": 200.39999999850988,
+        "flowCacheFrames": 256,
+        "timings": {
+          "startedAt": 1931,
+          "textPreparedMs": 1,
+          "voiceStateMs": 1,
+          "textConditionerMs": 1,
+          "flowConditionedMs": 25,
+          "firstFrameMs": 38,
+          "firstStepMs": 12,
+          "firstAudioMs": 101,
+          "firstDecodeMs": 28,
+          "framesInFirstAudio": 4,
+          "finishedMs": 565
+        }
+      },
+      "samples": 55680,
+      "audioSeconds": 2.32,
+      "peak": 0.36860421299934387,
+      "nonFinite": 0,
+      "case": "short",
+      "text": "We finished the project together.",
+      "trial": 0,
+      "pcmSha256": "181354e308c04db9054bcb4a0224eb42def8676f0123984fedf59826b1ced953"
+    },
+    {
+      "error": null,
+      "totalMs": 549.9000000022352,
+      "firstAudioMs": 87.80000000074506,
+      "metrics": {
+        "rtfx": 4.53745354980153,
+        "genTime": 0.5112999999970198,
+        "totalTime": 0.541,
+        "audioDuration": 2.32,
+        "frames": 29,
+        "flowMsPerStep": 10.87241379312914,
+        "decodeMs": 195.9999999962747,
+        "flowCacheFrames": 256,
+        "timings": {
+          "startedAt": 2513,
+          "textPreparedMs": 0,
+          "voiceStateMs": 0,
+          "textConditionerMs": 1,
+          "flowConditionedMs": 18,
+          "firstFrameMs": 29,
+          "firstStepMs": 11,
+          "firstAudioMs": 87,
+          "firstDecodeMs": 26,
+          "framesInFirstAudio": 4,
+          "finishedMs": 542
+        }
+      },
+      "samples": 55680,
+      "audioSeconds": 2.32,
+      "peak": 0.36860421299934387,
+      "nonFinite": 0,
+      "case": "short",
+      "text": "We finished the project together.",
+      "trial": 1,
+      "pcmSha256": "181354e308c04db9054bcb4a0224eb42def8676f0123984fedf59826b1ced953"
+    },
+    {
+      "error": null,
+      "totalMs": 556.4000000022352,
+      "firstAudioMs": 92.70000000298023,
+      "metrics": {
+        "rtfx": 4.482225656929513,
+        "genTime": 0.5175999999940395,
+        "totalTime": 0.5475999999977649,
+        "audioDuration": 2.32,
+        "frames": 29,
+        "flowMsPerStep": 11.051724137674118,
+        "decodeMs": 197.10000000149012,
+        "flowCacheFrames": 256,
+        "timings": {
+          "startedAt": 3069.60000000149,
+          "textPreparedMs": 0,
+          "voiceStateMs": 0,
+          "textConditionerMs": 1,
+          "flowConditionedMs": 18,
+          "firstFrameMs": 30,
+          "firstStepMs": 12,
+          "firstAudioMs": 92,
+          "firstDecodeMs": 28,
+          "framesInFirstAudio": 4,
+          "finishedMs": 548
+        }
+      },
+      "samples": 55680,
+      "audioSeconds": 2.32,
+      "peak": 0.36860421299934387,
+      "nonFinite": 0,
+      "case": "short",
+      "text": "We finished the project together.",
+      "trial": 2,
+      "pcmSha256": "181354e308c04db9054bcb4a0224eb42def8676f0123984fedf59826b1ced953"
+    },
+    {
+      "error": null,
+      "totalMs": 5113,
+      "firstAudioMs": 154.29999999701977,
+      "metrics": {
+        "rtfx": 3.486801718837944,
+        "genTime": 4.8870000000111755,
+        "totalTime": 5.0765,
+        "audioDuration": 17.04,
+        "frames": 213,
+        "flowMsPerStep": 15.960563380323665,
+        "decodeMs": 1487.4000000022352,
+        "flowCacheFrames": 448,
+        "timings": {
+          "startedAt": 8769.10000000149,
+          "textPreparedMs": 1,
+          "voiceStateMs": 1,
+          "textConditionerMs": 1,
+          "flowConditionedMs": 62,
+          "firstFrameMs": 77,
+          "firstStepMs": 15,
+          "firstAudioMs": 154,
+          "firstDecodeMs": 27,
+          "framesInFirstAudio": 4,
+          "finishedMs": 5078
+        }
+      },
+      "samples": 408960,
+      "audioSeconds": 17.04,
+      "peak": 0.7656855583190918,
+      "nonFinite": 0,
+      "case": "long",
+      "text": "After a long week of solving difficult problems and learning from every mistake, we finally sat together by the window, watched the evening rain settle over the city, and talked about the places we still wanted to visit, the people who had helped us along the way, and the small, ordinary moments that made all our hard work feel worthwhile.",
+      "trial": 0,
+      "pcmSha256": "4e34059c140846eee36517c0eb8b7365bddf828d11fe31d9234fe9f8f201bbc9"
+    },
+    {
+      "error": null,
+      "totalMs": 4799.599999997765,
+      "firstAudioMs": 153.59999999776483,
+      "metrics": {
+        "rtfx": 3.7053950029302087,
+        "genTime": 4.598700000006706,
+        "totalTime": 4.767800000000745,
+        "audioDuration": 17.04,
+        "frames": 213,
+        "flowMsPerStep": 14.868075117433854,
+        "decodeMs": 1431.7999999932945,
+        "flowCacheFrames": 448,
+        "timings": {
+          "startedAt": 13914.300000000745,
+          "textPreparedMs": 1,
+          "voiceStateMs": 1,
+          "textConditionerMs": 1,
+          "flowConditionedMs": 62,
+          "firstFrameMs": 77,
+          "firstStepMs": 15,
+          "firstAudioMs": 153,
+          "firstDecodeMs": 27,
+          "framesInFirstAudio": 4,
+          "finishedMs": 4769
+        }
+      },
+      "samples": 408960,
+      "audioSeconds": 17.04,
+      "peak": 0.7656855583190918,
+      "nonFinite": 0,
+      "case": "long",
+      "text": "After a long week of solving difficult problems and learning from every mistake, we finally sat together by the window, watched the evening rain settle over the city, and talked about the places we still wanted to visit, the people who had helped us along the way, and the small, ordinary moments that made all our hard work feel worthwhile.",
+      "trial": 1,
+      "pcmSha256": "4e34059c140846eee36517c0eb8b7365bddf828d11fe31d9234fe9f8f201bbc9"
+    },
+    {
+      "error": null,
+      "totalMs": 4757.699999999255,
+      "firstAudioMs": 145.89999999850988,
+      "metrics": {
+        "rtfx": 3.7341397672700256,
+        "genTime": 4.56330000000447,
+        "totalTime": 4.7245,
+        "audioDuration": 17.04,
+        "frames": 213,
+        "flowMsPerStep": 14.70140845071472,
+        "decodeMs": 1431.9000000022352,
+        "flowCacheFrames": 448,
+        "timings": {
+          "startedAt": 18742.5,
+          "textPreparedMs": 1,
+          "voiceStateMs": 1,
+          "textConditionerMs": 1,
+          "flowConditionedMs": 60,
+          "firstFrameMs": 74,
+          "firstStepMs": 14,
+          "firstAudioMs": 146,
+          "firstDecodeMs": 27,
+          "framesInFirstAudio": 4,
+          "finishedMs": 4725
+        }
+      },
+      "samples": 408960,
+      "audioSeconds": 17.04,
+      "peak": 0.7656855583190918,
+      "nonFinite": 0,
+      "case": "long",
+      "text": "After a long week of solving difficult problems and learning from every mistake, we finally sat together by the window, watched the evening rain settle over the city, and talked about the places we still wanted to visit, the people who had helped us along the way, and the small, ordinary moments that made all our hard work feel worthwhile.",
+      "trial": 2,
+      "pcmSha256": "4e34059c140846eee36517c0eb8b7365bddf828d11fe31d9234fe9f8f201bbc9"
+    }
+  ],
+  "console": [
+    {
+      "type": "log",
+      "text": "Pocket TTS Worker Starting..."
+    },
+    {
+      "type": "log",
+      "text": "Worker received message: load"
+    },
+    {
+      "type": "warning",
+      "text": "Environment is not cross-origin isolated. Disabling WASM multi-threading."
+    },
+    {
+      "type": "warning",
+      "text": "To enable multi-threading, serve with headers:"
+    },
+    {
+      "type": "warning",
+      "text": "  Cross-Origin-Opener-Policy: same-origin"
+    },
+    {
+      "type": "warning",
+      "text": "  Cross-Origin-Embedder-Policy: require-corp"
+    },
+    {
+      "type": "log",
+      "text": "ORT: crossOriginIsolated=false, simd=true, threads=1, webgpu=false"
+    },
+    {
+      "type": "log",
+      "text": "Using execution providers: wasm"
+    },
+    {
+      "type": "log",
+      "text": "Worker received message: fixture_import_voice"
+    },
+    {
+      "type": "log",
+      "text": "Worker received message: fixture_export_voice"
+    },
+    {
+      "type": "log",
+      "text": "Worker received message: generate"
+    },
+    {
+      "type": "log",
+      "text": "Split into 1 chunks: [We finished the project together.]"
+    },
+    {
+      "type": "log",
+      "text": "Voice embeddings shape: [1, 152, 512]"
+    },
+    {
+      "type": "log",
+      "text": "Running voice conditioning..."
+    },
+    {
+      "type": "log",
+      "text": "Processing chunk 1/1: \"We finished the project together.\""
+    },
+    {
+      "type": "log",
+      "text": "Chunk 1 tokens: 10"
+    },
+    {
+      "type": "log",
+      "text": "Chunk 1 EOS at step 26, stopped at step 29, 29 frames"
+    },
+    {
+      "type": "log",
+      "text": "Generation complete: 29 frames (2.32s audio)"
+    },
+    {
+      "type": "log",
+      "text": "  Total time: 0.59s"
+    },
+    {
+      "type": "log",
+      "text": "  Gen time: 0.55s, RTFx: 4.19x"
+    },
+    {
+      "type": "log",
+      "text": "  Flow LM: 0.35s (11.9ms/step)"
+    },
+    {
+      "type": "log",
+      "text": "  Decoder: 0.21s"
+    },
+    {
+      "type": "log",
+      "text": "Worker received message: generate"
+    },
+    {
+      "type": "log",
+      "text": "Split into 1 chunks: [We finished the project together.]"
+    },
+    {
+      "type": "log",
+      "text": "Processing chunk 1/1: \"We finished the project together.\""
+    },
+    {
+      "type": "log",
+      "text": "Chunk 1 tokens: 10"
+    },
+    {
+      "type": "log",
+      "text": "Chunk 1 EOS at step 26, stopped at step 29, 29 frames"
+    },
+    {
+      "type": "log",
+      "text": "Generation complete: 29 frames (2.32s audio)"
+    },
+    {
+      "type": "log",
+      "text": "  Total time: 0.56s"
+    },
+    {
+      "type": "log",
+      "text": "  Gen time: 0.53s, RTFx: 4.41x"
+    },
+    {
+      "type": "log",
+      "text": "  Flow LM: 0.33s (11.2ms/step)"
+    },
+    {
+      "type": "log",
+      "text": "  Decoder: 0.20s"
+    },
+    {
+      "type": "log",
+      "text": "Worker received message: generate"
+    },
+    {
+      "type": "log",
+      "text": "Split into 1 chunks: [We finished the project together.]"
+    },
+    {
+      "type": "log",
+      "text": "Processing chunk 1/1: \"We finished the project together.\""
+    },
+    {
+      "type": "log",
+      "text": "Chunk 1 tokens: 10"
+    },
+    {
+      "type": "log",
+      "text": "Chunk 1 EOS at step 26, stopped at step 29, 29 frames"
+    },
+    {
+      "type": "log",
+      "text": "Generation complete: 29 frames (2.32s audio)"
+    },
+    {
+      "type": "log",
+      "text": "  Total time: 0.54s"
+    },
+    {
+      "type": "log",
+      "text": "  Gen time: 0.51s, RTFx: 4.54x"
+    },
+    {
+      "type": "log",
+      "text": "  Flow LM: 0.32s (10.9ms/step)"
+    },
+    {
+      "type": "log",
+      "text": "  Decoder: 0.20s"
+    },
+    {
+      "type": "log",
+      "text": "Worker received message: generate"
+    },
+    {
+      "type": "log",
+      "text": "Split into 1 chunks: [We finished the project together.]"
+    },
+    {
+      "type": "log",
+      "text": "Processing chunk 1/1: \"We finished the project together.\""
+    },
+    {
+      "type": "log",
+      "text": "Chunk 1 tokens: 10"
+    },
+    {
+      "type": "log",
+      "text": "Chunk 1 EOS at step 26, stopped at step 29, 29 frames"
+    },
+    {
+      "type": "log",
+      "text": "Generation complete: 29 frames (2.32s audio)"
+    },
+    {
+      "type": "log",
+      "text": "  Total time: 0.55s"
+    },
+    {
+      "type": "log",
+      "text": "  Gen time: 0.52s, RTFx: 4.48x"
+    },
+    {
+      "type": "log",
+      "text": "  Flow LM: 0.32s (11.1ms/step)"
+    },
+    {
+      "type": "log",
+      "text": "  Decoder: 0.20s"
+    },
+    {
+      "type": "log",
+      "text": "Worker received message: generate"
+    },
+    {
+      "type": "log",
+      "text": "Split into 2 chunks: [After a long week of solving difficult problems an…g rain settle over the city, and talked about the, places we still wanted to visit, the people who ha…ents that made all our hard work feel worthwhile.]"
+    },
+    {
+      "type": "log",
+      "text": "Processing chunk 1/2: \"After a long week of solving difficult problems and learning from every mistake, we finally sat together by the window, watched the evening rain settle over the city, and talked about the\""
+    },
+    {
+      "type": "log",
+      "text": "Chunk 1 tokens: 50"
+    },
+    {
+      "type": "log",
+      "text": "Chunk 1 EOS at step 117, stopped at step 120, 120 frames"
+    },
+    {
+      "type": "log",
+      "text": "Processing chunk 2/2: \"places we still wanted to visit, the people who had helped us along the way, and the small, ordinary moments that made all our hard work feel worthwhile.\""
+    },
+    {
+      "type": "log",
+      "text": "Chunk 2 tokens: 42"
+    },
+    {
+      "type": "log",
+      "text": "Chunk 2 EOS at step 90, stopped at step 93, 93 frames"
+    },
+    {
+      "type": "log",
+      "text": "Generation complete: 213 frames (17.04s audio)"
+    },
+    {
+      "type": "log",
+      "text": "  Total time: 5.06s"
+    },
+    {
+      "type": "log",
+      "text": "  Gen time: 4.87s, RTFx: 3.50x"
+    },
+    {
+      "type": "log",
+      "text": "  Flow LM: 3.41s (16.0ms/step)"
+    },
+    {
+      "type": "log",
+      "text": "  Decoder: 1.47s"
+    },
+    {
+      "type": "log",
+      "text": "Worker received message: generate"
+    },
+    {
+      "type": "log",
+      "text": "Split into 2 chunks: [After a long week of solving difficult problems an…g rain settle over the city, and talked about the, places we still wanted to visit, the people who ha…ents that made all our hard work feel worthwhile.]"
+    },
+    {
+      "type": "log",
+      "text": "Processing chunk 1/2: \"After a long week of solving difficult problems and learning from every mistake, we finally sat together by the window, watched the evening rain settle over the city, and talked about the\""
+    },
+    {
+      "type": "log",
+      "text": "Chunk 1 tokens: 50"
+    },
+    {
+      "type": "log",
+      "text": "Chunk 1 EOS at step 117, stopped at step 120, 120 frames"
+    },
+    {
+      "type": "log",
+      "text": "Processing chunk 2/2: \"places we still wanted to visit, the people who had helped us along the way, and the small, ordinary moments that made all our hard work feel worthwhile.\""
+    },
+    {
+      "type": "log",
+      "text": "Chunk 2 tokens: 42"
+    },
+    {
+      "type": "log",
+      "text": "Chunk 2 EOS at step 90, stopped at step 93, 93 frames"
+    },
+    {
+      "type": "log",
+      "text": "Generation complete: 213 frames (17.04s audio)"
+    },
+    {
+      "type": "log",
+      "text": "  Total time: 5.08s"
+    },
+    {
+      "type": "log",
+      "text": "  Gen time: 4.89s, RTFx: 3.49x"
+    },
+    {
+      "type": "log",
+      "text": "  Flow LM: 3.40s (16.0ms/step)"
+    },
+    {
+      "type": "log",
+      "text": "  Decoder: 1.49s"
+    },
+    {
+      "type": "log",
+      "text": "Worker received message: generate"
+    },
+    {
+      "type": "log",
+      "text": "Split into 2 chunks: [After a long week of solving difficult problems an…g rain settle over the city, and talked about the, places we still wanted to visit, the people who ha…ents that made all our hard work feel worthwhile.]"
+    },
+    {
+      "type": "log",
+      "text": "Processing chunk 1/2: \"After a long week of solving difficult problems and learning from every mistake, we finally sat together by the window, watched the evening rain settle over the city, and talked about the\""
+    },
+    {
+      "type": "log",
+      "text": "Chunk 1 tokens: 50"
+    },
+    {
+      "type": "log",
+      "text": "Chunk 1 EOS at step 117, stopped at step 120, 120 frames"
+    },
+    {
+      "type": "log",
+      "text": "Processing chunk 2/2: \"places we still wanted to visit, the people who had helped us along the way, and the small, ordinary moments that made all our hard work feel worthwhile.\""
+    },
+    {
+      "type": "log",
+      "text": "Chunk 2 tokens: 42"
+    },
+    {
+      "type": "log",
+      "text": "Chunk 2 EOS at step 90, stopped at step 93, 93 frames"
+    },
+    {
+      "type": "log",
+      "text": "Generation complete: 213 frames (17.04s audio)"
+    },
+    {
+      "type": "log",
+      "text": "  Total time: 4.77s"
+    },
+    {
+      "type": "log",
+      "text": "  Gen time: 4.60s, RTFx: 3.71x"
+    },
+    {
+      "type": "log",
+      "text": "  Flow LM: 3.17s (14.9ms/step)"
+    },
+    {
+      "type": "log",
+      "text": "  Decoder: 1.43s"
+    },
+    {
+      "type": "log",
+      "text": "Worker received message: generate"
+    },
+    {
+      "type": "log",
+      "text": "Split into 2 chunks: [After a long week of solving difficult problems an…g rain settle over the city, and talked about the, places we still wanted to visit, the people who ha…ents that made all our hard work feel worthwhile.]"
+    },
+    {
+      "type": "log",
+      "text": "Processing chunk 1/2: \"After a long week of solving difficult problems and learning from every mistake, we finally sat together by the window, watched the evening rain settle over the city, and talked about the\""
+    },
+    {
+      "type": "log",
+      "text": "Chunk 1 tokens: 50"
+    },
+    {
+      "type": "log",
+      "text": "Chunk 1 EOS at step 117, stopped at step 120, 120 frames"
+    },
+    {
+      "type": "log",
+      "text": "Processing chunk 2/2: \"places we still wanted to visit, the people who had helped us along the way, and the small, ordinary moments that made all our hard work feel worthwhile.\""
+    },
+    {
+      "type": "log",
+      "text": "Chunk 2 tokens: 42"
+    },
+    {
+      "type": "log",
+      "text": "Chunk 2 EOS at step 90, stopped at step 93, 93 frames"
+    },
+    {
+      "type": "log",
+      "text": "Generation complete: 213 frames (17.04s audio)"
+    },
+    {
+      "type": "log",
+      "text": "  Total time: 4.72s"
+    },
+    {
+      "type": "log",
+      "text": "  Gen time: 4.56s, RTFx: 3.73x"
+    },
+    {
+      "type": "log",
+      "text": "  Flow LM: 3.13s (14.7ms/step)"
+    },
+    {
+      "type": "log",
+      "text": "  Decoder: 1.43s"
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "environment": {
+    "cpu": "Intel(R) Core(TM) Ultra 9 185H",
+    "logicalProcessors": 22,
+    "ramBytes": 33040494592,
+    "browser": "158.0.8127.36",
+    "crossOriginIsolated": false
+  },
+  "seed": 42,
+  "noiseRecipe": "mulberry32 continuous per request, reset on generate",
+  "warmups": [
+    {
+      "error": null,
+      "totalMs": 770.6999999992549,
+      "firstAudioMs": 274.80000000074506,
+      "metrics": {
+        "rtfx": 4.192265992088659,
+        "genTime": 0.5533999999947846,
+        "totalTime": 0.589199999999255,
+        "audioDuration": 2.32,
+        "frames": 29,
+        "flowMsPerStep": 11.90689655162137,
+        "decodeMs": 208.09999999776483,
+        "flowCacheFrames": 256,
+        "timings": {
+          "startedAt": 1152,
+          "textPreparedMs": 3,
+          "voiceStateMs": 171,
+          "textConditionerMs": 171,
+          "flowConditionedMs": 190,
+          "firstFrameMs": 202,
+          "firstStepMs": 11,
+          "firstAudioMs": 274,
+          "firstDecodeMs": 31,
+          "framesInFirstAudio": 4,
+          "finishedMs": 760
+        }
+      },
+      "samples": 55680,
+      "audioSeconds": 2.32,
+      "peak": 0.36860421299934387,
+      "nonFinite": 0,
+      "case": "short",
+      "text": "We finished the project together.",
+      "trial": -1,
+      "pcmSha256": "181354e308c04db9054bcb4a0224eb42def8676f0123984fedf59826b1ced953"
+    },
+    {
+      "error": null,
+      "totalMs": 5106.599999997765,
+      "firstAudioMs": 159.89999999850988,
+      "metrics": {
+        "rtfx": 3.497178040009828,
+        "genTime": 4.8725000000149015,
+        "totalTime": 5.057300000000745,
+        "audioDuration": 17.04,
+        "frames": 213,
+        "flowMsPerStep": 15.995305164354228,
+        "decodeMs": 1465.5000000074506,
+        "flowCacheFrames": 448,
+        "timings": {
+          "startedAt": 3633.400000002235,
+          "textPreparedMs": 1,
+          "voiceStateMs": 7,
+          "textConditionerMs": 7,
+          "flowConditionedMs": 69,
+          "firstFrameMs": 84,
+          "firstStepMs": 15,
+          "firstAudioMs": 159,
+          "firstDecodeMs": 28,
+          "framesInFirstAudio": 4,
+          "finishedMs": 5065
+        }
+      },
+      "samples": 408960,
+      "audioSeconds": 17.04,
+      "peak": 0.7656855583190918,
+      "nonFinite": 0,
+      "case": "long",
+      "text": "After a long week of solving difficult problems and learning from every mistake, we finally sat together by the window, watched the evening rain settle over the city, and talked about the places we still wanted to visit, the people who had helped us along the way, and the small, ordinary moments that made all our hard work feel worthwhile.",
+      "trial": -1,
+      "pcmSha256": "4e34059c140846eee36517c0eb8b7365bddf828d11fe31d9234fe9f8f201bbc9"
+    }
+  ],
+  "loadMs": 1130.8999999985099,
+  "voiceMs": 8,
+  "voiceProfile": {
+    "shape": [
+      1,
+      152,
+      512
+    ],
+    "bytes": 311296,
+    "sha256": "dd7be4e9469fca86bb38f022a93811ca5ade979b8762cbe228d64bd12ad5364b",
+    "referenceSha256": "a01a709b8eb369e954f1be6214f00f46aa74f684c156e0f4299ca9c64f05a386"
+  }
+}

@@ -1,13 +1,56 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {prepareMadhanGpu,madhanCharacters,prepareMadhanInput,splitMadhanText,swaySchedule,istft,verifyMadhanAsset} from '../lib/madhan.ts';
+import * as madhan from '../lib/madhan.ts';
+const {prepareMadhanGpu,madhanCharacters,prepareMadhanInput,splitMadhanText,swaySchedule,istft,verifyMadhanAsset}=madhan;
 
-test('GPU preflight reserves a fresh adapter for inference after consuming its probe adapter',async()=>{
+test('legacy and fixed-schedule exports require complete assets and the exact supported schedule',()=>{
+  assert.equal(typeof madhan.madhanModelFiles,'function');
+  const asset={bytes:1,sha256:'0'.repeat(64)};
+  const manifest={sampleRate:24000,steps:32,cfgStrength:2,maxFrames:2048,files:{'diffusion.onnx':asset,'vocoder.onnx':asset,'conditioning.json':asset}};
+  assert.deepEqual(madhan.madhanModelFiles(manifest),['diffusion.onnx','vocoder.onnx','conditioning.json']);
+  assert.deepEqual(madhan.madhanModelFiles({...manifest,maxRangeRetries:2}),['diffusion.onnx','vocoder.onnx','conditioning.json']);
+  assert.throws(()=>madhan.madhanModelFiles({...manifest,maxRangeRetries:3}),/manifest/i);
+  const optimized={...manifest,encoder:'encoder.onnx',files:{...manifest.files,'encoder.onnx':asset},frozenSchedule:{indexInput:'step_index',times:Array.from(swaySchedule()).slice(0,32)}};
+  assert.deepEqual(madhan.madhanModelFiles(optimized),['diffusion.onnx','vocoder.onnx','conditioning.json','encoder.onnx']);
+  assert.throws(()=>madhan.madhanModelFiles({...optimized,files:manifest.files}),/manifest/i);
+  assert.throws(()=>madhan.madhanModelFiles({...optimized,encoder:'../private.onnx'}),/manifest/i);
+  assert.throws(()=>madhan.madhanModelFiles({...optimized,frozenSchedule:{...optimized.frozenSchedule,times:optimized.frozenSchedule.times.map((value,i)=>i===3?.5:value)}}),/schedule/i);
+});
+
+test('shape specialization binds real input sizes and rejects conflicting or incompatible shapes',()=>{
+  assert.equal(typeof madhan.madhanDimensionOverrides,'function');
+  const metadata=[{name:'x',isTensor:true,shape:[1,'frames',100]},{name:'encoded',isTensor:true,shape:['batch','frames',512]}];
+  assert.deepEqual(madhan.madhanDimensionOverrides(metadata,{x:[1,1336,100],encoded:[1,1336,512]}),{frames:1336,batch:1});
+  assert.throws(()=>madhan.madhanDimensionOverrides(metadata,{x:[1,1336,100],encoded:[1,1400,512]}),/dimension/i);
+  assert.throws(()=>madhan.madhanDimensionOverrides(metadata,{x:[1,1336,99],encoded:[1,1336,512]}),/dimension/i);
+  assert.throws(()=>madhan.madhanDimensionOverrides(metadata,{x:[1,1336,100]}),/dimension/i);
+});
+
+test('an out-of-range draw retries the phrase and returns accepted samples unchanged',async()=>{
+  assert.equal(typeof madhan.generateMadhanPhrase,'function');
+  const pcm=new Float32Array([.2,-.3]);let attempts=0;
+  const result=await madhan.generateMadhanPhrase(async()=>{if(++attempts===1)throw new madhan.MadhanAudioRangeError();return pcm;},()=>true);
+  assert.equal(result.pcm,pcm);assert.equal(result.rangeRetries,1);
+});
+test('range retries are bounded and do not retry operational errors or cancelled jobs',async()=>{
+  assert.equal(typeof madhan.generateMadhanPhrase,'function');
+  let attempts=0;
+  await assert.rejects(madhan.generateMadhanPhrase(async()=>{attempts++;throw new madhan.MadhanAudioRangeError();},()=>true),/playback range/i);
+  assert.equal(attempts,3);
+  attempts=0;
+  await assert.rejects(madhan.generateMadhanPhrase(async()=>{attempts++;throw new Error('device lost');},()=>true),/device lost/);
+  assert.equal(attempts,1);
+  let current=true;
+  const cancelled=await madhan.generateMadhanPhrase(async()=>{current=false;throw new madhan.MadhanAudioRangeError();},()=>current);
+  assert.equal(cancelled.pcm,null);
+});
+
+test('GPU preflight selects high-performance graphics and reserves a fresh adapter after its probe',async()=>{
   let consumed=false,destroyed=false,calls=0;
   const info={vendor:'test',architecture:'test',isFallbackAdapter:false},features=new Set(['shader-f16']);
   const probe={info,features,async requestDevice(options){assert.deepEqual(options.requiredFeatures,['shader-f16']);assert.equal(consumed,false);consumed=true;return {lost:new Promise(()=>{}),destroy(){destroyed=true;}};}};
   const fresh={...probe};
-  const actual=await prepareMadhanGpu({async requestAdapter(){return ++calls===1?probe:fresh;}});
+  const actual=await prepareMadhanGpu({async requestAdapter(options){if(options?.powerPreference!=='high-performance')return null;return ++calls===1?probe:fresh;}});
   assert.equal(actual,fresh);assert.equal(calls,2);assert.equal(destroyed,true);
 });
 test('an already-lost GPU device fails preflight before requesting an inference adapter',async()=>{

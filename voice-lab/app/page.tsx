@@ -8,7 +8,7 @@ import { AnswerSegmenter, streamAnswer } from '../lib/chat-stream';
 import type { SpeechConfiguration, WorkerReply } from '../lib/types';
 
 /** Hugo is KittenTTS 0.8; Jack and Female Student are fine-tuned KittenTTS 2 nano voices (public/jack, public/female-student). */
-const VOICES=[{name:'Hugo',detail:'Built-in · runs on your device'},{name:'Jack',detail:'Fine-tuned · runs on your device'},{name:'Female Student',detail:'Fine-tuned · FP32 · runs on your device'},{name:'Madhan',detail:'Fine-tuned · WebGPU · 740 MB download'}] as const;
+const VOICES=[{name:'Hugo',detail:'Built-in · runs on your device'},{name:'Jack',detail:'Fine-tuned · runs on your device'},{name:'Female Student',detail:'Fine-tuned · FP32 · runs on your device'},{name:'Madhan',detail:'Fine-tuned · runs on your GPU'}] as const;
 type Voice=typeof VOICES[number]['name'];
 const SUGGESTIONS=[
   {title:'Learn something',prompt:'Why does the sky look blue?'},

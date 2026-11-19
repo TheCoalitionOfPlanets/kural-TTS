@@ -1,17 +1,19 @@
 import * as ort from 'onnxruntime-web/webgpu';
-import {istft,prepareMadhanGpu,prepareMadhanInput,splitMadhanText,swaySchedule,verifyMadhanAsset,type MadhanAsset,type MadhanConditioning} from './madhan';
+import {generateMadhanPhrase,istft,MadhanAudioRangeError,madhanDimensionOverrides,madhanModelFiles,prepareMadhanGpu,prepareMadhanInput,splitMadhanText,swaySchedule,verifyMadhanAsset,type MadhanAsset,type MadhanConditioning,type MadhanManifest} from './madhan';
 import {LatestJobQueue} from './latest-job';
 import {planText} from './text';
+import {madhanSource} from './madhan-source.mjs';
 import type {EngineInfo,GenerateRequest,WorkerReply} from './types';
 
-const REPO='Dijo-404/madhan-6-browser';
-const REVISION='3b9ebb205a5a511392b34c1af47b92fa5a350f0f';
-const BASE=`https://huggingface.co/${REPO}/resolve/${REVISION}/`;
+declare const __MADHAN_PREVIEW__:unknown;
+const modelSource=madhanSource(typeof __MADHAN_PREVIEW__==='undefined'?undefined:__MADHAN_PREVIEW__);
+const {model:REPO,revision:REVISION,baseUrl:BASE}=modelSource;
 const scope=self as unknown as {postMessage:(data:WorkerReply,transfer?:Transferable[])=>void;onmessage:((event:MessageEvent)=>void)|null};
 const send=(data:WorkerReply)=>scope.postMessage(data);
 const delay=()=>new Promise<void>(resolve=>setTimeout(resolve,0));
-type Manifest={sampleRate:number;steps:number;cfgStrength:number;maxFrames:number;files:Record<string,MadhanAsset>};
-let loading:Promise<void>|undefined,step:ort.InferenceSession,decoder:ort.InferenceSession,conditioning:MadhanConditioning,manifest:Manifest,info:EngineInfo;
+let loading:Promise<void>|undefined,step:ort.InferenceSession,encoder:ort.InferenceSession|undefined,decoder:ort.InferenceSession,conditioning:MadhanConditioning,manifest:MadhanManifest,info:EngineInfo;
+let stepBytes:ArrayBuffer|undefined,stepInputs:readonly ort.InferenceSession.ValueMetadata[]=[],stepFrames=-1;
+const sessionOptions:ort.InferenceSession.SessionOptions={executionProviders:['webgpu'],graphOptimizationLevel:'all'};
 let deviceLost=false;
 
 async function download(name:string,expected:MadhanAsset,onProgress:(received:number)=>void):Promise<{data:ArrayBuffer;cached:boolean}>{
@@ -52,9 +54,10 @@ async function initialize(){
   send({type:'loading',progress:1,message:'Loading Madhan’s voice information…'});
   const response=await fetch(BASE+'manifest.json');
   if(!response.ok)throw new Error('Madhan’s voice files could not be reached. Please retry.');
-  manifest=await response.json() as Manifest;
-  const names=['diffusion.onnx','vocoder.onnx','conditioning.json'];
-  if(manifest.sampleRate!==24000||manifest.steps!==32||manifest.cfgStrength!==2||manifest.maxFrames!==2048||names.some(name=>!manifest.files?.[name]||!Number.isSafeInteger(manifest.files[name].bytes)||manifest.files[name].bytes<1||manifest.files[name].bytes>2_000_000_000||!/^[a-f0-9]{64}$/.test(manifest.files[name].sha256)))throw new Error('Invalid Madhan model manifest.');
+  const manifestBytes=await response.arrayBuffer();
+  if(modelSource.manifest)await verifyMadhanAsset(manifestBytes,modelSource.manifest);
+  manifest=JSON.parse(new TextDecoder().decode(manifestBytes)) as MadhanManifest;
+  const names=madhanModelFiles(manifest);
   const total=names.reduce((sum,name)=>sum+manifest.files[name].bytes,0),progress=new Map<string,number>();let lastProgress=-1;
   const asset=async(name:string)=>download(name,manifest.files[name],received=>{
     progress.set(name,received);
@@ -66,17 +69,19 @@ async function initialize(){
   if(!Number.isSafeInteger(conditioning.audioFrames)||conditioning.audioFrames<1||conditioning.audioFrames>=manifest.maxFrames||conditioning.mel.length!==conditioning.audioFrames+1||conditioning.mel.some(row=>row.length!==100||row.some(v=>!Number.isFinite(v)))||!Number.isFinite(conditioning.rmsScale)||conditioning.rmsScale<=0||conditioning.rmsScale>1||!conditioning.text||!conditioning.vocab)throw new Error('Invalid Madhan reference conditioning.');
   const created:ort.InferenceSession[]=[];
   try{
+    const encodedModel=manifest.encoder?await asset(manifest.encoder):undefined;
+    if(encodedModel){encoder=await ort.InferenceSession.create(encodedModel.data,sessionOptions);created.push(encoder);}
     const model=await asset('diffusion.onnx');
     lastProgress=82;send({type:'loading',progress:82,message:'Starting Madhan on your GPU…'});
-    const options:ort.InferenceSession.SessionOptions={executionProviders:['webgpu'],graphOptimizationLevel:'all'};
-    step=await ort.InferenceSession.create(model.data,options);created.push(step);
+    step=await ort.InferenceSession.create(model.data,sessionOptions);created.push(step);stepInputs=step.inputMetadata;
     const vocoder=await asset('vocoder.onnx');
-    decoder=await ort.InferenceSession.create(vocoder.data,options);created.push(decoder);
+    decoder=await ort.InferenceSession.create(vocoder.data,sessionOptions);created.push(decoder);
     const device=await ort.env.webgpu.device as {lost:Promise<unknown>};
     void device.lost.then(()=>{deviceLost=true;});
-    info={model:REPO,revision:REVISION,provider:'WebGPU + WebAssembly',requestedProvider:'webgpu',threads:1,sampleRate:24000,loadMs:performance.now()-started,cached:model.cached&&vocoder.cached&&reference.cached,warmed:false,gpu:{vendor:adapter.info.vendor,architecture:adapter.info.architecture,isFallbackAdapter:adapter.info.isFallbackAdapter,features:[...adapter.features]}};
+    if(manifest.specializeShapes)stepBytes=model.data;
+    info={model:REPO,revision:REVISION,provider:'WebGPU + WebAssembly',requestedProvider:'webgpu',threads:1,sampleRate:24000,loadMs:performance.now()-started,cached:model.cached&&vocoder.cached&&reference.cached&&(!encodedModel||encodedModel.cached),warmed:false,gpu:{vendor:adapter.info.vendor,architecture:adapter.info.architecture,isFallbackAdapter:adapter.info.isFallbackAdapter,features:[...adapter.features]}};
     send({type:'ready',info});
-  }catch(error){await Promise.allSettled(created.map(session=>session.release()));throw error;}
+  }catch(error){stepBytes=undefined;await Promise.allSettled(created.map(session=>session.release()));throw error;}
 }
 
 function noise(length:number):Float32Array{
@@ -92,15 +97,27 @@ async function infer(text:string,speed:number,isCurrent:()=>boolean):Promise<Flo
   if(deviceLost)throw new Error('Madhan’s GPU connection was lost. Choose the voice again to retry.');
   const {frames,tokens}=prepareMadhanInput(text,speed,conditioning,manifest.maxFrames);
   const reference=Float32Array.from(conditioning.mel.flat()),cond=new Float32Array(frames*100);cond.set(reference);
-  const feeds={cond:new ort.Tensor('float32',cond,[1,frames,100]),text:new ort.Tensor('int64',tokens,[1,frames]),time:new ort.Tensor('float32',new Float32Array(1),[1])};
+  const feeds:Record<string,ort.Tensor>={cond:new ort.Tensor('float32',cond,[1,frames,100]),text:new ort.Tensor('int64',tokens,[1,frames]),time:new ort.Tensor('float32',new Float32Array(1),[1])};
+  if(manifest.frozenSchedule)feeds.step_index=new ort.Tensor('int64',new BigInt64Array(1),[]);
+  let cached:ort.InferenceSession.ReturnType|undefined;
+  const select=(session:ort.InferenceSession,values:Record<string,ort.Tensor>)=>Object.fromEntries(session.inputNames.map(name=>[name,values[name]]));
   const times=swaySchedule();let x=noise(frames*100);
   try{
+    if(encoder)cached=await encoder.run(select(encoder,feeds));
+    if(manifest.specializeShapes&&stepFrames!==frames){
+      if(!isCurrent())return null;
+      const shapes=Object.fromEntries(Object.entries({...feeds,...cached}).map(([name,value])=>[name,value.dims]));shapes.x=[1,frames,100];
+      const overrides=madhanDimensionOverrides(stepInputs,shapes);
+      const next=await ort.InferenceSession.create(stepBytes!,{...sessionOptions,freeDimensionOverrides:overrides}),previous=step;
+      step=next;stepFrames=frames;await previous.release();
+    }
     for(let i=0;i<32;i++){
       if(!isCurrent())return null;
       (feeds.time.data as Float32Array)[0]=times[i];
+      if(feeds.step_index)(feeds.step_index.data as BigInt64Array)[0]=BigInt(i);
       const input=new ort.Tensor('float32',x,[1,frames,100]);let result:ort.InferenceSession.ReturnType|undefined;
       try{
-        result=await step.run({...feeds,x:input});
+        result=await step.run(select(step,{...feeds,...cached,x:input}));
         const velocity=result.velocity.data as Float32Array,dt=times[i+1]-times[i];
         for(let j=0;j<x.length;j++)x[j]+=velocity[j]*dt;
       }finally{input.dispose();if(result)for(const value of Object.values(result))value.dispose();}
@@ -117,25 +134,27 @@ async function infer(text:string,speed:number,isCurrent:()=>boolean):Promise<Flo
       const pcm=istft(result.spectrum.data as Float32Array,generated);let peak=0;
       for(let i=0;i<pcm.length;i++){pcm[i]*=conditioning.rmsScale;peak=Math.max(peak,Math.abs(pcm[i]));}
       if(!Number.isFinite(peak)||peak<.001)throw new Error('Madhan returned invalid or silent audio. Try another sentence.');
-      if(peak>1)throw new Error('Madhan exceeded the audio playback range. Try a longer sentence.');
+      if(peak>1)throw new MadhanAudioRangeError();
       return pcm;
     }finally{input.dispose();if(result)for(const value of Object.values(result))value.dispose();}
-  }finally{for(const value of Object.values(feeds))value.dispose();x=new Float32Array(0);}
+  }finally{for(const value of Object.values(feeds))value.dispose();if(cached)for(const value of Object.values(cached))value.dispose();x=new Float32Array(0);}
 }
 
 const jobs=new LatestJobQueue<GenerateRequest>(async(message,isCurrent)=>{
   if(!loading)throw new Error('Madhan is not loaded.');await loading;if(!isCurrent())return;
   const started=performance.now(),plan=planText(message.text,'enhanced',message.continuation),pieces:Float32Array[]=[];
   const phrases=plan.phrases.flatMap(phrase=>splitMadhanText(phrase.text,message.speed,conditioning,manifest.maxFrames));
+  let rangeRetries=0;
   for(let i=0;i<phrases.length;i++){
-    const pcm=await infer(phrases[i],message.speed,isCurrent);if(!pcm||!isCurrent())return;
+    const result=manifest.maxRangeRetries===2?await generateMadhanPhrase(()=>infer(phrases[i],message.speed,isCurrent),isCurrent):{pcm:await infer(phrases[i],message.speed,isCurrent),rangeRetries:0};rangeRetries+=result.rangeRetries;
+    const pcm=result.pcm;if(!pcm||!isCurrent())return;
     pieces.push(pcm);const chunk=pcm.slice();scope.postMessage({type:'chunk',job:message.job,chunk,index:i,count:phrases.length},[chunk.buffer]);
   }
   if(!isCurrent())return;
   info.warmed=true;
   const pcm=new Float32Array(pieces.reduce((sum,part)=>sum+part.length,0));let offset=0;
   for(const piece of pieces){pcm.set(piece,offset);offset+=piece.length;}
-  const timings=message.measure?{planMs:0,phonemizeMs:0,tensorMs:0,inferenceMs:performance.now()-started,shapeMs:0,assemblyMs:0}:undefined;
+  const timings=message.measure?{planMs:0,phonemizeMs:0,tensorMs:0,inferenceMs:performance.now()-started,shapeMs:0,assemblyMs:0,rangeRetries}:undefined;
   scope.postMessage({type:'complete',job:message.job,pcm,provider:info.provider,timings},[pcm.buffer]);
 },(error,message)=>send({type:'error',job:message.job,message:error instanceof Error?error.message:'Madhan could not generate speech.'}));
 

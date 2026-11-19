@@ -1,0 +1,26 @@
+{
+  "status": "rejected_by_user",
+  "scope": "FastFP32 andfastINT8 vs previouslyapproved Madhan6 short/60word samples",
+  "samples": {
+    "accepted-short.wav": "af7d43f3fccc95bb69e851f0d485447d1268af37bcb96d314282d3bcb12ec9e3",
+    "accepted-long.wav": "7689e8348dabf58827c7a657be1d57b28e30289dc53cde9a0c6427dd3ee5f86e",
+    "fast-fp32-short.wav": "593586a6a7cab006bf66ce8108a9f80783ca0adf8a93cb6cd6c366ab804d1344",
+    "fast-fp32-long.wav": "50ae8cb1f74f1079d2fcc0415623f1458bebb451589a1d804454c4878e1f306f",
+    "fast-int8-short.wav": "5ca39a0996d0ea3dd64eff8659842c24802d569deafcb1128d3719cd7fae8af8",
+    "fast-int8-long.wav": "9a1207fe2736c23ed12f1b063a699afc6cb64ec2cb66ecf85508610915470b14"
+  },
+  "productionDeployed": false,
+  "architectureChanged": true,
+  "source": {
+    "repository": "https://github.com/vidalmaxime/voices-in-your-head",
+    "commit": "775c51a16ee9d4f482e835151f97e4318571afba",
+    "modelRepository": "maxime/pocket-tts-18m-onnx",
+    "modelRevision": "9b874ef8e0be4a95a352a0fe0455e064e75404e0"
+  },
+  "candidateForListening": "fast-fp32",
+  "int8Status": "Not selected: three ASR word errors on60words versuszeroFP32; listening is separate.",
+  "user_feedback": "not same at all",
+  "acceptedCandidate": null,
+  "decision": "Do not select either compact Pocket variant. Preserve approved Madhan-6.",
+  "date": "2026-11-19"
+}

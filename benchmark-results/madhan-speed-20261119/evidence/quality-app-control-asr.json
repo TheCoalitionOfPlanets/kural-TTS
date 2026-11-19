@@ -1,0 +1,29 @@
+{
+  "model": "Xenova/whisper-small.en",
+  "dtype": "q8",
+  "limitations": "ASR is an imperfect content screen and does not establish speaker identity or naturalness.",
+  "results": [
+    {
+      "id": "short",
+      "expected": "We finished the project together.",
+      "recognized": " We finished the project together.",
+      "sha256": "47e337535e99c898e74e9b6ee2990a4327320e19999fc2b3ef9520a48c1689df",
+      "word_errors": 0,
+      "expected_words": 5,
+      "wer": 0,
+      "automatic_content_status": "passed ASR screen",
+      "listening_status": "not evaluated"
+    },
+    {
+      "id": "long",
+      "expected": "After a long week of solving difficult problems and learning from every mistake, we finally sat together by the window, watched the evening rain settle over the city, and talked about the places we still wanted to visit, the people who had helped us along the way, and the small, ordinary moments that made all our hard work feel worthwhile.",
+      "recognized": " After a long week of solving difficult problems and learning from every mistake, we finally sat together by the window, watched the evening rain, settled over the city and talked about the places we still wanted to visit, the people who had helped us along the way and the small ordinary moments that made all our hard work feel worthwhile.",
+      "sha256": "82679325d4f793b967085a093b2213457d2e20b52a76d519b86a73618683b822",
+      "word_errors": 1,
+      "expected_words": 60,
+      "wer": 0.016666666666666666,
+      "automatic_content_status": "review required",
+      "listening_status": "not evaluated"
+    }
+  ]
+}
