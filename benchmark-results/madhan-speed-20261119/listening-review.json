@@ -1,0 +1,34 @@
+{
+  "status": "accepted_by_user",
+  "user_feedback": "it sounds good",
+  "date": "2026-11-19",
+  "scope": "Reference and optimized short and 60-word clips in voice-comparison.html. Acceptance covers the heard samples, not a universal speech-quality guarantee.",
+  "native_checkpoint_sha256": "0e1743609c774bb765b9a527bbdba78605d6a95ffe6e487b46b99b327035bacf",
+  "candidate_manifest_sha256": "7280ffdd830ac1cc4a075bd719a1bd7a5bb3ca3bc20547b3f67fe74d24945076",
+  "candidate_files": {
+    "diffusion.onnx": {
+      "sha256": "5f39dc70aa0da3759116c0e68470ad635b7a580a8a4c4e6c18b28ffbd0fb1e72",
+      "bytes": 796067813
+    },
+    "encoder.onnx": {
+      "sha256": "c3cc74308bb737085c1bb2f06898e237d23b37fcbfe23869a10949b22040bb35",
+      "bytes": 38994018
+    },
+    "conditioning.json": {
+      "sha256": "e3e590a1305196565ee4856d242793bb05a25f4cc7d256f96a20acc6d7a98174",
+      "bytes": 2260511
+    },
+    "vocoder.onnx": {
+      "sha256": "9c0463ea3d83aa0ffdb4fa0cde4713d97942bbb707edd4eebf7aeee8e57080fc",
+      "bytes": 54155765
+    }
+  },
+  "approved_optimized_samples": {
+    "optimized-short.wav": "af7d43f3fccc95bb69e851f0d485447d1268af37bcb96d314282d3bcb12ec9e3",
+    "optimized-long.wav": "7689e8348dabf58827c7a657be1d57b28e30289dc53cde9a0c6427dd3ee5f86e"
+  },
+  "canonical_pcm_match": true,
+  "production_deployed": false,
+  "cpu_target_met": false,
+  "canonical_benchmark": "evidence/bench-cdc-app-optimized-final.json"
+}

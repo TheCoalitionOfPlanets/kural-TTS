@@ -1,0 +1,42 @@
+{
+  "status": "Rejected by user for voice identity despite passing laptop CPU latency",
+  "websiteIntegrated": false,
+  "productionDeployed": false,
+  "modelArchitectureChanged": true,
+  "selectedForListening": null,
+  "fp32": {
+    "rawBenchmark": "evidence/fast-fp32-benchmark.json",
+    "longMs": [
+      4741.870000001043,
+      4755.945000000298,
+      4817.269999999553
+    ],
+    "longFirstAudioMs": [
+      147.17000000178814,
+      148.285000000149,
+      154.47499999776483
+    ],
+    "coreAssetBytes": 73273884,
+    "profileBytes": 311296,
+    "asrErrorsShort": 0,
+    "asrErrorsLong": 0
+  },
+  "int8": {
+    "selected": false,
+    "reason": "Three ASR word errors on60words versuszeroFP32; no material speed gain.",
+    "coreAssetBytes": 35787112
+  },
+  "preparedProfile": {
+    "pcmExact": true,
+    "crossOriginIsolationRequired": false,
+    "encoderRequiredOnVisitorDevice": false,
+    "originalRecordingRequiredOnVisitorDevice": false,
+    "profileLoadMsObserved": 8,
+    "timingNote": "Functional test ran alongside application checks/build; use isolated r4 benchmark for calibrated timing."
+  },
+  "candidatePath": "/home/dj/projects/cdc/kural-tts/voice-lab/outputs/madhan/pocket18m-feasibility/fixed-voice-fp32",
+  "universalUnder60sGuarantee": false,
+  "voiceComparison": "voice-comparison.html",
+  "voiceAccepted": false,
+  "userFeedback": "not same at all"
+}

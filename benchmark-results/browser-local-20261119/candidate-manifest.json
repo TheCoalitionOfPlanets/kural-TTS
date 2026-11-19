@@ -1,0 +1,71 @@
+{
+  "format": "kural-pocket-fixed-voice-candidate-v1",
+  "voice": "Madhan compact FP32 experiment",
+  "architecture": "Pocket TTS english_18m_refl_2026-10",
+  "source": {
+    "repository": "https://github.com/vidalmaxime/voices-in-your-head",
+    "commit": "775c51a16ee9d4f482e835151f97e4318571afba",
+    "modelRepository": "maxime/pocket-tts-18m-onnx",
+    "modelRevision": "9b874ef8e0be4a95a352a0fe0455e064e75404e0"
+  },
+  "precision": "float32",
+  "sampleRate": 24000,
+  "provider": "browser WASM CPU",
+  "referenceSha256": "a01a709b8eb369e954f1be6214f00f46aa74f684c156e0f4299ca9c64f05a386",
+  "profile": {
+    "shape": [
+      1,
+      152,
+      512
+    ],
+    "bytes": 311296,
+    "sha256": "dd7be4e9469fca86bb38f022a93811ca5ade979b8762cbe228d64bd12ad5364b",
+    "referenceSha256": "a01a709b8eb369e954f1be6214f00f46aa74f684c156e0f4299ca9c64f05a386"
+  },
+  "listeningStatus": "rejected_by_user",
+  "productionDeployed": false,
+  "enrollmentEncoderIncluded": false,
+  "originalRecordingIncluded": false,
+  "profileRoundTripPcmExact": true,
+  "nonIsolatedBrowserPassed": true,
+  "files": {
+    "text_conditioner.onnx": {
+      "bytes": 8194294,
+      "sha256": "48f1d6edfaebced28b110992625a29209eb96dd303ae70fed0538a50f59e62ec"
+    },
+    "flow_lm_main.onnx": {
+      "bytes": 50808640,
+      "sha256": "a80e8f1123b8b6bbacc0a30cd8a7a6e1874a552b2ece2296f427c09b61fed6e9"
+    },
+    "flow_lm_flow.onnx": {
+      "bytes": 3402841,
+      "sha256": "328ad17e38feafd0f4bd23022d4c62d3066e826d1028305a7710a561aa2ff61d"
+    },
+    "mimi_decoder.onnx": {
+      "bytes": 10806594,
+      "sha256": "93a0020ea8e55a51921bf3f2c49234b6aace265b13a8123e4af10dd6d1b352da"
+    },
+    "tokenizer.model": {
+      "bytes": 59339,
+      "sha256": "d461765ae179566678c93091c5fa6f2984c31bbe990bf1aa62d92c64d91bc3f6"
+    },
+    "bos_before_voice.npy": {
+      "bytes": 2176,
+      "sha256": "d97e3da56daa983e0413ba4ef0658f5a62882b3096ad55e8c84508924c5fc2d4"
+    },
+    "voice.f32": {
+      "bytes": 311296,
+      "sha256": "dd7be4e9469fca86bb38f022a93811ca5ade979b8762cbe228d64bd12ad5364b"
+    },
+    "voice.json": {
+      "bytes": 233,
+      "sha256": "20657840349b0737c770cc7f26c4a6324dd82905d5f012b4bca8e91df3225ed5"
+    },
+    "bundle.json": {
+      "bytes": 13326,
+      "sha256": "2fb038c9f146febd9643547fb3ec76516dbd217402a62027aa8e7b1dae028373"
+    }
+  },
+  "userFeedback": "not same at all",
+  "selected": false
+}

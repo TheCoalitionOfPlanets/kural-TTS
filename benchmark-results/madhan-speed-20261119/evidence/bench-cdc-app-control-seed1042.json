@@ -1,0 +1,264 @@
+{
+  "startedAt": "2026-11-19T08:17:15.293Z",
+  "status": "failed",
+  "provider": "webgpu",
+  "requestedThreads": 1,
+  "repeats": 3,
+  "limitMs": 60000,
+  "seed": 1042,
+  "speed": 1,
+  "model": {
+    "path": "/home/dj/projects/cdc/kural-tts/voice-lab/outputs/madhan/fp32-v1",
+    "manifest": {
+      "name": "madhan-6",
+      "architecture": "F5TTS_v1_Base",
+      "sourceSha256": "0e1743609c774bb765b9a527bbdba78605d6a95ffe6e487b46b99b327035bacf",
+      "sourceCommit": "600e5fdfbf319f84735557aca80a7aaf60d487e6",
+      "sampleRate": 24000,
+      "steps": 32,
+      "cfgStrength": 2,
+      "maxFrames": 2048,
+      "precision": "float32",
+      "nFft": 1024,
+      "hopLength": 256,
+      "validation": {
+        "diffusion": [
+          {
+            "frames": 128,
+            "max_abs_error": 0.00002352893352508545
+          },
+          {
+            "frames": 173,
+            "max_abs_error": 0.000022172927856445312
+          }
+        ],
+        "decoderMaxAbsError": 6.82193785905838e-7
+      },
+      "files": {
+        "conditioning.json": {
+          "bytes": 2260511,
+          "sha256": "e3e590a1305196565ee4856d242793bb05a25f4cc7d256f96a20acc6d7a98174"
+        },
+        "diffusion.onnx": {
+          "sha256": "0c68e75196d66e4ed39f29b62308316f3f76e097a8d5445bf95a46f5db904f65",
+          "bytes": 1367333764
+        },
+        "vocoder.onnx": {
+          "sha256": "9c0463ea3d83aa0ffdb4fa0cde4713d97942bbb707edd4eebf7aeee8e57080fc",
+          "bytes": 54155765
+        }
+      }
+    }
+  },
+  "environment": {
+    "harnessCpu": "Intel(R) Core(TM) Ultra 9 185H",
+    "harnessLogicalProcessors": 22,
+    "harnessOs": "6.18.64-1-lts",
+    "harnessMemoryBytes": 33040494592,
+    "remoteBrowser": true,
+    "browser": "157.0.8103.79",
+    "graphics": {
+      "devices": [
+        {
+          "vendorId": 4318,
+          "deviceId": 9988,
+          "subSysId": 1086198872,
+          "revision": 161,
+          "vendorString": "",
+          "deviceString": "NVIDIA GeForce RTX 4080",
+          "driverVendor": "",
+          "driverVersion": "32.0.16.1088"
+        },
+        {
+          "vendorId": 32902,
+          "deviceId": 18048,
+          "subSysId": 3489666136,
+          "revision": 12,
+          "vendorString": "",
+          "deviceString": "Intel(R) UHD Graphics 770",
+          "driverVendor": "NVIDIA",
+          "driverVersion": "32.0.101.7085"
+        },
+        {
+          "vendorId": 32902,
+          "deviceId": 18048,
+          "subSysId": 3489666136,
+          "revision": 12,
+          "vendorString": "",
+          "deviceString": "Intel(R) UHD Graphics 770",
+          "driverVendor": "",
+          "driverVersion": "32.0.101.7085"
+        },
+        {
+          "vendorId": 5140,
+          "deviceId": 140,
+          "subSysId": 0,
+          "revision": 0,
+          "vendorString": "",
+          "deviceString": "Microsoft Basic Render Driver",
+          "driverVendor": "",
+          "driverVersion": "10.0.26100.9818"
+        }
+      ],
+      "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.16.1088)",
+      "features": {
+        "2d_canvas": "enabled",
+        "direct_rendering_display_compositor": "disabled_off_ok",
+        "gpu_compositing": "disabled_software",
+        "multiple_raster_threads": "enabled_on",
+        "opengl": "enabled_on",
+        "rasterization": "enabled",
+        "skia_graphite": "disabled_off",
+        "trees_in_viz": "disabled_off",
+        "video_decode": "enabled",
+        "video_encode": "enabled",
+        "webgl": "enabled_readback",
+        "webgpu": "enabled_readback",
+        "webnn": "disabled_off"
+      }
+    },
+    "runtime": {
+      "platform": "Win32",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+      "hardwareConcurrency": 20
+    }
+  },
+  "info": {
+    "model": "Dijo-404/madhan-6-browser",
+    "revision": "3b9ebb205a5a511392b34c1af47b92fa5a350f0f",
+    "provider": "WebGPU + WebAssembly",
+    "requestedProvider": "webgpu",
+    "threads": 1,
+    "sampleRate": 24000,
+    "loadMs": 27671.935000002384,
+    "cached": false,
+    "warmed": false,
+    "gpu": {
+      "vendor": "nvidia",
+      "architecture": "lovelace",
+      "isFallbackAdapter": false,
+      "features": [
+        "depth32float-stencil8",
+        "rg11b10ufloat-renderable",
+        "texture-formats-tier1",
+        "bgra8unorm-storage",
+        "chromium-experimental-multi-draw-indirect",
+        "texture-compression-bc",
+        "dual-source-blending",
+        "chromium-experimental-sampling-resource-table",
+        "core-features-and-limits",
+        "chromium-experimental-timestamp-query-inside-passes",
+        "float32-filterable",
+        "indirect-first-instance",
+        "float32-blendable",
+        "atomic-vec2u-min-max",
+        "subgroup-size-control",
+        "texture-compression-unaligned",
+        "depth-clip-control",
+        "texture-compression-bc-sliced-3d",
+        "shader-f16",
+        "timestamp-query",
+        "clip-distances",
+        "texture-formats-tier2",
+        "primitive-index",
+        "texture-component-swizzle",
+        "subgroups"
+      ]
+    }
+  },
+  "warmups": [
+    {
+      "case": "short",
+      "text": "We finished the project together.",
+      "trial": -1,
+      "totalMs": 10146.110000014305,
+      "firstChunkMs": 10146.084999978542,
+      "samples": 51456,
+      "audioSeconds": 2.144,
+      "peak": 0.7082617282867432,
+      "rms": 0.08417370409114835,
+      "nonFinite": 0,
+      "pcmSha256": "dfcda1d11efbdda257dc247c371c86e10c63159111383a15c117c17af56dcaba",
+      "valid": true
+    },
+    {
+      "case": "long",
+      "text": "After a long week of solving difficult problems and learning from every mistake, we finally sat together by the window, watched the evening rain settle over the city, and talked about the places we still wanted to visit, the people who had helped us along the way, and the small, ordinary moments that made all our hard work feel worthwhile.",
+      "trial": -1,
+      "error": "Madhan exceeded the audio playback range. Try a longer sentence.",
+      "totalMs": 56384.30500000715
+    }
+  ],
+  "trials": [
+    {
+      "case": "short",
+      "text": "We finished the project together.",
+      "trial": 0,
+      "totalMs": 9443.799999952316,
+      "firstChunkMs": 9443.769999980927,
+      "samples": 51456,
+      "audioSeconds": 2.144,
+      "peak": 0.7082617282867432,
+      "rms": 0.08417370409114835,
+      "nonFinite": 0,
+      "pcmSha256": "dfcda1d11efbdda257dc247c371c86e10c63159111383a15c117c17af56dcaba",
+      "valid": true
+    },
+    {
+      "case": "short",
+      "text": "We finished the project together.",
+      "trial": 1,
+      "totalMs": 9466.630000054836,
+      "firstChunkMs": 9466.560000002384,
+      "samples": 51456,
+      "audioSeconds": 2.144,
+      "peak": 0.7082617282867432,
+      "rms": 0.08417370409114835,
+      "nonFinite": 0,
+      "pcmSha256": "dfcda1d11efbdda257dc247c371c86e10c63159111383a15c117c17af56dcaba",
+      "valid": true
+    },
+    {
+      "case": "short",
+      "text": "We finished the project together.",
+      "trial": 2,
+      "totalMs": 9504.725000023842,
+      "firstChunkMs": 9504.710000038147,
+      "samples": 51456,
+      "audioSeconds": 2.144,
+      "peak": 0.7082617282867432,
+      "rms": 0.08417370409114835,
+      "nonFinite": 0,
+      "pcmSha256": "dfcda1d11efbdda257dc247c371c86e10c63159111383a15c117c17af56dcaba",
+      "valid": true
+    }
+  ],
+  "errors": [
+    "long: Madhan exceeded the audio playback range. Try a longer sentence."
+  ],
+  "console": [
+    {
+      "type": "error",
+      "text": "\u001b[0;93m2026-11-19 13:47:37.475549 [W:onnxruntime:, session_state.cc:1398 VerifyEachNodeIsAssignedToAnEp] Some nodes were not assigned to the preferred execution providers which may or may not have an negative impact on performance. e.g. ORT explicitly assigns shape related ops to CPU to improve perf.\u001b[m"
+    },
+    {
+      "type": "error",
+      "text": "\u001b[0;93m2026-11-19 13:47:37.477249 [W:onnxruntime:, session_state.cc:1400 VerifyEachNodeIsAssignedToAnEp] Rerunning with verbose output on a non-minimal build will show node assignments.\u001b[m"
+    }
+  ],
+  "methodology": "Fixed text and deterministic initial noise; all 32 steps and original reference. Local verified assets. Initialization and one warmup per case excluded from warmed generation timing. Complete generation includes preparation, encoder, all steps, CPU/GPU readback, decoding and ISTFT; no playback or WAV writing. Timeouts remain failures. Numerical and waveform screens do not establish unchanged speaker identity. Application worker receives locally verified model fixtures in place of its pinned download URLs. Test-only seeded randomness repeats per request; later phrase noise follows the application's continuous stream.",
+  "workerSha256": "c252f64e3b1fcbfb8d49311bac2b5c5498f924ef4120f312e2d0ab53c288502c",
+  "applicationWorker": true,
+  "specializeShapes": false,
+  "noiseRecipe": "mulberry32-box-muller-continuous-per-request-v2",
+  "latencyGate": {
+    "scope": [
+      "short",
+      "long"
+    ],
+    "targetMs": 40000,
+    "maximumMs": 60000,
+    "passed": false,
+    "quality": "Human listening required."
+  }
+}

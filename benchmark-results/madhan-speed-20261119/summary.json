@@ -1,0 +1,120 @@
+{
+  "date": "2026-11-19",
+  "status": "local WebGPU candidate validated; CPU target unmet",
+  "productionDeployed": false,
+  "candidatePath": "/home/dj/projects/cdc/kural-tts/voice-lab/outputs/madhan/fp32-optimized",
+  "candidateManifestSha256": "7280ffdd830ac1cc4a075bd719a1bd7a5bb3ca3bc20547b3f67fe74d24945076",
+  "assets": {
+    "fp32SourceBytes": 1423750040,
+    "optimizedFp32Bytes": 891478107,
+    "currentPublicFp16Bytes": 741695443
+  },
+  "canonicalBenchmark": "evidence/bench-cdc-app-optimized-final.json",
+  "cpuMaximum60sPassed": false,
+  "laptopIntelWebgpuMaximum60sPassed": false,
+  "cdcRtx4080WebgpuMaximum60sPassed": true,
+  "cdcRtx4080Preferred40sPassed": false,
+  "generationTimingScope": "Warmed complete actual-worker requests, 1x, seed42; compilation and retries included, initialization/loading/playback/export excluded. Chat UI wall time unmeasured.",
+  "coldInitializationMs": 20715.865000009537,
+  "measuredTrials": [
+    {
+      "case": "short",
+      "text": "We finished the project together.",
+      "trial": 0,
+      "totalMs": 5065.185000002384,
+      "firstChunkMs": 5065.1400000452995,
+      "rangeRetries": 0,
+      "samples": 51456,
+      "audioSeconds": 2.144,
+      "peak": 0.6027716398239136,
+      "rms": 0.1036320622498985,
+      "nonFinite": 0,
+      "pcmSha256": "60f49349cb0b3de5c9c1c8c1aa830aa415ee3f454c4a1ac5f4539e7efbef2aa4",
+      "valid": true
+    },
+    {
+      "case": "short",
+      "text": "We finished the project together.",
+      "trial": 1,
+      "totalMs": 5031.020000040531,
+      "firstChunkMs": 5030.990000009537,
+      "rangeRetries": 0,
+      "samples": 51456,
+      "audioSeconds": 2.144,
+      "peak": 0.6027716398239136,
+      "rms": 0.1036320622498985,
+      "nonFinite": 0,
+      "pcmSha256": "60f49349cb0b3de5c9c1c8c1aa830aa415ee3f454c4a1ac5f4539e7efbef2aa4",
+      "valid": true
+    },
+    {
+      "case": "short",
+      "text": "We finished the project together.",
+      "trial": 2,
+      "totalMs": 5125.319999992847,
+      "firstChunkMs": 5125.290000021458,
+      "rangeRetries": 0,
+      "samples": 51456,
+      "audioSeconds": 2.144,
+      "peak": 0.6027716398239136,
+      "rms": 0.1036320622498985,
+      "nonFinite": 0,
+      "pcmSha256": "60f49349cb0b3de5c9c1c8c1aa830aa415ee3f454c4a1ac5f4539e7efbef2aa4",
+      "valid": true
+    },
+    {
+      "case": "long",
+      "text": "After a long week of solving difficult problems and learning from every mistake, we finally sat together by the window, watched the evening rain settle over the city, and talked about the places we still wanted to visit, the people who had helped us along the way, and the small, ordinary moments that made all our hard work feel worthwhile.",
+      "trial": 0,
+      "totalMs": 49235.61500000954,
+      "firstChunkMs": 11254.590000033379,
+      "rangeRetries": 2,
+      "samples": 528896,
+      "audioSeconds": 22.037333333333333,
+      "peak": 0.9012534022331238,
+      "rms": 0.10357711140883108,
+      "nonFinite": 0,
+      "pcmSha256": "2064bf1c6609c48b0653a29678906a4967dad7734acf4eb21248cbc473fd511f",
+      "valid": true
+    },
+    {
+      "case": "long",
+      "text": "After a long week of solving difficult problems and learning from every mistake, we finally sat together by the window, watched the evening rain settle over the city, and talked about the places we still wanted to visit, the people who had helped us along the way, and the small, ordinary moments that made all our hard work feel worthwhile.",
+      "trial": 1,
+      "totalMs": 49245.185000002384,
+      "firstChunkMs": 11177.8900000453,
+      "rangeRetries": 2,
+      "samples": 528896,
+      "audioSeconds": 22.037333333333333,
+      "peak": 0.9012534022331238,
+      "rms": 0.10357711140883108,
+      "nonFinite": 0,
+      "pcmSha256": "2064bf1c6609c48b0653a29678906a4967dad7734acf4eb21248cbc473fd511f",
+      "valid": true
+    },
+    {
+      "case": "long",
+      "text": "After a long week of solving difficult problems and learning from every mistake, we finally sat together by the window, watched the evening rain settle over the city, and talked about the places we still wanted to visit, the people who had helped us along the way, and the small, ordinary moments that made all our hard work feel worthwhile.",
+      "trial": 2,
+      "totalMs": 50298.83499997854,
+      "firstChunkMs": 11226.689999997616,
+      "rangeRetries": 2,
+      "samples": 528896,
+      "audioSeconds": 22.037333333333333,
+      "peak": 0.9012534022331238,
+      "rms": 0.10357711140883108,
+      "nonFinite": 0,
+      "pcmSha256": "2064bf1c6609c48b0653a29678906a4967dad7734acf4eb21248cbc473fd511f",
+      "valid": true
+    }
+  ],
+  "checks": {
+    "cancellation": {
+      "passed": true,
+      "staleOutputs": 0,
+      "samples": 51456
+    }
+  },
+  "listeningReview": "listening-review.json",
+  "universalLosslessQualityEstablished": false
+}
