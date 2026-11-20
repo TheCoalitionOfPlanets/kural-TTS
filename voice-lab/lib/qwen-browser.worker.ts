@@ -1,0 +1,118 @@
+import {LatestJobQueue} from './latest-job';
+import {readLimitedBody} from './http-body';
+import type {GenerateRequest, WorkerReply} from './types';
+import {QWEN_MODEL,QWEN_MODEL_URL} from './qwen-source.mjs';
+
+type Runtime = {
+  start(request: string, reference: Float32Array): string;
+  step(): string;
+  speech(): Float32Array;
+  cancel(): void;
+};
+type Started = {glue: {Runtime: new (manifest: string) => Runtime; sample_rate(): number}; threads: number};
+type Progress = {done: number; total: number; cache: number};
+type Loader = {
+  startRuntime(options: {distUrl: URL; glueName: string; threads: number}): Promise<Started>;
+  loadParts(options: {runtime: Runtime; manifest: unknown; baseUrl: URL; cacheName: string; onProgress(p: Progress): void}): Promise<Progress>;
+  describe(error: unknown, glue?: Started['glue']): string;
+};
+
+const scope = self as unknown as {postMessage(data: WorkerReply, transfer?: Transferable[]): void; onmessage: ((event: MessageEvent) => void) | null};
+const sampleRate = 24000, maxFrames = 384;
+let ready: ReturnType<typeof initialize> | undefined;
+
+async function initialize(profile: 'voice-2' | undefined, modelBaseUrl?: string) {
+  const start = performance.now();
+  scope.postMessage({type: 'loading', progress: 1, message: 'Loading the Qwen browser voice…'});
+  const root = new URL('/qwen-browser/', self.location.origin);
+  const baseUrl = modelBaseUrl===QWEN_MODEL_URL?new URL(QWEN_MODEL_URL):new URL('model/', root), distUrl = new URL('dist/', root);
+  const referenceUrl = new URL('/api/clone?reference=1', root);
+  if(profile==='voice-2')referenceUrl.searchParams.set('voice',profile);
+  const [loader, manifest, profileText] = await Promise.all([
+    import(new URL('host/loader.js', distUrl).href) as Promise<Loader>,
+    getText(new URL('manifest.json', baseUrl), 200_000),
+    getText(referenceUrl, 2_600_000),
+  ]);
+  const {transcript, pcm} = JSON.parse(profileText) as {transcript: string; pcm: string};
+  if(typeof transcript !== 'string' || !transcript.trim() || typeof pcm !== 'string')throw new Error('Invalid browser voice profile.');
+  const bytes = Uint8Array.from(atob(pcm), byte => byte.charCodeAt(0));
+  if(bytes.length % 4 || bytes.length < sampleRate * 3 * 4 || bytes.length > sampleRate * 20 * 4)throw new Error('Invalid browser voice recording.');
+  const reference = new Float32Array(bytes.buffer);
+  const {glue, threads} = await loader.startRuntime({
+    distUrl, glueName: 'qwen3_tts_runtime', threads: Math.max(1, Math.min(8, navigator.hardwareConcurrency - 2)),
+  });
+  if(glue.sample_rate() !== sampleRate)throw new Error('Unexpected Qwen audio format.');
+  const runtime = new glue.Runtime(manifest);
+  let reported = 0;
+  const progress = await loader.loadParts({
+    runtime, manifest: JSON.parse(manifest), baseUrl, cacheName: 'kural-qwen-q7',
+    onProgress({done,total}) {
+      const percent = Math.max(1, Math.min(99, Math.floor(100 * done / total)));
+      if(percent === reported)return;
+      reported = percent;
+      scope.postMessage({type:'loading',progress:percent,message:'Loading the Qwen browser voice…'});
+    },
+  });
+  scope.postMessage({type:'ready',info:{
+    model:'Qwen3-TTS 0.6B Base Q7', revision:QWEN_MODEL.revision,
+    provider:'WebAssembly CPU', threads, sampleRate, loadMs:performance.now()-start,
+    cached:progress.cache===progress.total, warmed:true, streaming:true, naturalPaceOnly:true,
+  }});
+  return {runtime, reference, transcript, describe: (error: unknown) => loader.describe(error,glue)};
+}
+
+async function getText(url: URL, limit: number) {
+  const response = await fetch(url, {signal: AbortSignal.timeout(20_000)});
+  if(!response.ok)throw new Error('The Qwen browser assets or voice profile could not load.');
+  return new TextDecoder().decode(await readLimitedBody(response,limit));
+}
+
+const jobs = new LatestJobQueue<GenerateRequest>(async (request,isCurrent) => {
+  if(!ready)throw new Error('The Qwen browser voice is not loaded.');
+  const {runtime, reference, transcript, describe} = await ready;
+  if(!isCurrent())return;
+  const full = new Float32Array(maxFrames * 1920);
+  let length = 0, sent = 0, index = 0, peak = 0;
+  const sendChunk = () => {
+    const chunk = full.slice(sent,length);
+    if(!chunk.length)return;
+    sent = length;
+    scope.postMessage({type:'chunk',job:request.job,chunk,index:index++,count:0},[chunk.buffer]);
+  };
+  try {
+    runtime.start(JSON.stringify({text:request.text, language:'english', reference_text:transcript, seed:42, max_frames:maxFrames}),reference);
+    for(let step = 0; step < 1024; step++){
+      if(!isCurrent()){runtime.cancel();return;}
+      const progress = JSON.parse(runtime.step()) as {frames:number; done:boolean};
+      const samples = runtime.speech();
+      if(samples.length+length>full.length)throw new Error('Qwen exceeded the audio limit.');
+      for(const sample of samples){
+        if(!Number.isFinite(sample)||Math.abs(sample)>=1)throw new Error('Qwen returned invalid audio.');
+        peak = Math.max(peak, Math.abs(sample));
+      }
+      full.set(samples,length);
+      length += samples.length;
+      if(progress.done){
+        if(peak<.001||progress.frames>=maxFrames)throw new Error('Qwen did not finish the speech.');
+        sendChunk();
+        const pcm = full.slice(0,length);
+        scope.postMessage({type:'complete',job:request.job,pcm},[pcm.buffer]);
+        return;
+      }
+      if(length-sent>=9600)sendChunk();
+      if(step%4===3)await new Promise(resolve=>setTimeout(resolve,0));
+    }
+    throw new Error('Qwen exceeded the generation limit.');
+  }catch(error){
+    runtime.cancel();
+    throw new Error(describe(error));
+  }
+},(error,request)=>scope.postMessage({type:'error',job:request.job,message:error instanceof Error?error.message:'Browser speech failed.'}));
+
+scope.onmessage = ({data}) => {
+  if(data.type==='load'){
+    ready ??= initialize(data.profile==='voice-2'?'voice-2':undefined,data.modelBaseUrl);
+    void ready.catch(error=>scope.postMessage({type:'error',message:error instanceof Error?error.message:'The Qwen browser voice could not load.'}));
+  }else if(data.type==='generate')jobs.submit(data);
+  else if(data.type==='cancel')jobs.cancel(data.job);
+};

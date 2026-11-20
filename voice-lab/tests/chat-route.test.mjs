@@ -26,6 +26,20 @@ test('chat rejects invalid and oversized input before contacting the provider',a
   assert.equal(fetch.mock.callCount(),0);
 });
 
+test('chat accepts the local browser origin when Next uses an internal hostname', async t => {
+  configure(t);
+  const fetch = t.mock.method(globalThis, 'fetch', async () => new Response('data: [DONE]\n\n'));
+  const request = new Request('http://localhost:3006/api/chat', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', Host: '127.0.0.1:3006', Origin: 'http://127.0.0.1:3006'},
+    body: JSON.stringify({prompt: 'Hello'}),
+  });
+  const response = await POST(request);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await events(response), [{done: true}]);
+  assert.equal(fetch.mock.callCount(), 1);
+});
+
 test('chat preserves split UTF-8 and SSE frames and signals completion',async t=>{
   configure(t);
   const bytes=encoder.encode(': keepalive\n\ndata: {"choices":[{"delta":{"content":"**Café** "}}]}\r\n\r\ndata: {"choices":[{"delta":{"content":"is open."}}]}\n\ndata: [DONE]\n\n');

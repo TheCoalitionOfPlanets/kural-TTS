@@ -4,11 +4,19 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { ArrowDown, ArrowUp, ArrowUpRight, Check, ChevronDown, Copy, LoaderCircle, Moon, Settings, Square, Sun, Volume2 } from 'lucide-react';
 import { wav } from '../lib/audio';
 import { playbackFor, wordCues, type SpeechPhrase, type PhraseCue, type TranscriptPlayback } from '../lib/speech-stream';
-import { AnswerSegmenter, streamAnswer } from '../lib/chat-stream';
+import { AnswerSegmenter, combineClonePhrases, streamAnswer } from '../lib/chat-stream';
 import type { SpeechConfiguration, WorkerReply } from '../lib/types';
 
 /** Hugo is KittenTTS 0.8; Jack and Female Student are fine-tuned KittenTTS 2 nano voices (public/jack, public/female-student). */
-const VOICES=[{name:'Hugo',detail:'Built-in · runs on your device'},{name:'Jack',detail:'Fine-tuned · runs on your device'},{name:'Female Student',detail:'Fine-tuned · FP32 · runs on your device'},{name:'Madhan',detail:'Fine-tuned · runs on your GPU'}] as const;
+const VOICES=[
+  {name:'Hugo',detail:'Built-in · runs on your device'},
+  {name:'Jack',detail:'Fine-tuned · runs on your device'},
+  {name:'Female Student',detail:'Fine-tuned · FP32 · runs on your device'},
+  {name:'Madhan',detail:'Your cloned English voice'},
+  {name:'Kavi',detail:'English voice · runs in your browser'},
+] as const;
+// Two extra native chunks cover the laptop decoder's late output burst.
+const CLONE_BUFFER_SECONDS=2.56;
 type Voice=typeof VOICES[number]['name'];
 const SUGGESTIONS=[
   {title:'Learn something',prompt:'Why does the sky look blue?'},
@@ -18,7 +26,7 @@ const SUGGESTIONS=[
 type Message={id:string;role:'user'|'assistant';text:string;voice?:string;audio?:{url:string;rate:number}};
 type Reveal={id:string;start:number;end:number};
 /** One answer being written by the model and spoken phrase by phrase at the same time. */
-type Session={id:string;phrases:SpeechPhrase[];cursor:number;inFlight:boolean;voice:string;speed:number;pieces:Float32Array[];samples:number;text:string;textDone:boolean;pending:{pcm:Float32Array;cues:PhraseCue[]}[];requestStarted:number;generationMs:number};
+type Session={id:string;phrases:SpeechPhrase[];cursor:number;inFlight:boolean;voice:string;speed:number;streaming:boolean;pieces:Float32Array[];samples:number;text:string;textDone:boolean;pending:{pcm:Float32Array;cues:PhraseCue[]}[];requestStarted:number;generationMs:number};
 
 let sessionTheme:boolean|undefined;
 function readTheme(){
@@ -46,6 +54,8 @@ export default function Home(){
   const [messages,setMessages]=useState<Message[]>([]);
   const [draft,setDraft]=useState('');
   const [speed,setSpeed]=useState(1.2);
+  const [naturalPaceOnly,setNaturalPaceOnly]=useState(false);
+  const streamingVoice=useRef(false);
   const [sampleRate,setSampleRate]=useState(48000);
   const dark=useSyncExternalStore(subscribeTheme,readTheme,()=>false);
   const [ready,setReady]=useState(false);
@@ -63,6 +73,7 @@ export default function Home(){
   const [copiedId,setCopiedId]=useState('');
   const [settingsOpen,setSettingsOpen]=useState(false);
   const [voice,setVoice]=useState<Voice>('Hugo');
+  const [voiceTwoAvailable,setVoiceTwoAvailable]=useState(false);
   const [voiceMenuOpen,setVoiceMenuOpen]=useState(false);
   const voiceMenu=useRef<HTMLDivElement|null>(null);
   const settingsMenu=useRef<HTMLDivElement|null>(null);
@@ -161,6 +172,7 @@ export default function Home(){
     const stream=live.current;
     if(!stream||job.current!==stream.id)return;
     if(stream.inFlight)return;
+    if(stream.streaming)combineClonePhrases(stream.phrases,stream.cursor,stream.text);
     const drained=stream.cursor===stream.phrases.length;
     const done=drained&&stream.textDone;
     const ahead=Math.max(0,scheduledUntil.current-(player.current?.currentTime??0));
@@ -191,10 +203,36 @@ export default function Home(){
     engine.current?.postMessage({type:'generate',job:stream.id,text:stream.phrases[stream.cursor].text,voice:stream.voice,speed:stream.speed,continuation:!stream.textDone||stream.cursor<stream.phrases.length-1});
   },[attachAudio,queueAudio]);
   useEffect(()=>{
+    const controller=new AbortController();
+    void fetch('/api/clone?voice=voice-2',{cache:'no-store',signal:controller.signal})
+      .then(async response=>response.ok&&(await response.json() as SpeechConfiguration).browserClone===true)
+      .then(available=>{if(!controller.signal.aborted)setVoiceTwoAvailable(available);})
+      .catch(()=>{});
+    return()=>controller.abort();
+  },[]);
+  useEffect(()=>{
     const controller=new AbortController();let instance:Worker|undefined;
+    let computePool:{spawn(message:unknown):Promise<void>;terminate():void}|undefined;
+    let spawnCompute:string|undefined;
     void(async()=>{
     let configuration:SpeechConfiguration;
-    if(voice==='Jack'||voice==='Female Student'||voice==='Madhan')configuration={mode:'browser'};
+    let nativeEndpoint:'/api/madhan'|'/api/clone'='/api/madhan';
+    if(voice==='Jack'||voice==='Female Student')configuration={mode:'browser'};
+    else if(voice==='Kavi'){
+      const response=await fetch('/api/clone?voice=voice-2',{cache:'no-store',signal:controller.signal});
+      configuration=await response.json() as SpeechConfiguration;
+      if(!response.ok||!configuration.browserClone)throw new Error(configuration.error??'Kavi could not load.');
+    }
+    else if(voice==='Madhan'){
+      let response=await fetch('/api/clone',{cache:'no-store',signal:controller.signal});
+      configuration=await response.json() as SpeechConfiguration;
+      if(response.ok&&configuration.mode==='browser'&&!configuration.browserClone){
+        response=await fetch('/api/madhan',{cache:'no-store',signal:controller.signal});
+        configuration=await response.json() as SpeechConfiguration;
+      }else nativeEndpoint='/api/clone';
+      if(controller.signal.aborted)return;
+      if(!response.ok)throw new Error(configuration.error??'The Madhan GPU studio could not load. Please retry.');
+    }
     else if(forceBrowser)configuration={mode:'browser'};
     else{
       const response=await fetch('/api/tts',{cache:'no-store',signal:controller.signal});
@@ -204,10 +242,28 @@ export default function Home(){
       if(!response.ok)throw new Error(configuration.error??'The speech engine could not load. Please retry.');
     }
     if(controller.signal.aborted)return;
+    if(configuration.browserClone){
+      const computeUrl=new URL('/qwen-browser/dist/host/compute.js',window.location.origin).href;
+      const {ComputePool, SPAWN_COMPUTE} = await import(/* webpackIgnore: true */ /* @vite-ignore */ computeUrl);
+      if(controller.signal.aborted)return;
+      spawnCompute=SPAWN_COMPUTE;
+      computePool=new ComputePool((message:string)=>{
+        stop();readyRef.current=false;setReady(false);setError(message);
+        instance?.terminate();computePool?.terminate();
+      });
+    }
     setServerMode(configuration.mode==='native');
-    instance=new Worker(voice==='Madhan'?'/engine/madhan.worker.js':voice==='Jack'?'/engine/jack.worker.js':voice==='Female Student'?'/engine/jack.worker.js?voice=female-student&name=Female%20Student':configuration.mode==='native'?'/engine/native.worker.js':gpuAcceleration?'/engine/webgpu.worker.js':'/engine/tts.worker.js',{type:'module'});engine.current=instance;
+    streamingVoice.current=configuration.browserClone===true||configuration.info?.streaming===true;
+    setNaturalPaceOnly(configuration.browserClone===true||configuration.info?.naturalPaceOnly===true);
+    const workerUrl=configuration.browserClone?'/engine/qwen-browser.worker.js'
+      :voice==='Madhan'?(configuration.mode==='native'?'/engine/native.worker.js':'/engine/madhan.worker.js')
+      :voice==='Female Student'?'/engine/jack.worker.js?voice=female-student&name=Female%20Student'
+      :voice==='Jack'?'/engine/jack.worker.js':configuration.mode==='native'?'/engine/native.worker.js'
+      :gpuAcceleration?'/engine/webgpu.worker.js':'/engine/tts.worker.js';
+    instance=new Worker(workerUrl,{type:'module'});engine.current=instance;
     instance.onmessage=(event:MessageEvent<WorkerReply>)=>{
       const data=event.data;
+      if(computePool&&data.type===spawnCompute){void computePool.spawn(data);return;}
       if(data.type==='ready'||data.type==='backend')setAccelerationStatus(data.info.fallbackReason?'Using CPU fallback':data.info.provider==='WebGPU + WebAssembly'?'GPU acceleration active':'');
       if(data.type==='loading'){setLoading(data.message);setProgress(data.progress);}
       if(data.type==='ready'){readyRef.current=true;setReady(true);setLoading('Ready');setProgress(100);}
@@ -216,22 +272,42 @@ export default function Home(){
         stop();setError(data.message);
         if(!data.job){readyRef.current=false;setReady(false);}
       }
+      if(data.type==='chunk'&&data.job===job.current&&live.current?.streaming){
+        const stream=live.current,phrase=stream.phrases[stream.cursor];
+        stream.pending.push({pcm:data.chunk,cues:[{at:0,until:data.chunk.length/24000,start:phrase.start,end:phrase.end}]});
+        const buffered=stream.pending.reduce((total,piece)=>total+piece.pcm.length/24000,0);
+        if(scheduledUntil.current>(player.current?.currentTime??0)+.1||buffered>=CLONE_BUFFER_SECONDS){
+          for(const piece of stream.pending)queueAudio(piece.pcm,stream.id,piece.cues);
+          stream.pending=[];
+        }
+      }
       if(data.type==='complete'&&data.job===job.current){
         const stream=live.current;
         if(stream?.id!==data.job)return;
         const phrase=stream.phrases[stream.cursor];
-        const cues=wordCues(data.pcm,stream.text,phrase);
-        stream.pending.push({pcm:data.pcm,cues});
+        if(stream.streaming){
+          for(const piece of stream.pending)queueAudio(piece.pcm,stream.id,piece.cues);
+          stream.pending=[];
+        }else{
+          const cues=wordCues(data.pcm,stream.text,phrase);
+          stream.pending.push({pcm:data.pcm,cues});
+        }
         stream.pieces.push(data.pcm);stream.samples+=data.pcm.length;
         stream.generationMs+=performance.now()-stream.requestStarted;
         stream.cursor++;stream.inFlight=false;pumpLive();
       }
     };
     instance.onerror=()=>{stop();readyRef.current=false;setReady(false);setError('The voice could not load. Please retry in a current Chrome or Edge browser.');};
-    instance.postMessage({type:'load',info:configuration.info});
+    instance.postMessage({
+      type:'load',
+      info:configuration.info,
+      ...(voice==='Kavi'?{profile:'voice-2'}:{}),
+      ...(configuration.browserClone?{modelBaseUrl:configuration.modelBaseUrl}:{}),
+      ...(voice==='Madhan'&&configuration.mode==='native'?{endpoint:nativeEndpoint}:{}),
+    });
     })().catch(error=>{if(controller.signal.aborted)return;readyRef.current=false;setReady(false);setError(error instanceof Error?error.message:'The speech engine could not load. Please retry.');});
-    return()=>{controller.abort();instance?.terminate();engine.current=null;readyRef.current=false;};
-  },[engineVersion,forceBrowser,gpuAcceleration,pumpLive,stop,voice]);
+    return()=>{controller.abort();instance?.terminate();computePool?.terminate();engine.current=null;readyRef.current=false;};
+  },[engineVersion,forceBrowser,gpuAcceleration,pumpLive,queueAudio,stop,voice]);
   useEffect(()=>{
     // The list keeps its identity for the life of the page, so the cleanup sees every URL.
     const urls=objectUrls.current;
@@ -315,13 +391,13 @@ export default function Home(){
     setMessages(list=>[...list,{id:id+':you',role:'user',text:prompt},{id,role:'assistant',text:'',voice}]);
     setSpeaking(id);setReveal({id,start:0,end:0});setPhase('generating');
     job.current=id;active.current=true;generating.current=true;outputRate.current=sampleRate;
-    const stream:Session={id,phrases:[],cursor:0,inFlight:false,voice,speed,pieces:[],samples:0,text:'',textDone:false,pending:[],requestStarted:0,generationMs:0};
+    const stream:Session={id,phrases:[],cursor:0,inFlight:false,voice,speed:naturalPaceOnly?1:speed,streaming:streamingVoice.current,pieces:[],samples:0,text:'',textDone:false,pending:[],requestStarted:0,generationMs:0};
     transcriptPlayback.current=playbackFor();live.current=stream;
     const controller=new AbortController();answer.current=controller;
     try{
       await getPlayer(sampleRate).resume();
       if(live.current!==stream)return;
-      const segmenter=new AnswerSegmenter();
+      const segmenter=new AnswerSegmenter({nativeClone:stream.streaming});
       // Hand every completed phrase to the engine the moment the answer allows one.
       const drain=()=>{
         for(let phrase=segmenter.next();phrase;phrase=segmenter.next())stream.phrases.push(phrase);
@@ -341,7 +417,7 @@ export default function Home(){
       stop();setError(e instanceof Error?e.message:'The assistant could not answer. Please retry.');
       if(!stream.text)setMessages(list=>list.filter(message=>message.id!==id));
     }finally{if(answer.current===controller)answer.current=null;}
-  },[getPlayer,pumpLive,sampleRate,speed,stop,voice]);
+  },[getPlayer,naturalPaceOnly,pumpLive,sampleRate,speed,stop,voice]);
   function send(){
     if(busy){stop();return;}
     const prompt=draft.trim();
@@ -372,7 +448,7 @@ export default function Home(){
         <div className="voice-menu" ref={voiceMenu}>
           <button type="button" className="voice-badge" aria-haspopup="menu" aria-expanded={voiceMenuOpen} aria-controls={voiceMenuOpen?'voice-options':undefined} aria-label={'Voice: '+voice+'. Change voice'} title="Change voice" disabled={busy} onClick={()=>setVoiceMenuOpen(open=>!open)}><span aria-hidden="true"/>{voice}<ChevronDown size={14} aria-hidden="true"/></button>
           {voiceMenuOpen&&<div className="voice-options" id="voice-options" role="menu" aria-label="Choose a voice">
-            {VOICES.map(option=><button key={option.name} type="button" role="menuitemradio" aria-checked={option.name===voice} onClick={()=>chooseVoice(option.name)}>
+            {VOICES.filter(option=>option.name!=='Kavi'||voiceTwoAvailable).map(option=><button key={option.name} type="button" role="menuitemradio" aria-checked={option.name===voice} onClick={()=>chooseVoice(option.name)}>
               <span className="voice-option-name">{option.name}{option.name===voice&&<Check size={14} aria-hidden="true"/>}</span><span className="voice-option-detail">{option.detail}</span>
             </button>)}
           </div>}
@@ -382,7 +458,7 @@ export default function Home(){
           {settingsOpen&&<div className="settings-panel" id="speech-settings" role="dialog" aria-labelledby="speech-settings-title" tabIndex={-1}>
             <div className="settings-heading"><strong id="speech-settings-title">Voice & playback</strong><span>Make yourself comfortable.</span></div>
             <div className="control-group fixed-voice"><span><Volume2 size={16} aria-hidden="true"/>Your voice</span><strong>{voice}</strong></div>
-            <div className="control-group speed-control"><label htmlFor="speed">Speed</label><input id="speed" type="range" min="0.5" max="2" step="0.1" value={speed} disabled={busy} onChange={event=>setSpeed(Number(event.target.value))} aria-valuetext={speed+' times normal speed'}/><output htmlFor="speed">{speed.toFixed(1)}×</output></div>
+            <div className="control-group speed-control"><label htmlFor="speed">{naturalPaceOnly?'Natural pace':'Speed'}</label><input id="speed" type="range" min="0.5" max="2" step="0.1" value={naturalPaceOnly?1:speed} disabled={busy||naturalPaceOnly} onChange={event=>setSpeed(Number(event.target.value))} aria-valuetext={(naturalPaceOnly?1:speed)+' times normal speed'}/><output htmlFor="speed">{(naturalPaceOnly?1:speed).toFixed(1)}×</output></div>
             <div className="control-group"><label htmlFor="sample-rate">Sample rate</label><select id="sample-rate" value={sampleRate} disabled={busy} onChange={event=>setSampleRate(Number(event.target.value))}><option value={24000}>24 kHz (Native)</option><option value={44100}>44.1 kHz</option><option value={48000}>48 kHz</option></select></div>
             <div className="settings-extra">
               {!serverMode&&voice==='Hugo'&&<label className="gpu-toggle"><input type="checkbox" role="switch" checked={gpuAcceleration} disabled={busy} onChange={event=>{setGpuAcceleration(event.target.checked);setAccelerationStatus('');retry();}}/> GPU acceleration{gpuAcceleration&&ready&&accelerationStatus&&<span role="status">{accelerationStatus}</span>}</label>}
@@ -440,7 +516,7 @@ export default function Home(){
         </button>
       </div>
       <div className="composer-meta">
-        <span className="voice-summary">{voice}<span aria-hidden="true"> · </span>{speed.toFixed(1)}×<span aria-hidden="true"> · </span>{sampleRate/1000} kHz</span>
+        <span className="voice-summary">{voice}<span aria-hidden="true"> · </span>{(naturalPaceOnly?1:speed).toFixed(1)}×<span aria-hidden="true"> · </span>{sampleRate/1000} kHz</span>
         <span className={ready&&!busy?'composer-hint':'playback-status'} role="status" data-testid="engine-status">{status}</span>
       </div>
     </div></footer>

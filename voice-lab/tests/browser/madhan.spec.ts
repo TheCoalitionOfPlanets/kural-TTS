@@ -5,6 +5,12 @@ import {ask,mockAnswer,waitForRecording,waitForVoice} from './helpers';
 
 test.use({channel:'chrome',launchOptions:{args:['--enable-unsafe-webgpu','--use-angle=vulkan','--enable-features=Vulkan','--disable-vulkan-surface','--autoplay-policy=no-user-gesture-required']}});
 
+test.beforeEach(async({page})=>{
+  // These checks exercise the legacy F5 fallback, even on a Qwen-configured server.
+  await page.route('**/api/clone**',route=>route.fulfill({json:{mode:'browser'}}));
+  await page.route('**/api/madhan',route=>route.fulfill({json:{mode:'browser'}}));
+});
+
 test('Madhan reports unsupported WebGPU without downloading its large model',async({page,context})=>{
   await page.route('**/api/tts',route=>route.fulfill({json:{mode:'browser'}}));
   await page.route('**/engine/tts.worker.js',route=>route.fulfill({contentType:'text/javascript',headers:{'Cross-Origin-Embedder-Policy':'require-corp'},body:`self.onmessage=()=>self.postMessage({type:'ready',info:{model:'test-hugo',revision:'test',provider:'WebAssembly CPU',threads:1,sampleRate:24000,loadMs:0,cached:true,warmed:true}});`}));

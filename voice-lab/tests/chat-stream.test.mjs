@@ -1,8 +1,35 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {AnswerSegmenter,streamAnswer} from '../lib/chat-stream.ts';
+import {AnswerSegmenter,combineClonePhrases,streamAnswer} from '../lib/chat-stream.ts';
+
+test('clone batches preserve source text and offsets within the native request limit',()=>{
+  const source='First sentence.\nNext sentence. '+ 'Last '.repeat(75);
+  const phrases=[{start:0,end:15,text:source.slice(0,15)},{start:16,end:30,text:source.slice(16,30)},{start:31,end:source.length,text:source.slice(31)}];
+  combineClonePhrases(phrases,0,source);
+  assert.equal(phrases.length,2);assert.deepEqual(phrases[0],{start:0,end:30,text:source.slice(0,30)});
+  assert.equal(phrases[1].end,source.length);
+});
 
 const drain=segmenter=>{const out=[];for(let phrase=segmenter.next();phrase;phrase=segmenter.next())out.push(phrase);return out;};
+
+test('native clone keeps a short greeting with the rest of the streamed reply',()=>{
+  const segmenter = new AnswerSegmenter({nativeClone: true});
+  const chunks = ['Hello there. ', 'It is a pleasure to meet you. ', 'How are you doing today? ', 'Is there anything I can help you with?'];
+  for(const chunk of chunks){
+    segmenter.append(chunk);
+    assert.deepEqual(drain(segmenter),[]);
+  }
+  segmenter.finish();
+  assert.deepEqual(drain(segmenter),[{text:chunks.join(''),start:0,end:chunks.join('').length}]);
+});
+
+test('native clone still starts speaking a long reply before the text stream finishes',()=>{
+  const segmenter = new AnswerSegmenter({nativeClone: true});
+  const opening = 'The morning train leaves from the main platform. The station opens early, so you can arrive with time to spare. Bring a warm coat if you plan to wait outside.';
+  segmenter.append(opening+' The next train');
+  assert.deepEqual(drain(segmenter).map(phrase=>phrase.text),[opening]);
+  assert.equal(segmenter.drained,false);
+});
 
 test('speaks the opening clause as soon as its punctuation lands',()=>{
   const segmenter=new AnswerSegmenter();
