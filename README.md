@@ -508,3 +508,7 @@ Kural TTS builds on [KittenML/KittenTTS](https://github.com/KittenML/KittenTTS) 
 See [LICENSE](LICENSE) and the browser [third-party notices](voice-lab/THIRD_PARTY.md). Model and voice assets are downloaded separately; their terms are documented by the [KittenTTS Nano model repository](https://huggingface.co/KittenML/kitten-tts-nano-0.8). Bundled component notices, including eSpeak NG, are retained under [voice-lab/public/licenses](voice-lab/public/licenses).
 
 Further reading: [complete browser pipeline](voice-lab/docs/VOICE_PIPELINE.md), [ONNX Runtime Web performance guidance](https://onnxruntime.ai/docs/tutorials/web/performance-diagnosis.html), and [Web Worker documentation](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers).
+
+## Qwen browser clones: Madhan and Kavi
+
+The app now supports reference-based Madhan and Kavi voices using the same 1.068 GB Qwen3-TTS 0.6B Base Q7 model. Speech runs in the browser through WebAssembly; OpenRouter still generates chat replies. The model and private voice packages stay on Hugging Face, outside Git. See [browser voice setup, deployment credentials, privacy, and validation](voice-lab/README.md#madhan-and-kavi-browser-voices-qwen). These Qwen voices are separate from the historical F5 Madhan-6 benchmarks above.

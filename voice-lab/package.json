@@ -6,9 +6,9 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "predev": "node scripts/copy-runtime.mjs && node scripts/build-engine.mjs",
+    "predev": "node scripts/copy-runtime.mjs && node scripts/stage-qwen.mjs && node scripts/build-engine.mjs",
     "dev": "vinext dev",
-    "prebuild": "node scripts/copy-runtime.mjs && node scripts/build-engine.mjs",
+    "prebuild": "node scripts/copy-runtime.mjs && node scripts/stage-qwen.mjs && node scripts/build-engine.mjs",
     "build": "vinext build",
     "build:vercel": "npm run prebuild && next build --webpack",
     "start": "vinext start",
@@ -19,6 +19,7 @@
     "pretest": "node scripts/build-native.mjs",
     "native": "node scripts/start-native.mjs",
     "madhan:preview": "node scripts/stage-madhan.mjs",
+    "qwen:setup": "node scripts/stage-qwen.mjs",
     "test:browser": "playwright test"
   },
   "dependencies": {

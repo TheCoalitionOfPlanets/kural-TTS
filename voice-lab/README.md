@@ -49,6 +49,10 @@ GROQ_API_KEY=your-groq-api-key
 
 Choose **Madhan** in the header voice menu to use the trained Madhan-6 F5 voice. It runs in the browser and downloads about **740 MB from Hugging Face** when selected; the weights are kept outside Vercel. Hardware WebGPU with float16 support is required. It is experimental and can be slow: one Intel laptop generated a 2.14-second sample in 31.3 seconds. Original weights and recording remain private; converted voice assets are public. See [Madhan setup, validation, and model terms](docs/MADHAN.md).
 
+A configured local Qwen profile takes priority. Set `KURAL_QWEN_BROWSER_REFERENCE` to the private profile prepared by sibling `kural-4000/tools/stage_browser_clone.py` and run Kural on loopback. In this mode, Madhan loads the Qwen 0.6B Q7 bundle into a WebAssembly worker and generates speech in the browser. The first load reads about 1.07 GB of model assets. OpenRouter still provides the chat text.
+
+Set `KURAL_QWEN_BROWSER_REFERENCE_2` to a second private profile to add **Kavi** to the local menu. The two voices share the same cached model weights.
+
 ## Jack voice
 
 Click the voice name (**Hugo**) in the header and choose **Jack**. Jack is the fine-tuned KittenTTS 2 nano voice trained in the sibling `jack-tts` project, and like Hugo it runs entirely in your browser: no server or API call is involved. The first switch downloads about 43 MB from `public/jack/`; later visits reuse the browser cache.
@@ -150,3 +154,50 @@ The earlier [native CPU feasibility study](../benchmark-results/native-cpu-feasi
 `predev` and `prebuild` stage the ONNX runtime and bundle the worker. After changing worker code with the dev server running, execute `node scripts/build-engine.mjs` and reload the page.
 
 The pinned KittenTTS Nano 0.8 model uses revision `7a1db645b1f3ab9420761d87428e042b9cec3f26`. Kural TTS is the platform name; the underlying model remains KittenTTS. In browser mode, text and generated audio stay on your device and model files download from Hugging Face. In server mode, text and audio travel through the frontend proxy and configured native service. See [THIRD_PARTY.md](THIRD_PARTY.md) for component notices.
+
+## Madhan and Kavi browser voices (Qwen)
+
+**Madhan** and **Kavi** use the same Qwen3-TTS 12Hz 0.6B Base Q7 model with separate reference recordings and exact transcripts. Neither selected voice uses fine-tuned weights. The earlier Madhan-6 F5 model remains the unconfigured fallback; Hugo, Jack, and Female Student retain their existing engines.
+
+The 1.068 GB model stays outside Git and the Vercel deployment bundle. Hosted browsers download the pinned public Fusor bundle and cache its parts in browser storage. Speech synthesis runs on the visitor's CPU through WebAssembly; chat prompts still go to OpenRouter. The first model download on the deployed site depends on internet speed. Earlier 5.06-second loads used laptop-local files and do not represent an uncached internet download.
+
+`npm run dev` and both build commands stage only the pinned 16 MB browser runtime automatically. Every runtime asset is verified against `scripts/qwen-runtime.json`; the model runtime verifies weight-part sizes and BLAKE3 hashes. To stage model weights locally as well, run:
+
+```sh
+npm run qwen:setup -- --local
+```
+
+### Hosted configuration
+
+In the Vercel project for `kural-tts.vercel.app`, set **HF_TOKEN** with read access to the private packages below, for Production and Preview. Keep the existing **OPENROUTER_API_KEY**. `vercel.json` enables `KURAL_QWEN_BROWSER_HOSTED=1`; the deployment must be rebuilt/deployed after adding its environment variables. Opening this PR does not deploy production, and this repository retains its existing manual production-release setting.
+
+| Voice | Private package | Pinned revision |
+| --- | --- | --- |
+| Madhan | [Dijo-404/madhan-tts](https://huggingface.co/Dijo-404/madhan-tts) | `8bf909898e71b83ba169eaa3f093762c85d38ad9` |
+| Kavi | [Dijo-404/kavi-tts](https://huggingface.co/Dijo-404/kavi-tts) | `a97470c29a9e45206cd9331bb09b0f7fc304b840` |
+
+Both packages contain the identical Q7 bundle and their own `reference.json`. The browser reuses one public model cache rather than downloading a separate model for each voice. The server reads the selected private profile using its HF credential, checks its exact size and SHA-256, and serves it without caching. Credentials never reach the browser. Missing credentials and corrupt or unavailable profiles fail explicitly.
+
+**Browser inference requires sending the reference recording and transcript to the visitor's browser. Visitors can inspect or save that data, even though the HF repositories remain private.** Original reference files are not committed to Git or staged under `public/`.
+
+For local hosted-mode testing, copy `.env.example` to `.env.local`, set `HF_TOKEN` and the existing chat key, and run the app. Alternatively, retain the existing loopback-only `KURAL_QWEN_BROWSER_REFERENCE` and `KURAL_QWEN_BROWSER_REFERENCE_2` file settings with locally staged weights; these private local paths are never served on public hosts. Remove hosted configuration to return to the previous optional native/F5 routes.
+
+Both Qwen voices enforce natural pace. Streaming uses a 2.56-second initial audio reserve and groups short replies to avoid a gap after a short greeting. That reserve is based on the tested laptop, not a guarantee for all visitors. Browser likeness, pace, and physical playback still require listening review.
+
+Validation: `npm run check`, `npm run build:vercel`, and `npm run build`. With a running hosted-mode app and access to the profiles, run the real-model browser check (mocked chat, no synthesis API calls):
+
+```sh
+TEST_QWEN=1 TEST_BASE_URL=http://127.0.0.1:3006 npx playwright test tests/browser/qwen.spec.ts
+```
+
+## Personal English voice from Kural 4000
+
+The accepted local voice uses a native Qwen 0.6B Base model, INT8 Talker/Code Predictor, the original FP32 decoder, and the full reference profile. Start the private CPU service using the sibling `kural-4000/native/serve_cpu.sh` launcher, then configure `voice-lab/.env.local`:
+
+```dotenv
+KURAL_CLONE_URL=http://127.0.0.1:8767/
+```
+
+Restart Kural and select **Madhan**. Speech streams progressively at the approved natural pace. Existing chat credentials and other voices are preserved. A configured service outage is reported explicitly rather than silently changing the voice. Remove the clone URL to return to the existing Madhan configuration.
+
+The CPU service binds loopback only. Remote services require HTTPS and a bearer token via `KURAL_CLONE_TOKEN`; an SSH tunnel can use a local URL. Build pins, private profile handling, measured latency, and limitations are documented in `../kural-4000/docs/native-kural-integration.md` relative to the repository root. Speaker cosine does not establish a 95% identity score.

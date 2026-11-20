@@ -3,7 +3,19 @@
  * and starts speaking after a short lead-in so the first audio is not held back. */
 export type StreamedPhrase={text:string;start:number;end:number};
 
+/** Combine available clone phrases to avoid another reference prefill at every short pause. */
+export function combineClonePhrases(phrases:StreamedPhrase[],cursor:number,source:string){
+  const first=phrases[cursor];if(!first)return;
+  let count=1,end=first.end;
+  while(cursor+count<phrases.length&&phrases[cursor+count].end-first.start<=320){
+    end=phrases[cursor+count].end;count++;
+  }
+  if(count>1)phrases.splice(cursor,count,{start:first.start,end,text:source.slice(first.start,end)});
+}
+
 const FIRST_MIN=3,PHRASE_MIN=55,CLAUSE_AT=130,HARD_MAX=200,FIRST_FORCE=70;
+// A standalone greeting is shorter than the clone's startup reserve. Keep it with the next sentence.
+const NATIVE_CLONE_MIN=120;
 const SENTENCE=/[.!?…]+["')\]]*(?=\s)/g;
 const CLAUSE=/[,;:—](?=\s)/g;
 const SPOKEN=/[\p{L}\p{N}]/u;
@@ -26,6 +38,8 @@ export class AnswerSegmenter{
   private consumed=0;
   private finished=false;
   private started=false;
+  private readonly nativeClone:boolean;
+  constructor({nativeClone=false}={}){this.nativeClone=nativeClone;}
   /** Every character has been handed out as a phrase. */
   get drained(){return this.finished&&this.consumed>=this.text.length;}
   append(chunk:string){this.text+=chunk;}
@@ -36,13 +50,13 @@ export class AnswerSegmenter{
       const start=this.consumed,rest=this.text.slice(start);
       const lead=rest.length-rest.trimStart().length,body=rest.slice(lead);
       if(!body){if(this.finished)this.consumed=this.text.length;return null;}
-      const min=this.started?PHRASE_MIN:FIRST_MIN;
+      const min=this.nativeClone?NATIVE_CLONE_MIN:this.started?PHRASE_MIN:FIRST_MIN;
       let cut=-1;
       if(this.finished&&body.length<=HARD_MAX)cut=body.length;
       if(cut<0)cut=boundary(SENTENCE,body,min,HARD_MAX);
       if(cut<0&&(!this.started||body.length>=CLAUSE_AT))cut=boundary(CLAUSE,body,min,HARD_MAX);
       if(cut<0){
-        const force=this.started?HARD_MAX:FIRST_FORCE;
+        const force=this.nativeClone||this.started?HARD_MAX:FIRST_FORCE;
         if(body.length>force){const space=body.lastIndexOf(' ',force);cut=space>=min?space:force;}
       }
       if(cut<0)return null;
