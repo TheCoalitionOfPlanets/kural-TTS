@@ -15,9 +15,10 @@ function configure(t,value='http://127.0.0.1:7864/'){
   t.after(()=>{if(previous===undefined)delete process.env.KURAL_CLONE_URL;else process.env.KURAL_CLONE_URL=previous;});
 }
 const headers={'X-Sample-Format':'f32le','X-Sample-Rate':'24000','X-Channels':'1'};
-function hosted(t){
-  for(const [name,value] of Object.entries({KURAL_QWEN_BROWSER_HOSTED:'1',HF_TOKEN:'test-private-hf-token'})){
-    const previous=process.env[name];process.env[name]=value;
+function hosted(t,settings={}){
+  for(const [name,value] of Object.entries({KURAL_QWEN_BROWSER_HOSTED:'1',HF_TOKEN:'test-private-hf-token',...settings})){
+    const previous=process.env[name];
+    if(value===null)delete process.env[name];else process.env[name]=value;
     t.after(()=>{if(previous===undefined)delete process.env[name];else process.env[name]=previous;});
   }
 }
@@ -31,6 +32,36 @@ test('hosted Madhan and Kavi use browser inference without exposing the HF crede
   delete process.env.HF_TOKEN;
   const missing=await GET(new Request('https://kural-tts.vercel.app/api/clone'));
   assert.equal(missing.status,503);assert.equal((await missing.json()).browserClone,undefined);
+});
+test('hosted voices use private file or HTTPS sources with no HF token',async t=>{
+  const folder=await mkdtemp(join(tmpdir(),'kural-hosted-profile-'));
+  t.after(()=>rm(folder,{recursive:true}));
+  const file=join(folder,'madhan.json');
+  await writeFile(file,Buffer.alloc(QWEN_VOICES.madhan.bytes));
+  const signedUrl='https://profiles.example/kavi.json?signature=private-signature';
+  hosted(t,{HF_TOKEN:null,KURAL_QWEN_MADHAN_PROFILE:file,KURAL_QWEN_KAVI_PROFILE:signedUrl});
+  const upstream=t.mock.method(globalThis,'fetch',async()=>new Response('corrupted'));
+  const endpoint='https://kural-tts.vercel.app/api/clone';
+  for(const query of ['', '?voice=voice-2']){
+    assert.deepEqual(await(await GET(new Request(endpoint+query))).json(),
+      {mode:'browser',browserClone:true,modelBaseUrl:QWEN_MODEL_URL});
+  }
+  assert.equal((await GET(new Request(endpoint+'?reference=1'))).status,503);
+  assert.equal(upstream.mock.callCount(),0);
+  const httpResponse=await GET(new Request(endpoint+'?voice=voice-2&reference=1'));
+  assert.equal(httpResponse.status,503);
+  assert.doesNotMatch(await httpResponse.text(),/private-signature/);
+  assert.equal(upstream.mock.callCount(),1);
+  const [url,options]=upstream.mock.calls[0].arguments;
+  assert.equal(url,signedUrl);
+  assert.equal(options.headers,undefined);
+  assert.equal(options.redirect,'error');
+  assert.equal((await GET(new Request(endpoint+'?voice=voice-2&reference=1',{
+    headers:{'Sec-Fetch-Site':'cross-site'}
+  }))).status,404);
+  process.env.KURAL_QWEN_KAVI_PROFILE='http://profiles.example/kavi.json';
+  assert.equal((await GET(new Request(endpoint+'?voice=voice-2&reference=1'))).status,503);
+  assert.equal(upstream.mock.callCount(),1);
 });
 test('hosted profile requests pin each private repo, enforce integrity, and reject cross-site reads',async t=>{
   hosted(t);

@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {mockAnswer} from './helpers';
 
 test('hosted Madhan and Kavi synthesize in-browser with shared Q7 weights',async({page},testInfo)=>{
-  test.skip(process.env.TEST_QWEN!=='1','Requires hosted Qwen configuration and access to the pinned HF profiles.');
+  test.skip(process.env.TEST_QWEN!=='1','Requires hosted Qwen configuration and access to the pinned voice profiles.');
   page.setDefaultTimeout(30000);
   const speechPosts:string[]=[];
   page.on('request',request=>{if(request.method()==='POST'&&/\/api\/(?:clone|madhan|tts)$/.test(new URL(request.url()).pathname))speechPosts.push(request.url());});
