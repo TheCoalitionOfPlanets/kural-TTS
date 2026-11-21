@@ -169,25 +169,25 @@ npm run qwen:setup -- --local
 
 ### Hosted configuration
 
-Set `KURAL_QWEN_MADHAN_PROFILE` and `KURAL_QWEN_KAVI_PROFILE` to the two approved `reference.json` files. Each value can be an absolute path available to the server or a signed HTTPS URL from a private store. On Vercel, use signed URLs unless the files are available to the server runtime. Store the values in the server environment and keep the existing `OPENROUTER_API_KEY`. `vercel.json` enables `KURAL_QWEN_BROWSER_HOSTED=1`. Redeploy after saving the environment settings.
+`vercel.json` enables Madhan and Kavi with `KURAL_QWEN_BROWSER_HOSTED=1`. The server fetches their pinned public `reference.json` files anonymously. Deploy this revision to enable both voices. `OPENROUTER_API_KEY` remains the credential for chat.
 
-| Voice | Private package | Pinned revision |
+| Voice | Hugging Face package | Pinned revision |
 | --- | --- | --- |
 | Madhan | [Dijo-404/madhan-tts](https://huggingface.co/Dijo-404/madhan-tts) | `8bf909898e71b83ba169eaa3f093762c85d38ad9` |
 | Kavi | [Dijo-404/kavi-tts](https://huggingface.co/Dijo-404/kavi-tts) | `a97470c29a9e45206cd9331bb09b0f7fc304b840` |
 
-The app downloads the [shared public Fusor Q7 weights](https://huggingface.co/fusorlabs/qwen3-tts-12hz-0.6b-base-web) once per browser cache. The server checks each configured profile's exact byte length and SHA-256 before serving it as same-origin JSON without caching. File paths, signed URLs, and credentials stay server-side. Existing deployments can still use `HF_TOKEN` as a fallback for any voice without a configured profile source.
+The app downloads the [shared public Fusor Q7 weights](https://huggingface.co/fusorlabs/qwen3-tts-12hz-0.6b-base-web) once per browser cache. The server checks each profile's exact byte length and SHA-256 before serving it as same-origin JSON without caching.
 
-**Browser inference requires sending the reference recording and transcript to the visitor's browser. Visitors can inspect or save that data, even though the HF repositories remain private.** Original reference files are not committed to Git or staged under `public/`.
+The public voice packages include the reference recordings and transcripts used by the browser. The license included with the Q7 weights applies to the model. See the individual model cards for reference usage terms.
 
-For local testing without an HF token, copy `.env.example` to `.env.local` and set both profile variables to your private local files. Use the Node-based Next.js server for filesystem profiles:
+For local testing, copy `.env.example` to `.env.local`. The public profiles work with the default hosted configuration. To override a profile, set `KURAL_QWEN_MADHAN_PROFILE` or `KURAL_QWEN_KAVI_PROFILE` to an absolute server file path or signed HTTPS URL. The server still checks the exact profile hash. For filesystem overrides, use the Node-based Next.js server:
 
 ```sh
 npm run predev
 npx next dev --webpack
 ```
 
-The private packages can be downloaded through the Hugging Face website while signed in. For custom enrollment on loopback with locally staged weights, use `KURAL_QWEN_BROWSER_REFERENCE` and `KURAL_QWEN_BROWSER_REFERENCE_2`.
+For custom enrollment on loopback with locally staged weights, use `KURAL_QWEN_BROWSER_REFERENCE` and `KURAL_QWEN_BROWSER_REFERENCE_2`.
 
 Both Qwen voices enforce natural pace. Streaming uses a 2.56-second initial audio reserve and groups short replies to avoid a gap after a short greeting. That reserve is based on the tested laptop, not a guarantee for all visitors. Browser likeness, pace, and physical playback still require listening review.
 

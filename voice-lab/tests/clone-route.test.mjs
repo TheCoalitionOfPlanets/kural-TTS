@@ -16,22 +16,19 @@ function configure(t,value='http://127.0.0.1:7864/'){
 }
 const headers={'X-Sample-Format':'f32le','X-Sample-Rate':'24000','X-Channels':'1'};
 function hosted(t,settings={}){
-  for(const [name,value] of Object.entries({KURAL_QWEN_BROWSER_HOSTED:'1',HF_TOKEN:'test-private-hf-token',...settings})){
+  for(const [name,value] of Object.entries({KURAL_QWEN_BROWSER_HOSTED:'1',...settings})){
     const previous=process.env[name];
     if(value===null)delete process.env[name];else process.env[name]=value;
     t.after(()=>{if(previous===undefined)delete process.env[name];else process.env[name]=previous;});
   }
 }
-test('hosted Madhan and Kavi use browser inference without exposing the HF credential',async t=>{
-  hosted(t);
+test('hosted Madhan and Kavi are available without an HF credential',async t=>{
+  hosted(t,{HF_TOKEN:null});
   for(const query of ['', '?voice=voice-2']){
     const response=await GET(new Request('https://kural-tts.vercel.app/api/clone'+query));
     assert.equal(response.status,200);
     assert.deepEqual(await response.json(),{mode:'browser',browserClone:true,modelBaseUrl:QWEN_MODEL_URL});
   }
-  delete process.env.HF_TOKEN;
-  const missing=await GET(new Request('https://kural-tts.vercel.app/api/clone'));
-  assert.equal(missing.status,503);assert.equal((await missing.json()).browserClone,undefined);
 });
 test('hosted voices use private file or HTTPS sources with no HF token',async t=>{
   const folder=await mkdtemp(join(tmpdir(),'kural-hosted-profile-'));
@@ -63,16 +60,16 @@ test('hosted voices use private file or HTTPS sources with no HF token',async t=
   assert.equal((await GET(new Request(endpoint+'?voice=voice-2&reference=1'))).status,503);
   assert.equal(upstream.mock.callCount(),1);
 });
-test('hosted profile requests pin each private repo, enforce integrity, and reject cross-site reads',async t=>{
-  hosted(t);
+test('hosted profiles use pinned public assets anonymously and enforce same-origin and integrity',async t=>{
+  hosted(t,{HF_TOKEN:'obsolete-test-token'});
   const upstream=t.mock.method(globalThis,'fetch',async()=>new Response('corrupted'));
   for(const [query,profile] of [['',QWEN_VOICES.madhan],['&voice=voice-2',QWEN_VOICES.kavi]]){
     const response=await GET(new Request('https://kural-tts.vercel.app/api/clone?reference=1'+query));
     assert.equal(response.status,503);
     const [url,options]=upstream.mock.calls.at(-1).arguments;
     assert.equal(url,`https://huggingface.co/${profile.repo}/resolve/${profile.revision}/reference.json`);
-    assert.equal(options.headers.Authorization,'Bearer test-private-hf-token');
-    assert.doesNotMatch(await response.text(),/test-private-hf-token/);
+    assert.equal(options.headers,undefined);
+    assert.doesNotMatch(await response.text(),/obsolete-test-token/);
   }
   const calls=upstream.mock.callCount();
   for(const headers of [{Origin:'https://other.example'},{'Sec-Fetch-Site':'cross-site'},{'Sec-Fetch-Site':'same-site'}]){

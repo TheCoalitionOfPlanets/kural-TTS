@@ -40,7 +40,6 @@ async function readHostedProfile(profile:typeof QWEN_VOICES.madhan,source:string
       options.redirect='error';
     }else{
       url=`https://huggingface.co/${profile.repo}/resolve/${profile.revision}/reference.json`;
-      options.headers={Authorization:'Bearer '+process.env.HF_TOKEN};
     }
     const response=await fetch(url,options);
     if(!response.ok){await response.body?.cancel();throw new Error('Unavailable profile');}
@@ -64,7 +63,7 @@ export async function GET(request:Request){
   const localReference=reference&&/^127\.0\.0\.1(?::\d+)?$|^localhost(?::\d+)?$|^\[::1\](?::\d+)?$/.test(host)?reference:undefined;
   const hosted=process.env.KURAL_QWEN_BROWSER_HOSTED==='1';
   const sameOrigin=!['cross-site','same-site'].includes(request.headers.get('sec-fetch-site')??'')&&(!origin||origin===url.protocol+'//'+host);
-  const browserClone=(localReference||(hosted&&(source||process.env.HF_TOKEN)))&&sameOrigin;
+  const browserClone=(localReference||hosted)&&sameOrigin;
   if(url.searchParams.has('reference')){
     if(!browserClone)return json({error:'The browser voice profile is unavailable.'},404);
     try{
