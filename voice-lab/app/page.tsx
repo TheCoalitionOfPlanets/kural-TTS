@@ -15,6 +15,9 @@ const SUGGESTIONS=[
   {title:'Find inspiration',prompt:'Tell me a two-sentence bedtime story.'},
   {title:'Make a little plan',prompt:'What should I cook with rice and eggs?'},
 ];
+/** Speed range every engine accepts; the control moves in 0.01× steps. */
+const MIN_SPEED=0.5,MAX_SPEED=2;
+const roundSpeed=(value:number)=>Math.min(MAX_SPEED,Math.max(MIN_SPEED,Math.round(value*100)/100));
 type Message={id:string;role:'user'|'assistant';text:string;voice?:string;audio?:{url:string;rate:number}};
 type Reveal={id:string;start:number;end:number};
 /** One answer being written by the model and spoken phrase by phrase at the same time. */
@@ -46,6 +49,7 @@ export default function Home(){
   const [messages,setMessages]=useState<Message[]>([]);
   const [draft,setDraft]=useState('');
   const [speed,setSpeed]=useState(1.2);
+  const [speedText,setSpeedText]=useState<string|null>(null);
   const [sampleRate,setSampleRate]=useState(48000);
   const dark=useSyncExternalStore(subscribeTheme,readTheme,()=>false);
   const [ready,setReady]=useState(false);
@@ -382,7 +386,10 @@ export default function Home(){
           {settingsOpen&&<div className="settings-panel" id="speech-settings" role="dialog" aria-labelledby="speech-settings-title" tabIndex={-1}>
             <div className="settings-heading"><strong id="speech-settings-title">Voice & playback</strong><span>Make yourself comfortable.</span></div>
             <div className="control-group fixed-voice"><span><Volume2 size={16} aria-hidden="true"/>Your voice</span><strong>{voice}</strong></div>
-            <div className="control-group speed-control"><label htmlFor="speed">Speed</label><input id="speed" type="range" min="0.5" max="2" step="0.1" value={speed} disabled={busy} onChange={event=>setSpeed(Number(event.target.value))} aria-valuetext={speed+' times normal speed'}/><output htmlFor="speed">{speed.toFixed(1)}×</output></div>
+            <div className="control-group speed-control"><label htmlFor="speed">Speed</label><input id="speed" type="range" min={MIN_SPEED} max={MAX_SPEED} step="0.01" value={speed} disabled={busy} onChange={event=>{setSpeedText(null);setSpeed(roundSpeed(Number(event.target.value)));}} aria-valuetext={speed.toFixed(2)+' times normal speed'}/><span className="speed-value"><input type="number" min={MIN_SPEED} max={MAX_SPEED} step="0.01" inputMode="decimal" aria-label="Exact speed" title="Type an exact speed" value={speedText??speed.toFixed(2)} disabled={busy}
+              onChange={event=>{const text=event.target.value,value=Number(text);setSpeedText(text);if(text.trim()&&Number.isFinite(value)&&value>=MIN_SPEED&&value<=MAX_SPEED)setSpeed(roundSpeed(value));}}
+              onBlur={()=>{const value=Number(speedText);if(speedText?.trim()&&Number.isFinite(value))setSpeed(roundSpeed(value));setSpeedText(null);}}
+              onKeyDown={event=>{if(event.key==='Enter')event.currentTarget.blur();}}/>×</span></div>
             <div className="control-group"><label htmlFor="sample-rate">Sample rate</label><select id="sample-rate" value={sampleRate} disabled={busy} onChange={event=>setSampleRate(Number(event.target.value))}><option value={24000}>24 kHz (Native)</option><option value={44100}>44.1 kHz</option><option value={48000}>48 kHz</option></select></div>
             <div className="settings-extra">
               {!serverMode&&voice==='Hugo'&&<label className="gpu-toggle"><input type="checkbox" role="switch" checked={gpuAcceleration} disabled={busy} onChange={event=>{setGpuAcceleration(event.target.checked);setAccelerationStatus('');retry();}}/> GPU acceleration{gpuAcceleration&&ready&&accelerationStatus&&<span role="status">{accelerationStatus}</span>}</label>}
@@ -440,7 +447,7 @@ export default function Home(){
         </button>
       </div>
       <div className="composer-meta">
-        <span className="voice-summary">{voice}<span aria-hidden="true"> · </span>{speed.toFixed(1)}×<span aria-hidden="true"> · </span>{sampleRate/1000} kHz</span>
+        <span className="voice-summary">{voice}<span aria-hidden="true"> · </span>{speed.toFixed(2)}×<span aria-hidden="true"> · </span>{sampleRate/1000} kHz</span>
         <span className={ready&&!busy?'composer-hint':'playback-status'} role="status" data-testid="engine-status">{status}</span>
       </div>
     </div></footer>

@@ -105,7 +105,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .settings-extra .gpu-toggle span { flex-basis: 100%; padding-left: 23px; font-size: 11px; }
 .settings-panel .control-group { justify-content: space-between; }
 .settings-panel .control-group select { width: 140px; }
-.settings-panel .speed-control input { flex: 1; width: auto; min-width: 0; }
+.settings-panel .speed-control input[type=range] { flex: 1; width: auto; min-width: 0; }
 .theme-button {
   width: 40px; height: 40px; flex: none; border: 1px solid transparent; border-radius: 12px;
   background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center;
@@ -120,26 +120,34 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 .control-group select:disabled { opacity: .6; }
 .speed-control { gap: 10px; }
-.speed-control input {
+.speed-control input[type=range] {
   appearance: none; -webkit-appearance: none; width: 96px; height: 5px;
   border-radius: 12px; background: var(--track); cursor: pointer;
 }
-.speed-control input::-webkit-slider-thumb {
+.speed-control input[type=range]::-webkit-slider-thumb {
   appearance: none; -webkit-appearance: none; width: 15px; height: 15px;
   background: var(--accent); border: 2px solid var(--surface); border-radius: 50%;
   box-shadow: 0 0 0 1px var(--accent); transition: box-shadow .2s;
 }
-.speed-control input::-moz-range-thumb {
+.speed-control input[type=range]::-moz-range-thumb {
   width: 12px; height: 12px; background: var(--accent); border: 2px solid var(--surface);
   border-radius: 50%; box-shadow: 0 0 0 1px var(--accent);
 }
-.speed-control input:hover::-webkit-slider-thumb { box-shadow: 0 0 0 5px var(--accent-soft); }
-.speed-control input:disabled { opacity: .6; cursor: not-allowed; }
-.speed-control output {
-  min-width: 37px; height: 27px; padding: 0 5px; border-radius: 5px; background: var(--field);
-  display: flex; align-items: center; justify-content: center;
-  color: var(--ink); font-variant-numeric: tabular-nums; font-size: 11px;
+.speed-control input[type=range]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 5px var(--accent-soft); }
+.speed-control input[type=range]:disabled { opacity: .6; cursor: not-allowed; }
+.speed-value {
+  height: 27px; padding: 0 6px 0 2px; border: 1px solid transparent; border-radius: 5px; background: var(--field);
+  display: flex; align-items: center; color: var(--ink); font-size: 11px; transition: border-color .2s;
 }
+.speed-value:hover, .speed-value:focus-within { border-color: var(--line); }
+.speed-value:focus-within { box-shadow: 0 0 0 3px var(--accent-soft); }
+.speed-value input {
+  width: 36px; height: 100%; border: 0; padding: 0; background: transparent; color: inherit;
+  font: inherit; font-variant-numeric: tabular-nums; text-align: right; outline: none;
+  appearance: textfield; -moz-appearance: textfield;
+}
+.speed-value input::-webkit-inner-spin-button, .speed-value input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.speed-value input:disabled { opacity: .6; cursor: not-allowed; }
 
 /* Conversation -------------------------------------------------------------------- */
 .chat-main { position: relative; flex: 1; min-height: 0; display: flex; justify-content: center; }
@@ -265,7 +273,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   color-scheme: dark;
 }
 .dark .settings-button[aria-expanded='true'] { color: var(--accent); border-color: var(--accent); }
-.dark .control-group label, .dark .speed-control output { color: var(--muted); }
+.dark .control-group label, .dark .speed-value { color: var(--muted); }
 .dark .chat-suggestions button { color: var(--ink); }
 .dark .error-message { color: #eeb39b; }
 
@@ -291,7 +299,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .voice-menu { margin-right: 0; }
   .control-group label { font-size: 11px; }
   .control-group select { height: 36px; font-size: 12px; }
-  .speed-control input { width: 74px; }
+  .speed-control input[type=range] { width: 74px; }
   .chat-log { padding: 22px 20px 42px; }
   .chat-row { margin-bottom: 26px; }
   .chat-bubble { border-radius: 22px; }
@@ -313,7 +321,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 @media(max-width:360px) {
   .header-inner { padding: 0 13px; }
   .composer-inner { width: calc(100% - 26px); }
-  .speed-control input { width: 60px; }
+  .speed-control input[type=range] { width: 60px; }
   .voice-badge { padding: 0 6px; }
 }
 @media(max-height:520px) {
