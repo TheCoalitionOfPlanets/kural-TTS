@@ -16,16 +16,27 @@ async function download(asset){
   const destination=asset.dest??new URL(asset.path,root);
   const valid=bytes=>bytes.length===asset.bytes&&createHash(asset.sha256?'sha256':'sha1').update(asset.sha256?'':`blob ${asset.bytes}\0`).update(bytes).digest('hex')===(asset.sha256??asset.blobId);
   try{if(valid(await readFile(destination)))return;}catch(error){if(error.code!=='ENOENT')throw error;}
-  const response=await fetch(asset.url,{signal:AbortSignal.timeout(120000)});
-  if(!response.ok)throw new Error(`Qwen asset download failed: ${asset.path} (${response.status})`);
-  const chunks=[];let size=0;
-  for await(const chunk of response.body??[]){
-    size+=chunk.length;
-    if(size>asset.bytes)throw new Error('Oversized Qwen asset: '+asset.path);
-    chunks.push(chunk);
+  // Large downloads over unreliable networks drop connections; retry each file before giving up.
+  let bytes;
+  for(let attempt=1;;attempt++){
+    try{
+      const response=await fetch(asset.url,{signal:AbortSignal.timeout(600000)});
+      if(!response.ok)throw new Error(`Qwen asset download failed: ${asset.path} (${response.status})`);
+      const chunks=[];let size=0;
+      for await(const chunk of response.body??[]){
+        size+=chunk.length;
+        if(size>asset.bytes)throw new Error('Oversized Qwen asset: '+asset.path);
+        chunks.push(chunk);
+      }
+      bytes=Buffer.concat(chunks,size);
+      if(!valid(bytes))throw new Error('Qwen asset integrity check failed: '+asset.path);
+      break;
+    }catch(error){
+      if(attempt>=6)throw error;
+      console.warn(`Retrying ${asset.path} (attempt ${attempt + 1} of 6): ${error.cause?.code??error.message}`);
+      await new Promise(resolve=>setTimeout(resolve,2000*attempt));
+    }
   }
-  const bytes=Buffer.concat(chunks,size);
-  if(!valid(bytes))throw new Error('Qwen asset integrity check failed: '+asset.path);
   await mkdir(dirname(fileURLToPath(destination)),{recursive:true});
   const temporary=new URL(destination.href+'.'+process.pid+'.tmp');
   try{await writeFile(temporary,bytes,{flag:'wx'});await rename(temporary,destination);}
