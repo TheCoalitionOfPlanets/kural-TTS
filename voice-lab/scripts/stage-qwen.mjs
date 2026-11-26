@@ -12,31 +12,35 @@ const root=new URL('../public/qwen-browser/',import.meta.url);
 const assets=JSON.parse(await readFile(new URL('./qwen-runtime.json',import.meta.url),'utf8'));
 const voicesDir=new URL('../work/voices/',import.meta.url);
 
+// Large downloads over unreliable networks drop connections; retry each request before giving up.
+async function retry(label,task){
+  for(let attempt=1;;attempt++){
+    try{return await task();}
+    catch(error){
+      if(attempt>=6)throw error;
+      console.warn(`Retrying ${label} (attempt ${attempt + 1} of 6): ${error.cause?.code??error.message}`);
+      await new Promise(resolve=>setTimeout(resolve,2000*attempt));
+    }
+  }
+}
+
 async function download(asset){
   const destination=asset.dest??new URL(asset.path,root);
   const valid=bytes=>bytes.length===asset.bytes&&createHash(asset.sha256?'sha256':'sha1').update(asset.sha256?'':`blob ${asset.bytes}\0`).update(bytes).digest('hex')===(asset.sha256??asset.blobId);
   try{if(valid(await readFile(destination)))return;}catch(error){if(error.code!=='ENOENT')throw error;}
-  // Large downloads over unreliable networks drop connections; retry each file before giving up.
-  let bytes;
-  for(let attempt=1;;attempt++){
-    try{
-      const response=await fetch(asset.url,{signal:AbortSignal.timeout(600000)});
-      if(!response.ok)throw new Error(`Qwen asset download failed: ${asset.path} (${response.status})`);
-      const chunks=[];let size=0;
-      for await(const chunk of response.body??[]){
-        size+=chunk.length;
-        if(size>asset.bytes)throw new Error('Oversized Qwen asset: '+asset.path);
-        chunks.push(chunk);
-      }
-      bytes=Buffer.concat(chunks,size);
-      if(!valid(bytes))throw new Error('Qwen asset integrity check failed: '+asset.path);
-      break;
-    }catch(error){
-      if(attempt>=6)throw error;
-      console.warn(`Retrying ${asset.path} (attempt ${attempt + 1} of 6): ${error.cause?.code??error.message}`);
-      await new Promise(resolve=>setTimeout(resolve,2000*attempt));
+  const bytes=await retry(asset.path,async()=>{
+    const response=await fetch(asset.url,{signal:AbortSignal.timeout(600000)});
+    if(!response.ok)throw new Error(`Qwen asset download failed: ${asset.path} (${response.status})`);
+    const chunks=[];let size=0;
+    for await(const chunk of response.body??[]){
+      size+=chunk.length;
+      if(size>asset.bytes)throw new Error('Oversized Qwen asset: '+asset.path);
+      chunks.push(chunk);
     }
-  }
+    const data=Buffer.concat(chunks,size);
+    if(!valid(data))throw new Error('Qwen asset integrity check failed: '+asset.path);
+    return data;
+  });
   await mkdir(dirname(fileURLToPath(destination)),{recursive:true});
   const temporary=new URL(destination.href+'.'+process.pid+'.tmp');
   try{await writeFile(temporary,bytes,{flag:'wx'});await rename(temporary,destination);}
@@ -47,9 +51,11 @@ if(values.local)for(const [key,voice] of Object.entries(QWEN_VOICES)){
   const {profile}=voice;
   assets.push({path:`${key}.json`,dest:new URL(`${key}.json`,voicesDir),url:`https://huggingface.co/${profile.repo}/resolve/${profile.revision}/reference.json`,bytes:profile.bytes,sha256:profile.sha256});
   const {repo,revision}=voice.model;
-  const response=await fetch(`https://huggingface.co/api/models/${repo}/revision/${revision}?blobs=true`,{signal:AbortSignal.timeout(20000)});
-  if(!response.ok)throw new Error('Could not read the pinned Qwen model metadata.');
-  const metadata=await response.json();
+  const metadata=await retry(`${repo} metadata`,async()=>{
+    const response=await fetch(`https://huggingface.co/api/models/${repo}/revision/${revision}?blobs=true`,{signal:AbortSignal.timeout(30000)});
+    if(!response.ok)throw new Error('Could not read the pinned Qwen model metadata.');
+    return response.json();
+  });
   if(metadata.sha!==revision)throw new Error('Unexpected Qwen model revision.');
   for(const file of metadata.siblings){
     if(!file.rfilename.startsWith('q7/'))continue;
