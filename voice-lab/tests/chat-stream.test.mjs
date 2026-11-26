@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {AnswerSegmenter,combineClonePhrases,streamAnswer} from '../lib/chat-stream.ts';
+import {AnswerSegmenter,cloneReserveSeconds,combineClonePhrases,streamAnswer} from '../lib/chat-stream.ts';
 
 test('clone batches preserve source text and offsets within the native request limit',()=>{
   const source='First sentence.\nNext sentence. '+ 'Last '.repeat(75);
@@ -132,4 +132,16 @@ test('answer client requires completion and reads a final frame without a newlin
   await assert.rejects(collect(),/stopped early/);
   mocked.mock.mockImplementation(async()=>new Response('{"delta":"Hello"}\n{"error":"Upstream failed"}\n'));
   await assert.rejects(collect(),/Upstream failed/);
+});
+
+test('clone reserve keeps the base on fast engines and covers the rest of the phrase on slow ones',()=>{
+  const phrase={characters:140,audioSeconds:2,elapsedSeconds:1,secondsPerCharacter:.07};
+  assert.equal(cloneReserveSeconds(phrase,2.56),2.56);
+  assert.equal(cloneReserveSeconds({...phrase,audioSeconds:9.8},2.56),2.56);
+  // Half real time: 7.8 s left to speak takes 15.6 s to generate, so 7.8 s must already be buffered (plus margin).
+  const slow=cloneReserveSeconds({...phrase,elapsedSeconds:4},2.56);
+  assert.ok(Math.abs(slow-(7.8*1*1.2+.3))<1e-9,String(slow));
+  // Simulate playback from that reserve: audio never runs out before the phrase is generated.
+  const speed=.5,remaining=7.8;let played=0,generated=0;
+  for(let t=0;t<=remaining/speed;t+=.01){generated=Math.min(remaining,speed*t);played=t;assert.ok(slow+generated>=Math.min(played,slow+remaining)-1e-9);}
 });

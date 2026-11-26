@@ -13,6 +13,19 @@ export function combineClonePhrases(phrases:StreamedPhrase[],cursor:number,sourc
   if(count>1)phrases.splice(cursor,count,{start:first.start,end,text:source.slice(first.start,end)});
 }
 
+/**
+ * Seconds of audio to hold before playback (re)starts mid-phrase, so a CPU slower than real time does not run dry.
+ * Speaking the rest of the phrase takes `remaining` seconds, and generating it takes `remaining/speed`. Starting with
+ * `buffered` seconds therefore covers the phrase only when buffered >= remaining*(1/speed-1). Speed is measured from
+ * the phrase request, so the reference prefill counts against it. Fast engines keep the fixed base reserve.
+ */
+export function cloneReserveSeconds(phrase:{characters:number;audioSeconds:number;elapsedSeconds:number;secondsPerCharacter:number},base:number){
+  const remaining=Math.max(0,phrase.characters*phrase.secondsPerCharacter-phrase.audioSeconds);
+  const speed=phrase.audioSeconds/Math.max(.001,phrase.elapsedSeconds);
+  if(speed>=1||remaining===0)return base;
+  return Math.max(base,remaining*(1/speed-1)*1.2+.3);
+}
+
 const FIRST_MIN=3,PHRASE_MIN=55,CLAUSE_AT=130,HARD_MAX=200,FIRST_FORCE=70;
 // A standalone greeting is shorter than the clone's startup reserve. Keep it with the next sentence.
 const NATIVE_CLONE_MIN=120;
