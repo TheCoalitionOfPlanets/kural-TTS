@@ -39,9 +39,7 @@ next-env.d.ts
 /work/
 /public/ort/
 /public/engine/
-/public/madhan-preview/
 /public/qwen-browser/
-/.madhan-preview.json
 /test-results/
 /playwright-report/
 *.tsbuildinfo

@@ -21,13 +21,12 @@ const scope = self as unknown as {postMessage(data: WorkerReply, transfer?: Tran
 const sampleRate = 24000, maxFrames = 384;
 let ready: ReturnType<typeof initialize> | undefined;
 
-async function initialize(profile: 'voice-2' | undefined, modelBaseUrl?: string) {
+async function initialize(modelBaseUrl?: string) {
   const start = performance.now();
   scope.postMessage({type: 'loading', progress: 1, message: 'Loading the Qwen browser voice…'});
   const root = new URL('/qwen-browser/', self.location.origin);
   const baseUrl = modelBaseUrl===QWEN_MODEL_URL?new URL(QWEN_MODEL_URL):new URL('model/', root), distUrl = new URL('dist/', root);
-  const referenceUrl = new URL('/api/clone?reference=1', root);
-  if(profile==='voice-2')referenceUrl.searchParams.set('voice',profile);
+  const referenceUrl = new URL('/api/clone?reference=1&voice=voice-2', root);
   const [loader, manifest, profileText] = await Promise.all([
     import(new URL('host/loader.js', distUrl).href) as Promise<Loader>,
     getText(new URL('manifest.json', baseUrl), 200_000),
@@ -111,7 +110,7 @@ const jobs = new LatestJobQueue<GenerateRequest>(async (request,isCurrent) => {
 
 scope.onmessage = ({data}) => {
   if(data.type==='load'){
-    ready ??= initialize(data.profile==='voice-2'?'voice-2':undefined,data.modelBaseUrl);
+    ready ??= initialize(data.modelBaseUrl);
     void ready.catch(error=>scope.postMessage({type:'error',message:error instanceof Error?error.message:'The Qwen browser voice could not load.'}));
   }else if(data.type==='generate')jobs.submit(data);
   else if(data.type==='cancel')jobs.cancel(data.job);
