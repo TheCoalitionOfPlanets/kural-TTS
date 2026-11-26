@@ -13,13 +13,12 @@ const VOICES=[
   {name:'Jack',detail:'Fine-tuned · runs on your device'},
   {name:'Female Student',detail:'Fine-tuned · FP32 · runs on your device'},
   {name:'Madhan-tuned',detail:'Fine-tuned · runs in your browser'},
-  {name:'Kavi',detail:'English voice · runs in your browser'},
   {name:'Kavi-tuned',detail:'Fine-tuned · runs in your browser'},
 ] as const;
 // Two extra native chunks cover the laptop decoder's late output burst.
 const CLONE_BUFFER_SECONDS=2.56;
 type Voice=typeof VOICES[number]['name'];
-/** Fine-tuned Kural Qwen voices and their worker keys (lib/finetuned-source.mjs). */
+/** Fine-tuned Kural Qwen voices on the Q7 browser runtime, keyed as in lib/qwen-source.mjs. */
 const FINETUNED:Partial<Record<Voice,'madhan'|'kavi'>>={'Madhan-tuned':'madhan','Kavi-tuned':'kavi'};
 const SUGGESTIONS=[
   {title:'Learn something',prompt:'Why does the sky look blue?'},
@@ -76,7 +75,7 @@ export default function Home(){
   const [copiedId,setCopiedId]=useState('');
   const [settingsOpen,setSettingsOpen]=useState(false);
   const [voice,setVoice]=useState<Voice>('Hugo');
-  const [voiceTwoAvailable,setVoiceTwoAvailable]=useState(false);
+  const [tunedAvailable,setTunedAvailable]=useState(false);
   const [voiceMenuOpen,setVoiceMenuOpen]=useState(false);
   const voiceMenu=useRef<HTMLDivElement|null>(null);
   const settingsMenu=useRef<HTMLDivElement|null>(null);
@@ -207,9 +206,10 @@ export default function Home(){
   },[attachAudio,queueAudio]);
   useEffect(()=>{
     const controller=new AbortController();
-    void fetch('/api/clone?voice=voice-2',{cache:'no-store',signal:controller.signal})
+    // Both tuned voices share the hosted configuration, so one probe covers the pair.
+    void fetch('/api/clone?voice=kavi',{cache:'no-store',signal:controller.signal})
       .then(async response=>response.ok&&(await response.json() as SpeechConfiguration).browserClone===true)
-      .then(available=>{if(!controller.signal.aborted)setVoiceTwoAvailable(available);})
+      .then(available=>{if(!controller.signal.aborted)setTunedAvailable(available);})
       .catch(()=>{});
     return()=>controller.abort();
   },[]);
@@ -220,11 +220,11 @@ export default function Home(){
     void(async()=>{
     let configuration:SpeechConfiguration;
     const finetuned=FINETUNED[voice];
-    if(voice==='Jack'||voice==='Female Student'||finetuned)configuration={mode:'browser'};
-    else if(voice==='Kavi'){
-      const response=await fetch('/api/clone?voice=voice-2',{cache:'no-store',signal:controller.signal});
+    if(voice==='Jack'||voice==='Female Student')configuration={mode:'browser'};
+    else if(finetuned){
+      const response=await fetch('/api/clone?voice='+finetuned,{cache:'no-store',signal:controller.signal});
       configuration=await response.json() as SpeechConfiguration;
-      if(!response.ok||!configuration.browserClone)throw new Error(configuration.error??'Kavi could not load.');
+      if(!response.ok||!configuration.browserClone)throw new Error(configuration.error??`${voice} could not load.`);
     }
     else if(forceBrowser)configuration={mode:'browser'};
     else{
@@ -246,10 +246,9 @@ export default function Home(){
       });
     }
     setServerMode(configuration.mode==='native');
-    streamingVoice.current=configuration.browserClone===true||finetuned!==undefined||configuration.info?.streaming===true;
-    setNaturalPaceOnly(configuration.browserClone===true||finetuned!==undefined||configuration.info?.naturalPaceOnly===true);
+    streamingVoice.current=configuration.browserClone===true||configuration.info?.streaming===true;
+    setNaturalPaceOnly(configuration.browserClone===true||configuration.info?.naturalPaceOnly===true);
     const workerUrl=configuration.browserClone?'/engine/qwen-browser.worker.js'
-      :finetuned?'/engine/finetuned.worker.js?voice='+finetuned
       :voice==='Female Student'?'/engine/jack.worker.js?voice=female-student&name=Female%20Student'
       :voice==='Jack'?'/engine/jack.worker.js':configuration.mode==='native'?'/engine/native.worker.js'
       :gpuAcceleration?'/engine/webgpu.worker.js':'/engine/tts.worker.js';
@@ -294,7 +293,7 @@ export default function Home(){
     instance.postMessage({
       type:'load',
       info:configuration.info,
-      ...(configuration.browserClone?{modelBaseUrl:configuration.modelBaseUrl}:{}),
+      ...(configuration.browserClone?{voice:finetuned,modelBaseUrl:configuration.modelBaseUrl}:{}),
     });
     })().catch(error=>{if(controller.signal.aborted)return;readyRef.current=false;setReady(false);setError(error instanceof Error?error.message:'The speech engine could not load. Please retry.');});
     return()=>{controller.abort();instance?.terminate();computePool?.terminate();engine.current=null;readyRef.current=false;};
@@ -439,7 +438,7 @@ export default function Home(){
         <div className="voice-menu" ref={voiceMenu}>
           <button type="button" className="voice-badge" aria-haspopup="menu" aria-expanded={voiceMenuOpen} aria-controls={voiceMenuOpen?'voice-options':undefined} aria-label={'Voice: '+voice+'. Change voice'} title="Change voice" disabled={busy} onClick={()=>setVoiceMenuOpen(open=>!open)}><span aria-hidden="true"/>{voice}<ChevronDown size={14} aria-hidden="true"/></button>
           {voiceMenuOpen&&<div className="voice-options" id="voice-options" role="menu" aria-label="Choose a voice">
-            {VOICES.filter(option=>option.name!=='Kavi'||voiceTwoAvailable).map(option=><button key={option.name} type="button" role="menuitemradio" aria-checked={option.name===voice} onClick={()=>chooseVoice(option.name)}>
+            {VOICES.filter(option=>!FINETUNED[option.name]||tunedAvailable).map(option=><button key={option.name} type="button" role="menuitemradio" aria-checked={option.name===voice} onClick={()=>chooseVoice(option.name)}>
               <span className="voice-option-name">{option.name}{option.name===voice&&<Check size={14} aria-hidden="true"/>}</span><span className="voice-option-detail">{option.detail}</span>
             </button>)}
           </div>}

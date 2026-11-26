@@ -2,7 +2,7 @@ import {readLimitedBody} from '../../../lib/http-body';
 import {open} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {isAbsolute} from 'node:path';
-import {QWEN_MODEL_URL,QWEN_VOICES} from '../../../lib/qwen-source.mjs';
+import {QWEN_VOICES,qwenModelUrl,qwenVoice} from '../../../lib/qwen-source.mjs';
 
 export const dynamic='force-dynamic';
 const json=(value:unknown,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store'}});
@@ -17,7 +17,7 @@ async function readProfileFile(path:string,limit:number){
     return bytes;
   }finally{await file.close();}
 }
-async function readHostedProfile(profile:typeof QWEN_VOICES.kavi,source:string|undefined,signal:AbortSignal){
+async function readHostedProfile(profile:typeof QWEN_VOICES.kavi.profile,source:string|undefined,signal:AbortSignal){
   let bytes:Uint8Array<ArrayBuffer>;
   if(source&&isAbsolute(source)){
     bytes=await readProfileFile(source,profile.bytes);
@@ -41,11 +41,11 @@ async function readHostedProfile(profile:typeof QWEN_VOICES.kavi,source:string|u
 }
 export async function GET(request:Request){
   const url=new URL(request.url);
-  const voice=url.searchParams.get('voice');
-  // Kavi is the only reference-cloned voice; Madhan-tuned and Kavi-tuned use fine-tuned weights.
-  if(voice!=='voice-2')return json({error:'Unknown browser voice.'},404);
-  const reference=process.env.KURAL_QWEN_BROWSER_REFERENCE_2;
-  const source=process.env.KURAL_QWEN_KAVI_PROFILE;
+  const key=url.searchParams.get('voice');
+  const voice=qwenVoice(key);
+  if(!voice)return json({error:'Unknown browser voice.'},404);
+  const reference=key==='madhan'?process.env.KURAL_QWEN_BROWSER_REFERENCE:process.env.KURAL_QWEN_BROWSER_REFERENCE_2;
+  const source=key==='madhan'?process.env.KURAL_QWEN_MADHAN_PROFILE:process.env.KURAL_QWEN_KAVI_PROFILE;
   const host=request.headers.get('host')??url.host;
   const origin=request.headers.get('origin');
   const localReference=reference&&/^127\.0\.0\.1(?::\d+)?$|^localhost(?::\d+)?$|^\[::1\](?::\d+)?$/.test(host)?reference:undefined;
@@ -57,11 +57,11 @@ export async function GET(request:Request){
     try{
       const bytes=localReference
         ?await readProfileFile(localReference,2_600_000)
-        :await readHostedProfile(QWEN_VOICES.kavi,source,request.signal);
+        :await readHostedProfile(voice.profile,source,request.signal);
       return new Response(bytes,{headers:{'Content-Type':'application/json','Cache-Control':'no-store','Cross-Origin-Resource-Policy':'same-origin','X-Content-Type-Options':'nosniff'}});
     }catch{return json({error:'The browser voice profile could not load.'},503);}
   }
-  if(browserClone)return json({mode:'browser',browserClone:true,...(!localReference?{modelBaseUrl:QWEN_MODEL_URL}:{})});
+  if(browserClone)return json({mode:'browser',browserClone:true,...(!localReference?{modelBaseUrl:qwenModelUrl(voice)}:{})});
   if(hosted)return json({mode:'browser',error:'The browser voices are unavailable. Please try again later.'},503);
-  return json({error:'Kavi is unavailable.'},404);
+  return json({error:`${voice.label} is unavailable.`},404);
 }

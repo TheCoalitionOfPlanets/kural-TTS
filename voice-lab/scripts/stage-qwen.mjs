@@ -4,7 +4,7 @@ import {readFile,mkdir,writeFile,rename,rm} from 'node:fs/promises';
 import {dirname} from 'node:path';
 import {parseArgs} from 'node:util';
 import {fileURLToPath} from 'node:url';
-import {QWEN_MODEL,QWEN_MODEL_URL} from '../lib/qwen-source.mjs';
+import {QWEN_VOICES,qwenModelUrl} from '../lib/qwen-source.mjs';
 
 const {values}=parseArgs({options:{local:{type:'boolean'}}});
 const root=new URL('../public/qwen-browser/',import.meta.url);
@@ -30,16 +30,18 @@ async function download(asset){
   finally{await rm(temporary,{force:true});}
 }
 
-if(values.local){
-  const response=await fetch(`https://huggingface.co/api/models/${QWEN_MODEL.repo}/revision/${QWEN_MODEL.revision}?blobs=true`,{signal:AbortSignal.timeout(20000)});
+if(values.local)for(const [key,voice] of Object.entries(QWEN_VOICES)){
+  const {repo,revision}=voice.model;
+  const response=await fetch(`https://huggingface.co/api/models/${repo}/revision/${revision}?blobs=true`,{signal:AbortSignal.timeout(20000)});
   if(!response.ok)throw new Error('Could not read the pinned Qwen model metadata.');
   const metadata=await response.json();
-  if(metadata.sha!==QWEN_MODEL.revision)throw new Error('Unexpected Qwen model revision.');
+  if(metadata.sha!==revision)throw new Error('Unexpected Qwen model revision.');
   for(const file of metadata.siblings){
-    const name=file.rfilename;
+    if(!file.rfilename.startsWith('q7/'))continue;
+    const name=file.rfilename.slice(3);
     if(!(name.startsWith('parts/')||['manifest.json','tokenizer.json','LICENSE','README.md'].includes(name)))continue;
     if(name.includes('..')||!/^[-a-zA-Z0-9_./]+$/.test(name))throw new Error('Unexpected Qwen model path.');
-    assets.push({path:'model/'+name,url:QWEN_MODEL_URL+name,bytes:file.size,...(file.lfs?{sha256:file.lfs.sha256}:{blobId:file.blobId})});
+    assets.push({path:`model/${key}/${name}`,url:qwenModelUrl(voice)+name,bytes:file.size,...(file.lfs?{sha256:file.lfs.sha256}:{blobId:file.blobId})});
   }
 }
 const queue=[...assets];
