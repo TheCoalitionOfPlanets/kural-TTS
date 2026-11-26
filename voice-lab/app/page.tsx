@@ -15,8 +15,8 @@ const VOICES=[
   {name:'Madhan-tuned',detail:'Fine-tuned · runs in your browser'},
   {name:'Kavi-tuned',detail:'Fine-tuned · runs in your browser'},
 ] as const;
-// Two extra native chunks cover the laptop decoder's late output burst.
-const CLONE_BUFFER_SECONDS=2.56;
+// Clone voices start a phrase once this much audio is ready and the rest of the phrase is covered.
+const CLONE_START_SECONDS=1;
 // Until an answer has spoken a phrase, assume a slow ~14 characters per second so the first reserve is not too small.
 const CLONE_SECONDS_PER_CHARACTER=.07;
 type Voice=typeof VOICES[number]['name'];
@@ -30,7 +30,7 @@ const SUGGESTIONS=[
 type Message={id:string;role:'user'|'assistant';text:string;voice?:string;audio?:{url:string;rate:number}};
 type Reveal={id:string;start:number;end:number};
 /** One answer being written by the model and spoken phrase by phrase at the same time. */
-type Session={id:string;phrases:SpeechPhrase[];cursor:number;inFlight:boolean;voice:string;speed:number;streaming:boolean;pieces:Float32Array[];samples:number;text:string;textDone:boolean;pending:{pcm:Float32Array;cues:PhraseCue[]}[];requestStarted:number;generationMs:number;phraseSamples:number;prefillMs:number;prefills:number;steadyMs:number;steadySamples:number;lastChunkAt:number};
+type Session={id:string;phrases:SpeechPhrase[];cursor:number;inFlight:boolean;voice:string;speed:number;streaming:boolean;pieces:Float32Array[];samples:number;text:string;textDone:boolean;pending:{pcm:Float32Array;cues:PhraseCue[]}[];requestStarted:number;generationMs:number;phraseSamples:number;steadyMs:number;steadySamples:number;lastChunkAt:number};
 
 let sessionTheme:boolean|undefined;
 function readTheme(){
@@ -269,19 +269,17 @@ export default function Home(){
       if(data.type==='chunk'&&data.job===job.current&&live.current?.streaming){
         const stream=live.current,phrase=stream.phrases[stream.cursor];
         stream.pending.push({pcm:data.chunk,cues:[{at:0,until:data.chunk.length/24000,start:phrase.start,end:phrase.end}]});
-        // Time to a phrase's first chunk is its reference prefill; chunk-to-chunk time is the steady speed.
+        // Chunk-to-chunk time is the steady speed; the wait before a phrase's first chunk is its prefill.
         const now=performance.now();
         if(stream.phraseSamples){stream.steadyMs+=now-stream.lastChunkAt;stream.steadySamples+=data.chunk.length;}
-        else{stream.prefillMs+=now-stream.requestStarted;stream.prefills++;}
         stream.lastChunkAt=now;stream.phraseSamples+=data.chunk.length;
         const buffered=stream.pending.reduce((total,piece)=>total+piece.pcm.length/24000,0);
-        // Hold enough for every phrase still to come, so playback never stops once it starts.
+        // Start as soon as the rest of this phrase is covered, so a sentence never breaks mid-way.
+        // When the engine is slower than real time, the unavoidable wait falls between phrases.
         const spokenCharacters=stream.phrases.slice(0,stream.cursor).reduce((sum,done)=>sum+done.text.length,0);
         const secondsPerCharacter=spokenCharacters?stream.samples/24000/spokenCharacters:CLONE_SECONDS_PER_CHARACTER;
-        const waitingCharacters=stream.phrases.slice(stream.cursor).reduce((sum,next)=>sum+next.text.length,0);
-        const reserve=stream.steadyMs?cloneReserveSeconds({remainingSeconds:waitingCharacters*secondsPerCharacter-stream.phraseSamples/24000,
-          speed:stream.steadySamples/24/stream.steadyMs,
-          waitSeconds:(stream.phrases.length-stream.cursor-1)*stream.prefillMs/stream.prefills/1000},CLONE_BUFFER_SECONDS):Infinity;
+        const reserve=stream.steadyMs?cloneReserveSeconds({remainingSeconds:phrase.text.length*secondsPerCharacter-stream.phraseSamples/24000,
+          speed:stream.steadySamples/24/stream.steadyMs,waitSeconds:0},CLONE_START_SECONDS):Infinity;
         if(scheduledUntil.current>(player.current?.currentTime??0)+.1||buffered>=reserve){
           for(const piece of stream.pending)queueAudio(piece.pcm,stream.id,piece.cues);
           stream.pending=[];
@@ -291,9 +289,11 @@ export default function Home(){
         const stream=live.current;
         if(stream?.id!==data.job)return;
         const phrase=stream.phrases[stream.cursor];
-        // Streamed audio still pending stays held: pumpLive releases it once playback is running or the reserve
-        // covers the next phrase's prefill, so the phrase boundary does not leave a gap.
-        if(!stream.streaming){
+        // A finished phrase plays at once: any wait for the next phrase falls on this sentence boundary.
+        if(stream.streaming){
+          for(const piece of stream.pending)queueAudio(piece.pcm,stream.id,piece.cues);
+          stream.pending=[];
+        }else{
           const cues=wordCues(data.pcm,stream.text,phrase);
           stream.pending.push({pcm:data.pcm,cues});
         }
@@ -396,7 +396,7 @@ export default function Home(){
     setMessages(list=>[...list,{id:id+':you',role:'user',text:prompt},{id,role:'assistant',text:'',voice}]);
     setSpeaking(id);setReveal({id,start:0,end:0});setPhase('generating');
     job.current=id;active.current=true;generating.current=true;outputRate.current=sampleRate;
-    const stream:Session={id,phrases:[],cursor:0,inFlight:false,voice,speed:naturalPaceOnly?1:speed,streaming:streamingVoice.current,pieces:[],samples:0,text:'',textDone:false,pending:[],requestStarted:0,generationMs:0,phraseSamples:0,prefillMs:0,prefills:0,steadyMs:0,steadySamples:0,lastChunkAt:0};
+    const stream:Session={id,phrases:[],cursor:0,inFlight:false,voice,speed:naturalPaceOnly?1:speed,streaming:streamingVoice.current,pieces:[],samples:0,text:'',textDone:false,pending:[],requestStarted:0,generationMs:0,phraseSamples:0,steadyMs:0,steadySamples:0,lastChunkAt:0};
     transcriptPlayback.current=playbackFor();live.current=stream;
     const controller=new AbortController();answer.current=controller;
     try{

@@ -3,31 +3,44 @@ import assert from 'node:assert/strict';
 import {AnswerSegmenter,cloneReserveSeconds,combineClonePhrases,streamAnswer} from '../lib/chat-stream.ts';
 
 test('clone batches preserve source text and offsets within the native request limit',()=>{
-  const source='First sentence.\nNext sentence. '+ 'Last '.repeat(75);
+  const source='First sentence.\nNext sentence. '+ 'Last '.repeat(50);
   const phrases=[{start:0,end:15,text:source.slice(0,15)},{start:16,end:30,text:source.slice(16,30)},{start:31,end:source.length,text:source.slice(31)}];
+  // The first request stays short; later requests merge.
   combineClonePhrases(phrases,0,source);
-  assert.equal(phrases.length,2);assert.deepEqual(phrases[0],{start:0,end:30,text:source.slice(0,30)});
-  assert.equal(phrases[1].end,source.length);
+  assert.equal(phrases.length,3);
+  combineClonePhrases(phrases,1,source);
+  assert.equal(phrases.length,2);assert.deepEqual(phrases[1],{start:16,end:source.length,text:source.slice(16)});
 });
 
 const drain=segmenter=>{const out=[];for(let phrase=segmenter.next();phrase;phrase=segmenter.next())out.push(phrase);return out;};
 
-test('native clone keeps a short greeting with the rest of the streamed reply',()=>{
+test('native clone starts with one short sentence, joining a lone greeting to the next',()=>{
   const segmenter = new AnswerSegmenter({nativeClone: true});
   const chunks = ['Hello there. ', 'It is a pleasure to meet you. ', 'How are you doing today? ', 'Is there anything I can help you with?'];
-  for(const chunk of chunks){
-    segmenter.append(chunk);
-    assert.deepEqual(drain(segmenter),[]);
-  }
+  segmenter.append(chunks[0]);
+  assert.deepEqual(drain(segmenter),[]);
+  segmenter.append(chunks[1]);
+  assert.deepEqual(drain(segmenter).map(phrase=>phrase.text),['Hello there. It is a pleasure to meet you.']);
+  segmenter.append(chunks[2]);segmenter.append(chunks[3]);
+  assert.deepEqual(drain(segmenter),[]);
   segmenter.finish();
-  assert.deepEqual(drain(segmenter),[{text:chunks.join(''),start:0,end:chunks.join('').length}]);
+  assert.deepEqual(drain(segmenter).map(phrase=>phrase.text),[chunks[2]+chunks[3]]);
+});
+
+test('native clone splits a finished short answer at its first sentence',()=>{
+  const segmenter = new AnswerSegmenter({nativeClone: true});
+  segmenter.append('My appointment is tomorrow morning at ten thirty. Please remind me an hour before.');segmenter.finish();
+  assert.deepEqual(drain(segmenter).map(phrase=>phrase.text),['My appointment is tomorrow morning at ten thirty.','Please remind me an hour before.']);
+  const short = new AnswerSegmenter({nativeClone: true});
+  short.append('Sure.');short.finish();
+  assert.deepEqual(drain(short).map(phrase=>phrase.text),['Sure.']);
 });
 
 test('native clone still starts speaking a long reply before the text stream finishes',()=>{
   const segmenter = new AnswerSegmenter({nativeClone: true});
   const opening = 'The morning train leaves from the main platform. The station opens early, so you can arrive with time to spare. Bring a warm coat if you plan to wait outside.';
   segmenter.append(opening+' The next train');
-  assert.deepEqual(drain(segmenter).map(phrase=>phrase.text),[opening]);
+  assert.deepEqual(drain(segmenter).map(phrase=>phrase.text),['The morning train leaves from the main platform.']);
   assert.equal(segmenter.drained,false);
 });
 
