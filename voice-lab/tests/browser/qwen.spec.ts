@@ -1,12 +1,12 @@
 import {test,expect} from '@playwright/test';
 import {mockAnswer} from './helpers';
 
-test('hosted Madhan and Kavi synthesize in-browser with shared Q7 weights',async({page},testInfo)=>{
-  test.skip(process.env.TEST_QWEN!=='1','Requires hosted Qwen configuration and access to the pinned voice profiles.');
+test('hosted Kavi synthesizes in-browser with shared Q7 weights',async({page},testInfo)=>{
+  test.skip(process.env.TEST_QWEN!=='1','Requires hosted Qwen configuration and access to the pinned Kavi profile.');
   page.setDefaultTimeout(30000);
   const speechPosts:string[]=[];
-  page.on('request',request=>{if(request.method()==='POST'&&/\/api\/(?:clone|madhan|tts)$/.test(new URL(request.url()).pathname))speechPosts.push(request.url());});
-  await page.route(/\/api\/(?:clone|madhan|tts)$/,route=>route.request().method()==='POST'?route.abort():route.continue());
+  page.on('request',request=>{if(request.method()==='POST'&&/\/api\/(?:clone|tts)$/.test(new URL(request.url()).pathname))speechPosts.push(request.url());});
+  await page.route(/\/api\/(?:clone|tts)$/,route=>route.request().method()==='POST'?route.abort():route.continue());
   await page.route('**/api/tts',route=>route.fulfill({json:{mode:'browser'}}));
   await page.route('**/engine/tts.worker.js',route=>route.fulfill({contentType:'text/javascript',body:"self.onmessage=()=>self.postMessage({type:'ready',info:{model:'test',sampleRate:24000,warmed:true}});"}));
   await mockAnswer(page,'My appointment is tomorrow morning at ten thirty.');
@@ -31,14 +31,13 @@ test('hosted Madhan and Kavi synthesize in-browser with shared Q7 weights',async
     };
   });
   await page.goto('/');
-  for(const voice of ['Madhan','Kavi']){
+  for(const voice of ['Kavi']){
     await page.reload();
     await page.getByRole('button',{name:/Voice: Hugo/}).click();
-    await page.getByRole('menuitemradio',{name:new RegExp(voice)}).click();
+    await page.getByRole('menuitemradio').filter({has:page.locator('.voice-option-name',{hasText:/^Kavi$/})}).click();
     await expect(page.getByLabel('Ask the assistant',{exact:true})).toBeEnabled({timeout:180000});
     const info=await page.evaluate(()=>(window as unknown as {qwenCheck:{info:{provider:string;model:string;cached:boolean}}}).qwenCheck.info);
     expect(info.provider).toBe('WebAssembly CPU');expect(info.model).toBe('Qwen3-TTS 0.6B Base Q7');
-    if(voice==='Kavi')expect(info.cached).toBe(true);
     await page.getByRole('button',{name:'Speech settings'}).click();
     await expect(page.getByLabel('Natural pace',{exact:true})).toBeDisabled();
     await page.keyboard.press('Escape');

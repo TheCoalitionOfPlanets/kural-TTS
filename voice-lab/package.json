@@ -18,11 +18,11 @@
     "test": "node --test tests/*.test.mjs",
     "pretest": "node scripts/build-native.mjs",
     "native": "node scripts/start-native.mjs",
-    "madhan:preview": "node scripts/stage-madhan.mjs",
     "qwen:setup": "node scripts/stage-qwen.mjs",
     "test:browser": "playwright test"
   },
   "dependencies": {
+    "@huggingface/tokenizers": "0.2.0",
     "fflate": "0.8.3",
     "lucide-react": "^1.42.0",
     "next": "16.4.6",

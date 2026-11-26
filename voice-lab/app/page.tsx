@@ -12,12 +12,15 @@ const VOICES=[
   {name:'Hugo',detail:'Built-in · runs on your device'},
   {name:'Jack',detail:'Fine-tuned · runs on your device'},
   {name:'Female Student',detail:'Fine-tuned · FP32 · runs on your device'},
-  {name:'Madhan',detail:'Your cloned English voice'},
+  {name:'Madhan-tuned',detail:'Fine-tuned · runs in your browser'},
   {name:'Kavi',detail:'English voice · runs in your browser'},
+  {name:'Kavi-tuned',detail:'Fine-tuned · runs in your browser'},
 ] as const;
 // Two extra native chunks cover the laptop decoder's late output burst.
 const CLONE_BUFFER_SECONDS=2.56;
 type Voice=typeof VOICES[number]['name'];
+/** Fine-tuned Kural Qwen voices and their worker keys (lib/finetuned-source.mjs). */
+const FINETUNED:Partial<Record<Voice,'madhan'|'kavi'>>={'Madhan-tuned':'madhan','Kavi-tuned':'kavi'};
 const SUGGESTIONS=[
   {title:'Learn something',prompt:'Why does the sky look blue?'},
   {title:'Find inspiration',prompt:'Tell me a two-sentence bedtime story.'},
@@ -216,22 +219,12 @@ export default function Home(){
     let spawnCompute:string|undefined;
     void(async()=>{
     let configuration:SpeechConfiguration;
-    let nativeEndpoint:'/api/madhan'|'/api/clone'='/api/madhan';
-    if(voice==='Jack'||voice==='Female Student')configuration={mode:'browser'};
+    const finetuned=FINETUNED[voice];
+    if(voice==='Jack'||voice==='Female Student'||finetuned)configuration={mode:'browser'};
     else if(voice==='Kavi'){
       const response=await fetch('/api/clone?voice=voice-2',{cache:'no-store',signal:controller.signal});
       configuration=await response.json() as SpeechConfiguration;
       if(!response.ok||!configuration.browserClone)throw new Error(configuration.error??'Kavi could not load.');
-    }
-    else if(voice==='Madhan'){
-      let response=await fetch('/api/clone',{cache:'no-store',signal:controller.signal});
-      configuration=await response.json() as SpeechConfiguration;
-      if(response.ok&&configuration.mode==='browser'&&!configuration.browserClone){
-        response=await fetch('/api/madhan',{cache:'no-store',signal:controller.signal});
-        configuration=await response.json() as SpeechConfiguration;
-      }else nativeEndpoint='/api/clone';
-      if(controller.signal.aborted)return;
-      if(!response.ok)throw new Error(configuration.error??'The Madhan GPU studio could not load. Please retry.');
     }
     else if(forceBrowser)configuration={mode:'browser'};
     else{
@@ -253,10 +246,10 @@ export default function Home(){
       });
     }
     setServerMode(configuration.mode==='native');
-    streamingVoice.current=configuration.browserClone===true||configuration.info?.streaming===true;
-    setNaturalPaceOnly(configuration.browserClone===true||configuration.info?.naturalPaceOnly===true);
+    streamingVoice.current=configuration.browserClone===true||finetuned!==undefined||configuration.info?.streaming===true;
+    setNaturalPaceOnly(configuration.browserClone===true||finetuned!==undefined||configuration.info?.naturalPaceOnly===true);
     const workerUrl=configuration.browserClone?'/engine/qwen-browser.worker.js'
-      :voice==='Madhan'?(configuration.mode==='native'?'/engine/native.worker.js':'/engine/madhan.worker.js')
+      :finetuned?'/engine/finetuned.worker.js?voice='+finetuned
       :voice==='Female Student'?'/engine/jack.worker.js?voice=female-student&name=Female%20Student'
       :voice==='Jack'?'/engine/jack.worker.js':configuration.mode==='native'?'/engine/native.worker.js'
       :gpuAcceleration?'/engine/webgpu.worker.js':'/engine/tts.worker.js';
@@ -301,9 +294,7 @@ export default function Home(){
     instance.postMessage({
       type:'load',
       info:configuration.info,
-      ...(voice==='Kavi'?{profile:'voice-2'}:{}),
       ...(configuration.browserClone?{modelBaseUrl:configuration.modelBaseUrl}:{}),
-      ...(voice==='Madhan'&&configuration.mode==='native'?{endpoint:nativeEndpoint}:{}),
     });
     })().catch(error=>{if(controller.signal.aborted)return;readyRef.current=false;setReady(false);setError(error instanceof Error?error.message:'The speech engine could not load. Please retry.');});
     return()=>{controller.abort();instance?.terminate();computePool?.terminate();engine.current=null;readyRef.current=false;};
@@ -355,7 +346,7 @@ export default function Home(){
     setVoiceMenuOpen(false);
     if(next===voice||busy)return;
     // Each voice has its own engine: switching loads it, as a retry does.
-    stop();stopReplay();setError('');readyRef.current=false;setReady(false);setLoading(next==='Madhan'?'Loading Madhan…':next==='Jack'?'Loading Jack…':next==='Female Student'?'Loading Female Student…':'Loading model…');setProgress(0);setAccelerationStatus('');setVoice(next);
+    stop();stopReplay();setError('');readyRef.current=false;setReady(false);setLoading(FINETUNED[next]?`Loading ${next}…`:next==='Jack'?'Loading Jack…':next==='Female Student'?'Loading Female Student…':'Loading model…');setProgress(0);setAccelerationStatus('');setVoice(next);
   }
   function toggleTheme(){
     const next=!dark;sessionTheme=next;
