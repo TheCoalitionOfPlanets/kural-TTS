@@ -3,6 +3,7 @@ import {readLimitedBody} from './http-body';
 import type {GenerateRequest, WorkerReply} from './types';
 import {qwenModelUrl,qwenVoice} from './qwen-source.mjs';
 import {TimeStretch} from './time-stretch';
+import {qwenThreads} from './runtime';
 
 type Runtime = {
   start(request: string, reference: Float32Array): string;
@@ -42,7 +43,7 @@ async function initialize(key: unknown, modelBaseUrl?: string) {
   if(bytes.length % 4 || bytes.length < sampleRate * 3 * 4 || bytes.length > sampleRate * 20 * 4)throw new Error('Invalid browser voice recording.');
   const reference = new Float32Array(bytes.buffer);
   const {glue, threads} = await loader.startRuntime({
-    distUrl, glueName: 'qwen3_tts_runtime', threads: Math.max(1, Math.min(8, navigator.hardwareConcurrency - 2)),
+    distUrl, glueName: 'qwen3_tts_runtime', threads: qwenThreads(navigator.hardwareConcurrency),
   });
   if(glue.sample_rate() !== sampleRate)throw new Error('Unexpected Qwen audio format.');
   const runtime = new glue.Runtime(manifest);

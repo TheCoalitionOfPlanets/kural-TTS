@@ -15,3 +15,10 @@ export function selectWasmThreads(options: {
     ? Math.max(1, Math.floor(options.hardwareConcurrency)) : 1;
   return Math.min(requested, available);
 }
+
+/** Qwen runtime threads for this many logical cores: all but one up to 4 cores, all but two above, at most 8.
+ * One core always stays free so the page and audio playback are never starved. */
+export function qwenThreads(cores: number): number {
+  const available = Number.isFinite(cores) ? Math.max(1, Math.floor(cores)) : 1;
+  return Math.max(1, Math.min(8, available - (available <= 4 ? 1 : 2)));
+}
