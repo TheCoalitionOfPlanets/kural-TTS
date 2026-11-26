@@ -1,7 +1,7 @@
 import {LatestJobQueue} from './latest-job';
 import {readLimitedBody} from './http-body';
 import type {GenerateRequest, WorkerReply} from './types';
-import {QWEN_MODEL,QWEN_MODEL_URL} from './qwen-source.mjs';
+import {qwenModelUrl,qwenVoice} from './qwen-source.mjs';
 
 type Runtime = {
   start(request: string, reference: Float32Array): string;
@@ -21,12 +21,15 @@ const scope = self as unknown as {postMessage(data: WorkerReply, transfer?: Tran
 const sampleRate = 24000, maxFrames = 384;
 let ready: ReturnType<typeof initialize> | undefined;
 
-async function initialize(modelBaseUrl?: string) {
-  const start = performance.now();
-  scope.postMessage({type: 'loading', progress: 1, message: 'Loading the Qwen browser voice…'});
+async function initialize(key: unknown, modelBaseUrl?: string) {
+  const voice = qwenVoice(key);
+  if(!voice)throw new Error('Unknown browser voice.');
+  const start = performance.now(), message = `Loading ${voice.label}…`;
+  scope.postMessage({type: 'loading', progress: 1, message});
   const root = new URL('/qwen-browser/', self.location.origin);
-  const baseUrl = modelBaseUrl===QWEN_MODEL_URL?new URL(QWEN_MODEL_URL):new URL('model/', root), distUrl = new URL('dist/', root);
-  const referenceUrl = new URL('/api/clone?reference=1&voice=voice-2', root);
+  // Hosted builds load the pinned bundle from Hugging Face; `npm run qwen:setup -- --local` stages it here.
+  const baseUrl = modelBaseUrl===qwenModelUrl(voice)?new URL(modelBaseUrl):new URL(`model/${key}/`, root), distUrl = new URL('dist/', root);
+  const referenceUrl = new URL(`/api/clone?reference=1&voice=${key}`, root);
   const [loader, manifest, profileText] = await Promise.all([
     import(new URL('host/loader.js', distUrl).href) as Promise<Loader>,
     getText(new URL('manifest.json', baseUrl), 200_000),
@@ -49,11 +52,11 @@ async function initialize(modelBaseUrl?: string) {
       const percent = Math.max(1, Math.min(99, Math.floor(100 * done / total)));
       if(percent === reported)return;
       reported = percent;
-      scope.postMessage({type:'loading',progress:percent,message:'Loading the Qwen browser voice…'});
+      scope.postMessage({type:'loading',progress:percent,message});
     },
   });
   scope.postMessage({type:'ready',info:{
-    model:'Qwen3-TTS 0.6B Base Q7', revision:QWEN_MODEL.revision,
+    model:`${voice.label} · fine-tuned Qwen3-TTS 0.6B Q7`, revision:voice.model.revision,
     provider:'WebAssembly CPU', threads, sampleRate, loadMs:performance.now()-start,
     cached:progress.cache===progress.total, warmed:true, streaming:true, naturalPaceOnly:true,
   }});
@@ -110,7 +113,7 @@ const jobs = new LatestJobQueue<GenerateRequest>(async (request,isCurrent) => {
 
 scope.onmessage = ({data}) => {
   if(data.type==='load'){
-    ready ??= initialize(data.modelBaseUrl);
+    ready ??= initialize(data.voice,data.modelBaseUrl);
     void ready.catch(error=>scope.postMessage({type:'error',message:error instanceof Error?error.message:'The Qwen browser voice could not load.'}));
   }else if(data.type==='generate')jobs.submit(data);
   else if(data.type==='cancel')jobs.cancel(data.job);

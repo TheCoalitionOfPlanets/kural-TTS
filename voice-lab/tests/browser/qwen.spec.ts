@@ -1,8 +1,9 @@
 import {test,expect} from '@playwright/test';
 import {mockAnswer} from './helpers';
 
-test('hosted Kavi synthesizes in-browser with shared Q7 weights',async({page},testInfo)=>{
-  test.skip(process.env.TEST_QWEN!=='1','Requires hosted Qwen configuration and access to the pinned Kavi profile.');
+test('hosted Madhan-tuned and Kavi-tuned synthesize in-browser on the Q7 runtime',async({page},testInfo)=>{
+  test.skip(process.env.TEST_QWEN!=='1','Requires hosted Qwen configuration and the pinned tuned bundles and profiles.');
+  test.setTimeout(3_600_000);
   page.setDefaultTimeout(30000);
   const speechPosts:string[]=[];
   page.on('request',request=>{if(request.method()==='POST'&&/\/api\/(?:clone|tts)$/.test(new URL(request.url()).pathname))speechPosts.push(request.url());});
@@ -31,13 +32,13 @@ test('hosted Kavi synthesizes in-browser with shared Q7 weights',async({page},te
     };
   });
   await page.goto('/');
-  for(const voice of ['Kavi']){
+  for(const voice of ['Madhan-tuned','Kavi-tuned']){
     await page.reload();
     await page.getByRole('button',{name:/Voice: Hugo/}).click();
-    await page.getByRole('menuitemradio').filter({has:page.locator('.voice-option-name',{hasText:/^Kavi$/})}).click();
-    await expect(page.getByLabel('Ask the assistant',{exact:true})).toBeEnabled({timeout:180000});
+    await page.getByRole('menuitemradio').filter({has:page.locator('.voice-option-name',{hasText:new RegExp('^'+voice+'$')})}).click();
+    await expect(page.getByLabel('Ask the assistant',{exact:true})).toBeEnabled({timeout:1_200_000});
     const info=await page.evaluate(()=>(window as unknown as {qwenCheck:{info:{provider:string;model:string;cached:boolean}}}).qwenCheck.info);
-    expect(info.provider).toBe('WebAssembly CPU');expect(info.model).toBe('Qwen3-TTS 0.6B Base Q7');
+    expect(info.provider).toBe('WebAssembly CPU');expect(info.model).toBe(`${voice} · fine-tuned Qwen3-TTS 0.6B Q7`);
     await page.getByRole('button',{name:'Speech settings'}).click();
     await expect(page.getByLabel('Natural pace',{exact:true})).toBeDisabled();
     await page.keyboard.press('Escape');
