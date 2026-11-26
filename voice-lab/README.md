@@ -58,11 +58,31 @@ The bundles were compiled with `qwen3-tts compile` from [qwen3-tts-wasm](https:/
 
 **Madhan-tuned** replaces the earlier Madhan voices, and **Kavi-tuned** replaces the reference-only Kavi voice. Hugo, Jack, and Female Student retain their existing engines.
 
-`npm run dev` and both build commands stage only the pinned 16 MB browser runtime automatically. Every runtime asset is verified against `scripts/qwen-runtime.json`. To stage both bundles locally as well, run:
+`npm run dev` and both build commands stage only the pinned 16 MB browser runtime automatically. Every runtime asset is verified against `scripts/qwen-runtime.json`.
 
-```sh
+### Run both voices from your own computer (Windows)
+
+This setup keeps both Q7 bundles and both reference profiles on the laptop, so selecting a voice loads it from `localhost` instead of Hugging Face. You need Node.js 22.13.0 or newer, about 2.5 GB of free disk space, and a current Chrome or Edge. Setup itself downloads from GitHub, npm and Hugging Face. In PowerShell:
+
+```powershell
+git clone https://github.com/Madan94/kural-tts.git
+cd kural-tts/voice-lab
+npm ci
 npm run qwen:setup -- --local
+npm run local
 ```
+
+Then open http://localhost:3000 and choose **Madhan-tuned** or **Kavi-tuned** from the voice menu.
+
+`npm run qwen:setup -- --local` downloads and checks:
+
+- the pinned browser runtime;
+- both Q7 bundles, into `public/qwen-browser/model/madhan/` and `public/qwen-browser/model/kavi/`;
+- both reference profiles, into `work/voices/`.
+
+It then adds `KURAL_QWEN_BROWSER_REFERENCE` and `KURAL_QWEN_BROWSER_REFERENCE_2` to `.env.local` and keeps any lines that are already there. Running it again re-checks every file and downloads only what is missing or damaged.
+
+Use `npm run local`, not `npm run dev`. `npm run local` builds the app and starts the Node-based Next.js server, which can read the local profile files; the build takes about a minute. Open the app through `localhost` or `127.0.0.1`: local profiles are served only to loopback, same-origin pages. Chat answers still need `OPENROUTER_API_KEY` in `.env.local` and an internet connection; speech does not.
 
 ### Hosted configuration
 
@@ -70,14 +90,9 @@ npm run qwen:setup -- --local
 
 The public voice packages include the reference recordings and transcripts used by the browser. See the individual model cards for model and reference usage terms.
 
-For local testing, copy `.env.example` to `.env.local`. To override a profile, set `KURAL_QWEN_MADHAN_PROFILE` or `KURAL_QWEN_KAVI_PROFILE` to an absolute server file path or signed HTTPS URL; the server still checks the exact profile hash. For filesystem overrides, use the Node-based Next.js server:
+For hosted-mode testing, copy `.env.example` to `.env.local`. To override a profile, set `KURAL_QWEN_MADHAN_PROFILE` or `KURAL_QWEN_KAVI_PROFILE` to an absolute server file path or signed HTTPS URL; the server still checks the exact profile hash. File overrides need the Node-based server, `npm run local`.
 
-```sh
-npm run predev
-npx next dev --webpack
-```
-
-For custom enrollment on loopback with locally staged bundles, use `KURAL_QWEN_BROWSER_REFERENCE` (Madhan-tuned) and `KURAL_QWEN_BROWSER_REFERENCE_2` (Kavi-tuned).
+`KURAL_QWEN_BROWSER_REFERENCE` (Madhan-tuned) and `KURAL_QWEN_BROWSER_REFERENCE_2` (Kavi-tuned) switch a voice to local mode on loopback: the local profile file and the locally staged bundle.
 
 Streaming uses a 2.56-second initial audio reserve and groups short replies to avoid a gap after a short greeting. That reserve is based on the tested laptop, not a guarantee for all visitors. Browser likeness, pace, and physical playback still require listening review.
 

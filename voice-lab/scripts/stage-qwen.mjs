@@ -1,4 +1,5 @@
-// Runtime only for hosted builds; --local also stages weights for offline speech.
+// Runtime only for hosted builds; --local also stages both tuned Q7 bundles and their reference profiles,
+// and points .env.local at the profiles, so the voices load from this machine instead of Hugging Face.
 import {createHash} from 'node:crypto';
 import {readFile,mkdir,writeFile,rename,rm} from 'node:fs/promises';
 import {dirname} from 'node:path';
@@ -9,9 +10,10 @@ import {QWEN_VOICES,qwenModelUrl} from '../lib/qwen-source.mjs';
 const {values}=parseArgs({options:{local:{type:'boolean'}}});
 const root=new URL('../public/qwen-browser/',import.meta.url);
 const assets=JSON.parse(await readFile(new URL('./qwen-runtime.json',import.meta.url),'utf8'));
+const voicesDir=new URL('../work/voices/',import.meta.url);
 
 async function download(asset){
-  const destination=new URL(asset.path,root);
+  const destination=asset.dest??new URL(asset.path,root);
   const valid=bytes=>bytes.length===asset.bytes&&createHash(asset.sha256?'sha256':'sha1').update(asset.sha256?'':`blob ${asset.bytes}\0`).update(bytes).digest('hex')===(asset.sha256??asset.blobId);
   try{if(valid(await readFile(destination)))return;}catch(error){if(error.code!=='ENOENT')throw error;}
   const response=await fetch(asset.url,{signal:AbortSignal.timeout(120000)});
@@ -31,6 +33,8 @@ async function download(asset){
 }
 
 if(values.local)for(const [key,voice] of Object.entries(QWEN_VOICES)){
+  const {profile}=voice;
+  assets.push({path:`${key}.json`,dest:new URL(`${key}.json`,voicesDir),url:`https://huggingface.co/${profile.repo}/resolve/${profile.revision}/reference.json`,bytes:profile.bytes,sha256:profile.sha256});
   const {repo,revision}=voice.model;
   const response=await fetch(`https://huggingface.co/api/models/${repo}/revision/${revision}?blobs=true`,{signal:AbortSignal.timeout(20000)});
   if(!response.ok)throw new Error('Could not read the pinned Qwen model metadata.');
@@ -46,4 +50,12 @@ if(values.local)for(const [key,voice] of Object.entries(QWEN_VOICES)){
 }
 const queue=[...assets];
 await Promise.all(Array.from({length:4},async()=>{for(let asset;(asset=queue.shift());)await download(asset);}));
-console.log(values.local?'Pinned Qwen runtime and local model are ready.':'Pinned Qwen browser runtime is ready; weights load from Hugging Face.');
+if(values.local){
+  // Loopback-only references make /api/clone serve these profiles and send the worker to model/<voice>/.
+  const env=new URL('../.env.local',import.meta.url);
+  let text='';
+  try{text=await readFile(env,'utf8');}catch(error){if(error.code!=='ENOENT')throw error;}
+  const missing=[['KURAL_QWEN_BROWSER_REFERENCE','madhan'],['KURAL_QWEN_BROWSER_REFERENCE_2','kavi']].filter(([name])=>!new RegExp(`^${name}=`,'m').test(text));
+  if(missing.length)await writeFile(env,(text&&!text.endsWith('\n')?'\n':'')+missing.map(([name,key])=>`${name}=${fileURLToPath(new URL(key+'.json',voicesDir))}`).join('\n')+'\n',{flag:'a'});
+}
+console.log(values.local?'Pinned Qwen runtime, both tuned Q7 bundles and their profiles are ready on this machine.':'Pinned Qwen browser runtime is ready; weights load from Hugging Face.');

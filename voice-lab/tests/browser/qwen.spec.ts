@@ -39,7 +39,9 @@ test('hosted Madhan-tuned and Kavi-tuned synthesize in-browser on the Q7 runtime
   await page.goto('/');
   for(const voice of ['Madhan-tuned','Kavi-tuned']){
     await page.reload();
-    await page.getByRole('button',{name:/Voice: Hugo/}).click();
+    // A cold dev server can take the first click before hydration; retry until the menu opens.
+    const badge=page.getByRole('button',{name:/Voice: Hugo/});
+    await expect(async()=>{await badge.click();await expect(badge).toHaveAttribute('aria-expanded','true',{timeout:2000});}).toPass({timeout:120_000});
     await page.getByRole('menuitemradio').filter({has:page.locator('.voice-option-name',{hasText:new RegExp('^'+voice+'$')})}).click();
     await expect(page.getByLabel('Ask the assistant',{exact:true})).toBeEnabled({timeout:1_200_000});
     const info=await page.evaluate(()=>(window as unknown as {qwenCheck:{info:{provider:string;model:string;cached:boolean}}}).qwenCheck.info);

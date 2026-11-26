@@ -19,6 +19,7 @@
     "pretest": "node scripts/build-native.mjs",
     "native": "node scripts/start-native.mjs",
     "qwen:setup": "node scripts/stage-qwen.mjs",
+    "local": "npm run build:vercel && next start",
     "test:browser": "playwright test"
   },
   "dependencies": {
