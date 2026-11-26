@@ -134,14 +134,16 @@ test('answer client requires completion and reads a final frame without a newlin
   await assert.rejects(collect(),/Upstream failed/);
 });
 
-test('clone reserve keeps the base on fast engines and covers the rest of the phrase on slow ones',()=>{
-  const phrase={characters:140,audioSeconds:2,elapsedSeconds:1,secondsPerCharacter:.07};
-  assert.equal(cloneReserveSeconds(phrase,2.56),2.56);
-  assert.equal(cloneReserveSeconds({...phrase,audioSeconds:9.8},2.56),2.56);
-  // Half real time: 7.8 s left to speak takes 15.6 s to generate, so 7.8 s must already be buffered (plus margin).
-  const slow=cloneReserveSeconds({...phrase,elapsedSeconds:4},2.56);
-  assert.ok(Math.abs(slow-(7.8*1*1.2+.3))<1e-9,String(slow));
-  // Simulate playback from that reserve: audio never runs out before the phrase is generated.
-  const speed=.5,remaining=7.8;let played=0,generated=0;
-  for(let t=0;t<=remaining/speed;t+=.01){generated=Math.min(remaining,speed*t);played=t;assert.ok(slow+generated>=Math.min(played,slow+remaining)-1e-9);}
+test('clone reserve keeps the base when the engine keeps ahead and covers the rest of the answer otherwise',()=>{
+  assert.equal(cloneReserveSeconds({remainingSeconds:12,speed:1.4,waitSeconds:0},2.56),2.56);
+  // 20 s left at 1.3x real time saves 4.6 s, which pays for one more 3 s prefill.
+  assert.equal(cloneReserveSeconds({remainingSeconds:20,speed:1.3,waitSeconds:3},2.56),2.56);
+  // Half real time: 12 s still to speak takes 24 s to make plus 2 s of prefill, so 14 s (plus margin) must be buffered.
+  const reserve=cloneReserveSeconds({remainingSeconds:12,speed:.5,waitSeconds:2},2.56);
+  assert.ok(Math.abs(reserve-(14*1.2+.3))<1e-9,String(reserve));
+  // Play from that reserve: the prefill pause comes first (worst case), then half-speed generation. Never runs dry.
+  for(let t=0;t<=26+reserve;t+=.01){
+    const made=Math.min(12,Math.max(0,t-2)*.5);
+    assert.ok(reserve+made>=Math.min(t,reserve+12)-1e-9,`ran dry at ${t}s`);
+  }
 });

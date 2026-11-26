@@ -14,16 +14,15 @@ export function combineClonePhrases(phrases:StreamedPhrase[],cursor:number,sourc
 }
 
 /**
- * Seconds of audio to hold before playback (re)starts mid-phrase, so a CPU slower than real time does not run dry.
- * Speaking the rest of the phrase takes `remaining` seconds, and generating it takes `remaining/speed`. Starting with
- * `buffered` seconds therefore covers the phrase only when buffered >= remaining*(1/speed-1). Speed is measured from
- * the phrase request, so the reference prefill counts against it. Fast engines keep the fixed base reserve.
+ * Seconds of audio to hold before playback (re)starts, so a CPU slower than real time never runs dry.
+ * Making the rest of the answer takes remainingSeconds/speed at the steady speed (audio seconds per wall second
+ * between chunks), plus `waitSeconds` of reference prefill for the phrases not started yet. Speaking it takes
+ * remainingSeconds, so playback started with `buffered` seconds finishes without a gap when
+ * buffered >= remainingSeconds*(1/speed-1) + waitSeconds. Engines that keep ahead start with `base`.
  */
-export function cloneReserveSeconds(phrase:{characters:number;audioSeconds:number;elapsedSeconds:number;secondsPerCharacter:number},base:number){
-  const remaining=Math.max(0,phrase.characters*phrase.secondsPerCharacter-phrase.audioSeconds);
-  const speed=phrase.audioSeconds/Math.max(.001,phrase.elapsedSeconds);
-  if(speed>=1||remaining===0)return base;
-  return Math.max(base,remaining*(1/speed-1)*1.2+.3);
+export function cloneReserveSeconds({remainingSeconds,speed,waitSeconds}:{remainingSeconds:number;speed:number;waitSeconds:number},base:number){
+  const shortfall=Math.max(0,remainingSeconds)*(1/Math.max(.05,speed)-1)+waitSeconds;
+  return shortfall>0?Math.max(base,shortfall*1.2+.3):base;
 }
 
 const FIRST_MIN=3,PHRASE_MIN=55,CLAUSE_AT=130,HARD_MAX=200,FIRST_FORCE=70;

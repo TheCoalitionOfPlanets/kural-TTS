@@ -10,7 +10,8 @@ test('hosted Madhan-tuned and Kavi-tuned synthesize in-browser on the Q7 runtime
   await page.route(/\/api\/(?:clone|tts)$/,route=>route.request().method()==='POST'?route.abort():route.continue());
   await page.route('**/api/tts',route=>route.fulfill({json:{mode:'browser'}}));
   await page.route('**/engine/tts.worker.js',route=>route.fulfill({contentType:'text/javascript',body:"self.onmessage=()=>self.postMessage({type:'ready',info:{model:'test',sampleRate:24000,warmed:true}});"}));
-  await mockAnswer(page,'My appointment is tomorrow morning at ten thirty.');
+  // Long enough for several phrases, so the gap check also covers phrase boundaries.
+  await mockAnswer(page,'My appointment is tomorrow morning at ten thirty. Please remind me an hour before, so I can leave on time. The clinic is across the river, and traffic near the bridge is slow after nine. I will bring the forms, my insurance card, and the questions we wrote last week. If the doctor runs late, I can wait in the cafe downstairs and read my book.');
   await page.addInitScript(()=>{
     const state={info:null as null|{provider:string;model:string;cached:boolean},records:[] as {at:number;duration:number;wallTime:number}[]};
     (window as unknown as {qwenCheck:typeof state}).qwenCheck=state;
@@ -43,12 +44,13 @@ test('hosted Madhan-tuned and Kavi-tuned synthesize in-browser on the Q7 runtime
     // Speed is a pitch-preserving stretch of the generated audio; the tuned voices start at 1.0x.
     const slider=page.getByLabel('Speed',{exact:true});
     await expect(slider).toBeEnabled();await expect(slider).toHaveValue('1');
-    await slider.fill('1.3');await expect(slider).toHaveValue('1.3');
+    const speed=process.env.TEST_QWEN_SPEED??'1.3';
+    await slider.fill(speed);await expect(slider).toHaveValue(speed);
     await page.keyboard.press('Escape');
     await page.getByLabel('Ask the assistant',{exact:true}).fill('Read the appointment sentence.');
     const started=await page.evaluate(()=>performance.now());
     await page.getByRole('button',{name:'Send',exact:true}).click();
-    await expect(page.getByRole('button',{name:'Play this answer aloud'}).last()).toBeEnabled({timeout:90000});
+    await expect(page.getByRole('button',{name:'Play this answer aloud'}).last()).toBeEnabled({timeout:600_000});
     const records=await page.evaluate(()=>(window as unknown as {qwenCheck:{records:{at:number;duration:number;wallTime:number}[]}}).qwenCheck.records);
     expect(records.length).toBeGreaterThan(0);
     const gaps=records.slice(1).map((record,index)=>Math.max(0,record.at-records[index].at-records[index].duration));
