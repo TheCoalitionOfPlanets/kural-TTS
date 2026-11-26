@@ -2,6 +2,7 @@ import {LatestJobQueue} from './latest-job';
 import {readLimitedBody} from './http-body';
 import type {GenerateRequest, WorkerReply} from './types';
 import {qwenModelUrl,qwenVoice} from './qwen-source.mjs';
+import {TimeStretch} from './time-stretch';
 
 type Runtime = {
   start(request: string, reference: Float32Array): string;
@@ -58,7 +59,7 @@ async function initialize(key: unknown, modelBaseUrl?: string) {
   scope.postMessage({type:'ready',info:{
     model:`${voice.label} · fine-tuned Qwen3-TTS 0.6B Q7`, revision:voice.model.revision,
     provider:'WebAssembly CPU', threads, sampleRate, loadMs:performance.now()-start,
-    cached:progress.cache===progress.total, warmed:true, streaming:true, naturalPaceOnly:true,
+    cached:progress.cache===progress.total, warmed:true, streaming:true, naturalPaceOnly:false,
   }});
   return {runtime, reference, transcript, describe: (error: unknown) => loader.describe(error,glue)};
 }
@@ -73,7 +74,9 @@ const jobs = new LatestJobQueue<GenerateRequest>(async (request,isCurrent) => {
   if(!ready)throw new Error('The Qwen browser voice is not loaded.');
   const {runtime, reference, transcript, describe} = await ready;
   if(!isCurrent())return;
-  const full = new Float32Array(maxFrames * 1920);
+  // The model has no speed control; the stretch changes speaking speed after generation, keeping pitch.
+  const stretch = new TimeStretch(request.speed);
+  const full = new Float32Array(Math.ceil(maxFrames * 1920 / request.speed) + 1920);
   let length = 0, sent = 0, index = 0, peak = 0;
   const sendChunk = () => {
     const chunk = full.slice(sent,length);
@@ -86,12 +89,13 @@ const jobs = new LatestJobQueue<GenerateRequest>(async (request,isCurrent) => {
     for(let step = 0; step < 1024; step++){
       if(!isCurrent()){runtime.cancel();return;}
       const progress = JSON.parse(runtime.step()) as {frames:number; done:boolean};
-      const samples = runtime.speech();
-      if(samples.length+length>full.length)throw new Error('Qwen exceeded the audio limit.');
-      for(const sample of samples){
+      const generated = runtime.speech();
+      for(const sample of generated){
         if(!Number.isFinite(sample)||Math.abs(sample)>=1)throw new Error('Qwen returned invalid audio.');
         peak = Math.max(peak, Math.abs(sample));
       }
+      const samples = stretch.push(generated, progress.done);
+      if(samples.length+length>full.length)throw new Error('Qwen exceeded the audio limit.');
       full.set(samples,length);
       length += samples.length;
       if(progress.done){

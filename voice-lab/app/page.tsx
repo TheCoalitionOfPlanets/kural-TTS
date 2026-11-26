@@ -249,7 +249,7 @@ export default function Home(){
     }
     setServerMode(configuration.mode==='native');
     streamingVoice.current=configuration.browserClone===true||configuration.info?.streaming===true;
-    setNaturalPaceOnly(configuration.browserClone===true||configuration.info?.naturalPaceOnly===true);
+    setNaturalPaceOnly(configuration.info?.naturalPaceOnly===true);
     const workerUrl=configuration.browserClone?'/engine/qwen-browser.worker.js'
       :voice==='Female Student'?'/engine/jack.worker.js?voice=female-student&name=Female%20Student'
       :voice==='Jack'?'/engine/jack.worker.js':configuration.mode==='native'?'/engine/native.worker.js'
@@ -352,6 +352,8 @@ export default function Home(){
     setVoiceMenuOpen(false);
     if(next===voice||busy)return;
     // Each voice has its own engine: switching loads it, as a retry does.
+    // The tuned voices start at their natural pace; the slider still changes it.
+    if(FINETUNED[next])setSpeed(1);
     stop();stopReplay();setError('');readyRef.current=false;setReady(false);setLoading(FINETUNED[next]?`Loading ${next}…`:next==='Jack'?'Loading Jack…':next==='Female Student'?'Loading Female Student…':'Loading model…');setProgress(0);setAccelerationStatus('');setVoice(next);
   }
   function toggleTheme(){

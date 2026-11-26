@@ -40,7 +40,10 @@ test('hosted Madhan-tuned and Kavi-tuned synthesize in-browser on the Q7 runtime
     const info=await page.evaluate(()=>(window as unknown as {qwenCheck:{info:{provider:string;model:string;cached:boolean}}}).qwenCheck.info);
     expect(info.provider).toBe('WebAssembly CPU');expect(info.model).toBe(`${voice} · fine-tuned Qwen3-TTS 0.6B Q7`);
     await page.getByRole('button',{name:'Speech settings'}).click();
-    await expect(page.getByLabel('Natural pace',{exact:true})).toBeDisabled();
+    // Speed is a pitch-preserving stretch of the generated audio; the tuned voices start at 1.0x.
+    const slider=page.getByLabel('Speed',{exact:true});
+    await expect(slider).toBeEnabled();await expect(slider).toHaveValue('1');
+    await slider.fill('1.3');await expect(slider).toHaveValue('1.3');
     await page.keyboard.press('Escape');
     await page.getByLabel('Ask the assistant',{exact:true}).fill('Read the appointment sentence.');
     const started=await page.evaluate(()=>performance.now());
