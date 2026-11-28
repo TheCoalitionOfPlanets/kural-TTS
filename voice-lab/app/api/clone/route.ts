@@ -49,7 +49,8 @@ export async function GET(request:Request){
   const host=request.headers.get('host')??url.host;
   const origin=request.headers.get('origin');
   const localReference=reference&&/^127\.0\.0\.1(?::\d+)?$|^localhost(?::\d+)?$|^\[::1\](?::\d+)?$/.test(host)?reference:undefined;
-  const hosted=process.env.KURAL_QWEN_BROWSER_HOSTED==='1';
+  // On unless set to 0: the bundles and profiles are public, and Vercel ignores `env` in vercel.json.
+  const hosted=process.env.KURAL_QWEN_BROWSER_HOSTED!=='0';
   const sameOrigin=!['cross-site','same-site'].includes(request.headers.get('sec-fetch-site')??'')&&(!origin||origin===url.protocol+'//'+host);
   const browserClone=(localReference||hosted)&&sameOrigin;
   if(url.searchParams.has('reference')){
