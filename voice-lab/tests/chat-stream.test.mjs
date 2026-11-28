@@ -1,12 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {AnswerSegmenter,cloneReserveSeconds,combineClonePhrases,streamAnswer} from '../lib/chat-stream.ts';
+import {AnswerSegmenter,cloneReserveSeconds,cloneTempo,combineClonePhrases,streamAnswer} from '../lib/chat-stream.ts';
 
 test('clone batches preserve source text and offsets within the native request limit',()=>{
   const source='First sentence.\nNext sentence. '+ 'Last '.repeat(50);
   const phrases=[{start:0,end:15,text:source.slice(0,15)},{start:16,end:30,text:source.slice(16,30)},{start:31,end:source.length,text:source.slice(31)}];
   // The first request stays short; later requests merge.
   combineClonePhrases(phrases,0,source);
+  assert.equal(phrases.length,3);
+  // A slow engine (limit 0) keeps sentence-sized requests.
+  combineClonePhrases(phrases,1,source,0);
   assert.equal(phrases.length,3);
   combineClonePhrases(phrases,1,source);
   assert.equal(phrases.length,2);assert.deepEqual(phrases[1],{start:16,end:source.length,text:source.slice(16)});
@@ -147,13 +150,22 @@ test('answer client requires completion and reads a final frame without a newlin
   await assert.rejects(collect(),/Upstream failed/);
 });
 
+test('clone tempo eases the pace by at most 10% and only when the engine cannot keep up',()=>{
+  assert.equal(cloneTempo({speed:1,natural:0,covered:false}),1);
+  assert.equal(cloneTempo({speed:1,natural:1.2,covered:false}),1);
+  assert.equal(cloneTempo({speed:1,natural:.88,covered:true}),1);
+  assert.equal(cloneTempo({speed:1,natural:.95,covered:false}),.95);
+  assert.equal(cloneTempo({speed:1,natural:.5,covered:false}),.9);
+  assert.ok(Math.abs(cloneTempo({speed:1.3,natural:.88,covered:false})-1.17)<1e-9);
+});
+
 test('clone reserve keeps the base when the engine keeps ahead and covers the rest of the answer otherwise',()=>{
   assert.equal(cloneReserveSeconds({remainingSeconds:12,speed:1.4,waitSeconds:0},2.56),2.56);
   // 20 s left at 1.3x real time saves 4.6 s, which pays for one more 3 s prefill.
   assert.equal(cloneReserveSeconds({remainingSeconds:20,speed:1.3,waitSeconds:3},2.56),2.56);
   // Half real time: 12 s still to speak takes 24 s to make plus 2 s of prefill, so 14 s (plus margin) must be buffered.
   const reserve=cloneReserveSeconds({remainingSeconds:12,speed:.5,waitSeconds:2},2.56);
-  assert.ok(Math.abs(reserve-(14*1.2+.3))<1e-9,String(reserve));
+  assert.ok(Math.abs(reserve-(14*1.5+.3))<1e-9,String(reserve));
   // Play from that reserve: the prefill pause comes first (worst case), then half-speed generation. Never runs dry.
   for(let t=0;t<=26+reserve;t+=.01){
     const made=Math.min(12,Math.max(0,t-2)*.5);

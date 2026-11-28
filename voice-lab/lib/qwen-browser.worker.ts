@@ -22,6 +22,8 @@ type Loader = {
 const scope = self as unknown as {postMessage(data: WorkerReply, transfer?: Transferable[]): void; onmessage: ((event: MessageEvent) => void) | null};
 const sampleRate = 24000, maxFrames = 384;
 let ready: ReturnType<typeof initialize> | undefined;
+// The request being stretched, so the page can ease its pace mid-sentence.
+let stretching: {job: string; stretch: TimeStretch} | undefined;
 
 async function initialize(key: unknown, modelBaseUrl?: string) {
   const voice = qwenVoice(key);
@@ -57,12 +59,30 @@ async function initialize(key: unknown, modelBaseUrl?: string) {
       scope.postMessage({type:'loading',progress:percent,message});
     },
   });
+  scope.postMessage({type:'loading',progress:99,message});
+  const timing = warmUp(runtime, reference, transcript);
   scope.postMessage({type:'ready',info:{
     model:`${voice.label} · fine-tuned Qwen3-TTS 0.6B Q7`, revision:voice.model.revision,
     provider:'WebAssembly CPU', threads, sampleRate, loadMs:performance.now()-start,
-    cached:progress.cache===progress.total, warmed:true, streaming:true, naturalPaceOnly:false,
+    cached:progress.cache===progress.total, warmed:true, streaming:true, naturalPaceOnly:false, timing,
   }});
   return {runtime, reference, transcript, describe: (error: unknown) => loader.describe(error,glue)};
+}
+
+/** One short request before the first answer: the WebAssembly code reaches its optimized tier, and this device's
+ * prefill (time to the first 0.4 s chunk) and steady speed are measured as the page measures them. */
+function warmUp(runtime: Runtime, reference: Float32Array, transcript: string) {
+  const start = performance.now();
+  let first = 0, made = 0, steady = 0;
+  runtime.start(JSON.stringify({text:'Hello, this is a short warm up.', language:'english', reference_text:transcript, seed:42, max_frames:48}), reference);
+  for(let step = 0; step < 256; step++){
+    const done = (JSON.parse(runtime.step()) as {done:boolean}).done, samples = runtime.speech().length;
+    if(first)steady += samples;
+    else if((made += samples) >= 9600)first = performance.now();
+    if(done)return {prefillMs:first ? first - start : performance.now() - start, ms:first ? performance.now() - first : 0, natural:steady / sampleRate};
+  }
+  runtime.cancel();
+  return undefined;
 }
 
 async function getText(url: URL, limit: number) {
@@ -77,7 +97,9 @@ const jobs = new LatestJobQueue<GenerateRequest>(async (request,isCurrent) => {
   if(!isCurrent())return;
   // The model has no speed control; the stretch changes speaking speed after generation, keeping pitch.
   const stretch = new TimeStretch(request.speed);
-  const full = new Float32Array(Math.ceil(maxFrames * 1920 / request.speed) + 1920);
+  stretching = {job: request.job, stretch};
+  // Sized for the slowest pace the page may ease to mid-sentence.
+  const full = new Float32Array(Math.ceil(maxFrames * 1920 / .5) + 1920);
   let length = 0, sent = 0, index = 0, peak = 0;
   const sendChunk = () => {
     const chunk = full.slice(sent,length);
@@ -122,4 +144,5 @@ scope.onmessage = ({data}) => {
     void ready.catch(error=>scope.postMessage({type:'error',message:error instanceof Error?error.message:'The Qwen browser voice could not load.'}));
   }else if(data.type==='generate')jobs.submit(data);
   else if(data.type==='cancel')jobs.cancel(data.job);
+  else if(data.type==='tempo'&&stretching?.job===data.job&&data.speed>=.5&&data.speed<=2)stretching?.stretch.setSpeed(data.speed);
 };
