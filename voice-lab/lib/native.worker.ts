@@ -6,11 +6,12 @@ import type {EngineInfo,GenerateRequest,SpeechConfiguration,WorkerReply} from '.
 const scope=self as unknown as {postMessage:(data:WorkerReply,transfer?:Transferable[])=>void;onmessage:((event:MessageEvent)=>void)|null};
 let loading:Promise<void>|undefined;
 let active:{job:string;controller:AbortController}|null=null;
+const endpoint='/api/tts';
 const send=(data:WorkerReply)=>scope.postMessage(data);
 async function initialize(info?:EngineInfo){
   send({type:'loading',progress:20,message:'Connecting to the speech service…'});
   if(!info){
-    const response=await fetch('/api/tts',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+    const response=await fetch(endpoint,{cache:'no-store',signal:AbortSignal.timeout(10000)});
     const data=await response.json() as SpeechConfiguration;
     if(!response.ok||data.mode!=='native'||!data.ready)throw new Error(data.error??'Server speech is not available.');
     info=data.info;
@@ -23,7 +24,7 @@ const jobs=new LatestJobQueue<GenerateRequest>(async(message,isCurrent)=>{
   const controller=new AbortController();active={job:message.job,controller};
   try{
     const started=performance.now();
-    const response=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:message.text,voice:message.voice,speed:message.speed,format:'f32',continuation:message.continuation}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(60000)])});
+    const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:message.text,voice:message.voice,speed:message.speed,format:'f32',continuation:message.continuation}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(60000)])});
     if(!response.ok){const body=await response.json() as {error?:string};throw new Error(body.error??'Speech generation failed. Please retry.');}
     const bytes=await readLimitedBody(response,MAX_AUDIO_BYTES);
     const pcm=decodePcm(bytes,response.headers.get('x-speech-format')??'',Number(response.headers.get('x-speech-samples')),Number(response.headers.get('x-speech-sample-rate')));

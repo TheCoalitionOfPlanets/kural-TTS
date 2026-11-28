@@ -1,0 +1,104 @@
+[
+  {
+    "path": "RUNTIME-LICENSE.txt",
+    "url": "https://raw.githubusercontent.com/fusor-rs/fusor-ai/33b1c20369976af0862ed7ca96cbfd000a13e74a/LICENSE",
+    "bytes": 1062,
+    "sha256": "b34d36a9d1d848b09e80fae4c50aa6ad4ca452452ce4ba87069e21db1f919a90"
+  },
+  {
+    "path": "dist/host/compute.js",
+    "url": "https://raw.githubusercontent.com/fusor-rs/fusor-ai/33b1c20369976af0862ed7ca96cbfd000a13e74a/packages/host/compute.js",
+    "bytes": 1970,
+    "sha256": "92cc96491c7c79fa951b677fbea4a304a5f4ffd41d5e5d29c7c1c339b3c33615"
+  },
+  {
+    "path": "dist/host/loader.js",
+    "url": "https://huggingface.co/spaces/fusorlabs/qwen3-tts-wasm/resolve/b3f37b4c4f85f2fb21dd67f6ac102592703f57ed/engine/dist/host/loader.js",
+    "bytes": 8780,
+    "sha256": "e92fad5463aa477182e507cdb7ee4d2d47182b481c99bc242d57a889433b91a8"
+  },
+  {
+    "path": "dist/host/protocol.js",
+    "url": "https://raw.githubusercontent.com/fusor-rs/fusor-ai/33b1c20369976af0862ed7ca96cbfd000a13e74a/packages/host/protocol.js",
+    "bytes": 439,
+    "sha256": "2461f33fc7711854698196e8477a3de0c4b31360d56b6f52aeb5cc7eb306dc53"
+  },
+  {
+    "path": "dist/host/worker.js",
+    "url": "https://huggingface.co/spaces/fusorlabs/qwen3-tts-wasm/resolve/b3f37b4c4f85f2fb21dd67f6ac102592703f57ed/engine/dist/host/worker.js",
+    "bytes": 3944,
+    "sha256": "55b771d7026d0358cbb680ed15d768e27323ce02c6222e9504c8c94a5abaa1c2"
+  },
+  {
+    "path": "dist/web-single/qwen3_tts_runtime.js",
+    "url": "https://huggingface.co/spaces/fusorlabs/qwen3-tts-wasm/resolve/b3f37b4c4f85f2fb21dd67f6ac102592703f57ed/engine/dist/web-single/qwen3_tts_runtime.js",
+    "bytes": 14285,
+    "sha256": "04fe6a6d5d98875e679ac82369fb89cc10f32285b60996bc7aa2363eb894dddc"
+  },
+  {
+    "path": "dist/web-single/qwen3_tts_runtime_bg.wasm",
+    "url": "https://huggingface.co/spaces/fusorlabs/qwen3-tts-wasm/resolve/b3f37b4c4f85f2fb21dd67f6ac102592703f57ed/engine/dist/web-single/qwen3_tts_runtime_bg.wasm",
+    "bytes": 3951248,
+    "sha256": "3d3bbeb0d01adedf42cbaa008e885119f7c6d7eb2f140234a81229035c51014c"
+  },
+  {
+    "path": "dist/web-single-relaxed/qwen3_tts_runtime.js",
+    "url": "https://huggingface.co/spaces/fusorlabs/qwen3-tts-wasm/resolve/b3f37b4c4f85f2fb21dd67f6ac102592703f57ed/engine/dist/web-single-relaxed/qwen3_tts_runtime.js",
+    "bytes": 14285,
+    "sha256": "04fe6a6d5d98875e679ac82369fb89cc10f32285b60996bc7aa2363eb894dddc"
+  },
+  {
+    "path": "dist/web-single-relaxed/qwen3_tts_runtime_bg.wasm",
+    "url": "https://huggingface.co/spaces/fusorlabs/qwen3-tts-wasm/resolve/b3f37b4c4f85f2fb21dd67f6ac102592703f57ed/engine/dist/web-single-relaxed/qwen3_tts_runtime_bg.wasm",
+    "bytes": 4042573,
+    "sha256": "4ab8187d45ff96fb3e1284692a0faa0a9380fdaab9bdc63e6de1a45649a93ab5"
+  },
+  {
+    "path": "dist/web-threaded/qwen3_tts_runtime.js",
+    "url": "https://huggingface.co/spaces/fusorlabs/qwen3-tts-wasm/resolve/b3f37b4c4f85f2fb21dd67f6ac102592703f57ed/engine/dist/web-threaded/qwen3_tts_runtime.js",
+    "bytes": 18965,
+    "sha256": "c4c196ebca1c61e9c55e74f6834b048b315a82026be239c5ff379e74266b4f46"
+  },
+  {
+    "path": "dist/web-threaded/qwen3_tts_runtime_bg.wasm",
+    "url": "https://huggingface.co/spaces/fusorlabs/qwen3-tts-wasm/resolve/b3f37b4c4f85f2fb21dd67f6ac102592703f57ed/engine/dist/web-threaded/qwen3_tts_runtime_bg.wasm",
+    "bytes": 3982335,
+    "sha256": "e7e767fa0441b69befd7552d75a590f3c8ed7abeedf2d0a4638d3c7f239c9fc9"
+  },
+  {
+    "path": "dist/web-threaded/snippets/wasm-bindgen-rayon-38edf6e439f6d70d/src/protocol.js",
+    "url": "https://huggingface.co/spaces/fusorlabs/qwen3-tts-wasm/resolve/b3f37b4c4f85f2fb21dd67f6ac102592703f57ed/engine/dist/web-threaded/snippets/wasm-bindgen-rayon-38edf6e439f6d70d/src/protocol.js",
+    "bytes": 439,
+    "sha256": "2461f33fc7711854698196e8477a3de0c4b31360d56b6f52aeb5cc7eb306dc53"
+  },
+  {
+    "path": "dist/web-threaded/snippets/wasm-bindgen-rayon-38edf6e439f6d70d/src/workerHelpers.no-bundler.js",
+    "url": "https://huggingface.co/spaces/fusorlabs/qwen3-tts-wasm/resolve/b3f37b4c4f85f2fb21dd67f6ac102592703f57ed/engine/dist/web-threaded/snippets/wasm-bindgen-rayon-38edf6e439f6d70d/src/workerHelpers.no-bundler.js",
+    "bytes": 2136,
+    "sha256": "1f2eee2d24aff6d5337efbc166e0d2242f0a1067cff564eb935354d8ecfe4d21"
+  },
+  {
+    "path": "dist/web-threaded-relaxed/qwen3_tts_runtime.js",
+    "url": "https://huggingface.co/spaces/fusorlabs/qwen3-tts-wasm/resolve/b3f37b4c4f85f2fb21dd67f6ac102592703f57ed/engine/dist/web-threaded-relaxed/qwen3_tts_runtime.js",
+    "bytes": 18965,
+    "sha256": "c4c196ebca1c61e9c55e74f6834b048b315a82026be239c5ff379e74266b4f46"
+  },
+  {
+    "path": "dist/web-threaded-relaxed/qwen3_tts_runtime_bg.wasm",
+    "url": "https://huggingface.co/spaces/fusorlabs/qwen3-tts-wasm/resolve/b3f37b4c4f85f2fb21dd67f6ac102592703f57ed/engine/dist/web-threaded-relaxed/qwen3_tts_runtime_bg.wasm",
+    "bytes": 4076109,
+    "sha256": "b9cb8b0d0cfa480e94a0f3e84046b464e1fde5e17011bea7834f9388e20d47c0"
+  },
+  {
+    "path": "dist/web-threaded-relaxed/snippets/wasm-bindgen-rayon-38edf6e439f6d70d/src/protocol.js",
+    "url": "https://huggingface.co/spaces/fusorlabs/qwen3-tts-wasm/resolve/b3f37b4c4f85f2fb21dd67f6ac102592703f57ed/engine/dist/web-threaded-relaxed/snippets/wasm-bindgen-rayon-38edf6e439f6d70d/src/protocol.js",
+    "bytes": 439,
+    "sha256": "2461f33fc7711854698196e8477a3de0c4b31360d56b6f52aeb5cc7eb306dc53"
+  },
+  {
+    "path": "dist/web-threaded-relaxed/snippets/wasm-bindgen-rayon-38edf6e439f6d70d/src/workerHelpers.no-bundler.js",
+    "url": "https://huggingface.co/spaces/fusorlabs/qwen3-tts-wasm/resolve/b3f37b4c4f85f2fb21dd67f6ac102592703f57ed/engine/dist/web-threaded-relaxed/snippets/wasm-bindgen-rayon-38edf6e439f6d70d/src/workerHelpers.no-bundler.js",
+    "bytes": 2136,
+    "sha256": "1f2eee2d24aff6d5337efbc166e0d2242f0a1067cff564eb935354d8ecfe4d21"
+  }
+]

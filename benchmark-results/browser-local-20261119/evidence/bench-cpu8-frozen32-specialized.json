@@ -1,0 +1,233 @@
+{
+  "startedAt": "2026-11-19T07:14:02.305Z",
+  "status": "failed",
+  "provider": "wasm",
+  "requestedThreads": 8,
+  "repeats": 1,
+  "limitMs": 60000,
+  "seed": 42,
+  "speed": 1,
+  "model": {
+    "path": "/home/dj/projects/cdc/kural-tts/voice-lab/outputs/madhan/cached-fp32-frozen32-v2",
+    "manifest": {
+      "name": "madhan-6",
+      "architecture": "F5TTS_v1_Base",
+      "sourceSha256": "0e1743609c774bb765b9a527bbdba78605d6a95ffe6e487b46b99b327035bacf",
+      "sourceCommit": "600e5fdfbf319f84735557aca80a7aaf60d487e6",
+      "sampleRate": 24000,
+      "steps": 32,
+      "cfgStrength": 2,
+      "maxFrames": 2048,
+      "precision": "float32",
+      "nFft": 1024,
+      "hopLength": 256,
+      "validation": {
+        "diffusion": [
+          {
+            "frames": 128,
+            "max_abs_error": 0.00002352893352508545
+          },
+          {
+            "frames": 173,
+            "max_abs_error": 0.000022172927856445312
+          }
+        ],
+        "decoderMaxAbsError": 6.82193785905838e-7,
+        "cachedGraph": {
+          "encoderNodes": 288,
+          "stepNodes": 7715,
+          "comparisons": [
+            {
+              "frames": 128,
+              "time": 0,
+              "maxAbsError": 0.0000095367431640625
+            },
+            {
+              "frames": 128,
+              "time": 0.3284410536289215,
+              "maxAbsError": 0.000012874603271484375
+            },
+            {
+              "frames": 128,
+              "time": 0.9509323239326477,
+              "maxAbsError": 0.0000171661376953125
+            },
+            {
+              "frames": 173,
+              "time": 0,
+              "maxAbsError": 0.000009059906005859375
+            },
+            {
+              "frames": 173,
+              "time": 0.3284410536289215,
+              "maxAbsError": 0.000017642974853515625
+            },
+            {
+              "frames": 173,
+              "time": 0.9509323239326477,
+              "maxAbsError": 0.0000152587890625
+            }
+          ],
+          "quality": "Numerical screen only; full browser audio and listening require separate comparison."
+        }
+      },
+      "files": {
+        "diffusion.onnx": {
+          "sha256": "5f39dc70aa0da3759116c0e68470ad635b7a580a8a4c4e6c18b28ffbd0fb1e72",
+          "bytes": 796067813
+        },
+        "encoder.onnx": {
+          "sha256": "c3cc74308bb737085c1bb2f06898e237d23b37fcbfe23869a10949b22040bb35",
+          "bytes": 38994018
+        },
+        "conditioning.json": {
+          "sha256": "e3e590a1305196565ee4856d242793bb05a25f4cc7d256f96a20acc6d7a98174",
+          "bytes": 2260511
+        },
+        "vocoder.onnx": {
+          "sha256": "9c0463ea3d83aa0ffdb4fa0cde4713d97942bbb707edd4eebf7aeee8e57080fc",
+          "bytes": 54155765
+        }
+      },
+      "encoder": "encoder.onnx",
+      "cacheOutputs": [
+        "/transformer/text_embed/Where_4_output_0",
+        "/transformer/text_embed_1/Where_4_output_0",
+        "/transformer/input_embed_1/ConstantOfShape_output_0"
+      ],
+      "frozenSchedule": {
+        "indexInput": "step_index",
+        "times": [
+          0,
+          0.0012045437470078468,
+          0.004815273452550173,
+          0.010823490098118782,
+          0.019214719533920288,
+          0.0299687460064888,
+          0.04305966570973396,
+          0.0584559366106987,
+          0.07612046599388123,
+          0.0960107073187828,
+          0.11807873845100403,
+          0.14227138459682465,
+          0.1685303896665573,
+          0.19679246842861176,
+          0.22698955237865448,
+          0.2590488791465759,
+          0.2928932309150696,
+          0.3284410536289215,
+          0.36560672521591187,
+          0.4043006896972656,
+          0.44442975521087646,
+          0.4858972430229187,
+          0.5286032557487488,
+          0.5724449157714844,
+          0.6173165440559387,
+          0.6631101369857788,
+          0.7097153067588806,
+          0.7570198178291321,
+          0.8049097061157227,
+          0.8532695174217224,
+          0.901982843875885,
+          0.9509323239326477
+        ],
+        "evaluatedTimeNodes": 576,
+        "tables": 134,
+        "tableBytes": 35127296,
+        "sourceGraphBytes": 1368045176,
+        "specializedGraphBytes": 835060916
+      }
+    }
+  },
+  "environment": {
+    "harnessCpu": "Intel(R) Core(TM) Ultra 9 185H",
+    "harnessLogicalProcessors": 22,
+    "harnessOs": "6.18.64-1-lts",
+    "harnessMemoryBytes": 33040494592,
+    "remoteBrowser": false,
+    "browser": "158.0.8127.36",
+    "graphics": {
+      "devices": [
+        {
+          "vendorId": 32902,
+          "deviceId": 32085,
+          "vendorString": "Google Inc. (Intel)",
+          "deviceString": "ANGLE (Intel, Vulkan 1.4.354 (Intel(R) Arc(tm) Graphics (MTL) (0x00007D55)), Intel open-source Mesa driver-26.2.7)",
+          "driverVendor": "Mesa",
+          "driverVersion": "driver"
+        }
+      ],
+      "renderer": "ANGLE (Intel, Vulkan 1.4.354 (Intel(R) Arc(tm) Graphics (MTL) (0x00007D55)), Intel open-source Mesa driver-26.2.7)",
+      "features": {
+        "2d_canvas": "enabled",
+        "direct_rendering_display_compositor": "disabled_off_ok",
+        "gpu_compositing": "disabled_software",
+        "multiple_raster_threads": "enabled_on",
+        "opengl": "enabled_on",
+        "rasterization": "enabled",
+        "skia_graphite": "disabled_off",
+        "trees_in_viz": "disabled_off",
+        "video_decode": "enabled",
+        "video_encode": "disabled_software",
+        "vulkan": "enabled_on",
+        "webgl": "enabled_readback",
+        "webgpu": "enabled_readback",
+        "webgpu_on_vk_via_gl_interop": "disabled_off",
+        "webnn": "disabled_off"
+      }
+    },
+    "runtime": {
+      "platform": "Linux x86_64",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "hardwareConcurrency": 22
+    }
+  },
+  "info": {
+    "provider": "wasm",
+    "threads": 8,
+    "precision": "float32",
+    "cachedGraph": true,
+    "specializeShapes": true,
+    "loadMs": 3064.2599999997765,
+    "isolated": true,
+    "hardwareConcurrency": 22
+  },
+  "warmups": [
+    {
+      "case": "short",
+      "text": "We finished the project together.",
+      "trial": -1,
+      "error": "Generation time limit exceeded.",
+      "totalMs": 60000.41500000097,
+      "lastProgress": {
+        "type": "progress",
+        "step": 7,
+        "elapsedMs": 58408.015000000596,
+        "frames": 1336
+      }
+    }
+  ],
+  "trials": [],
+  "errors": [
+    "short: Generation time limit exceeded."
+  ],
+  "console": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ],
+  "methodology": "Fixed text and deterministic initial noise; all 32 steps and original reference. Local verified assets. Initialization and one warmup per case excluded from warmed generation timing. Complete generation includes preparation, encoder, all steps, CPU/GPU readback, decoding and ISTFT; no playback or WAV writing. Timeouts remain failures. Numerical and waveform screens do not establish unchanged speaker identity.",
+  "workerSha256": "448e53d8bfe152f9df73286272da1e87d839098a9fdce1c907998f939692500a",
+  "applicationWorker": false,
+  "specializeShapes": true,
+  "latencyGate": {
+    "scope": [
+      "short"
+    ],
+    "targetMs": 40000,
+    "maximumMs": 60000,
+    "passed": false,
+    "quality": "Human listening required."
+  }
+}

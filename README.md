@@ -6,7 +6,7 @@ Kural TTS is a browser-based text-to-speech application built on **KittenTTS Nan
 
 By default the model runs on the visitor's device, with no Python server, inference API key or GPU required. An optional persistent native CPU service is implemented locally and selected with server-side configuration. Its two-second release gate has not passed; the public demo still uses browser inference.
 
-The voice selector also includes the trained **Madhan-6** F5 voice. It downloads about **740 MB from Hugging Face** and runs locally on hardware WebGPU with float16 support. The original checkpoint and recording remain private. This experimental voice can be slow; see [Madhan setup, measured results, and non-commercial model terms](voice-lab/docs/MADHAN.md).
+The voice selector also includes **Madhan-tuned** and **Kavi-tuned**, Qwen3-TTS 0.6B voices fine-tuned by Kural 4000. Each downloads a 1.07 GB Q7 bundle from Hugging Face on first use and runs in the browser on the Fusor WebAssembly CPU runtime. See [the fine-tuned voices](voice-lab/README.md#madhan-tuned-and-kavi-tuned-voices).
 
 ![Kural TTS brand preview](voice-lab/public/og.png)
 
@@ -508,3 +508,7 @@ Kural TTS builds on [KittenML/KittenTTS](https://github.com/KittenML/KittenTTS) 
 See [LICENSE](LICENSE) and the browser [third-party notices](voice-lab/THIRD_PARTY.md). Model and voice assets are downloaded separately; their terms are documented by the [KittenTTS Nano model repository](https://huggingface.co/KittenML/kitten-tts-nano-0.8). Bundled component notices, including eSpeak NG, are retained under [voice-lab/public/licenses](voice-lab/public/licenses).
 
 Further reading: [complete browser pipeline](voice-lab/docs/VOICE_PIPELINE.md), [ONNX Runtime Web performance guidance](https://onnxruntime.ai/docs/tutorials/web/performance-diagnosis.html), and [Web Worker documentation](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers).
+
+## Qwen browser clones: Madhan and Kavi
+
+The app now supports reference-based Madhan and Kavi voices using the same 1.068 GB Qwen3-TTS 0.6B Base Q7 model. Speech runs in the browser through WebAssembly; OpenRouter still generates chat replies. The model and private voice packages stay on Hugging Face, outside Git. See [browser voice setup, deployment credentials, privacy, and validation](voice-lab/README.md#madhan-and-kavi-browser-voices-qwen). These Qwen voices are separate from the historical F5 Madhan-6 benchmarks above.

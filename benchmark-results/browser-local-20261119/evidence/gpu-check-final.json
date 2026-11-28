@@ -1,0 +1,27 @@
+{
+  "gpu": {
+    "vendor": "intel",
+    "architecture": "xe-lpg"
+  },
+  "results": [
+    {
+      "length": 3,
+      "maxAbsError": 0
+    },
+    {
+      "length": 257,
+      "maxAbsError": 0
+    },
+    {
+      "length": 1025,
+      "maxAbsError": 0
+    },
+    {
+      "invalidGpuCommandRejected": true,
+      "message": "Diffusion GPU command failed: [Buffer (unlabeled)] used in submit while destroyed.\n - While calling [Queue].Submit([[CommandBuffer]])\n"
+    },
+    {
+      "readbackCancellationPassed": true
+    }
+  ]
+}
