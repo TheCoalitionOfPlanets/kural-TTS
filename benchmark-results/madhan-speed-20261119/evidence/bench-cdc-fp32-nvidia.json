@@ -1,0 +1,90 @@
+{
+  "startedAt": "2026-11-19T06:45:26.195Z",
+  "status": "failed",
+  "provider": "webgpu",
+  "requestedThreads": 1,
+  "repeats": 3,
+  "limitMs": 60000,
+  "seed": 42,
+  "speed": 1,
+  "model": {
+    "path": "/home/dj/projects/cdc/kural-tts/voice-lab/outputs/madhan/fp32-v1",
+    "manifest": {
+      "name": "madhan-6",
+      "architecture": "F5TTS_v1_Base",
+      "sourceSha256": "0e1743609c774bb765b9a527bbdba78605d6a95ffe6e487b46b99b327035bacf",
+      "sourceCommit": "600e5fdfbf319f84735557aca80a7aaf60d487e6",
+      "sampleRate": 24000,
+      "steps": 32,
+      "cfgStrength": 2,
+      "maxFrames": 2048,
+      "precision": "float32",
+      "nFft": 1024,
+      "hopLength": 256,
+      "validation": {
+        "diffusion": [
+          {
+            "frames": 128,
+            "max_abs_error": 0.00002352893352508545
+          },
+          {
+            "frames": 173,
+            "max_abs_error": 0.000022172927856445312
+          }
+        ],
+        "decoderMaxAbsError": 6.82193785905838e-7
+      },
+      "files": {
+        "conditioning.json": {
+          "bytes": 2260511,
+          "sha256": "e3e590a1305196565ee4856d242793bb05a25f4cc7d256f96a20acc6d7a98174"
+        },
+        "diffusion.onnx": {
+          "sha256": "0c68e75196d66e4ed39f29b62308316f3f76e097a8d5445bf95a46f5db904f65",
+          "bytes": 1367333764
+        },
+        "vocoder.onnx": {
+          "sha256": "9c0463ea3d83aa0ffdb4fa0cde4713d97942bbb707edd4eebf7aeee8e57080fc",
+          "bytes": 54155765
+        }
+      }
+    }
+  },
+  "environment": {
+    "harnessCpu": "Intel(R) Core(TM) Ultra 9 185H",
+    "harnessLogicalProcessors": 22,
+    "harnessOs": "6.18.64-1-lts",
+    "harnessMemoryBytes": 33040494592,
+    "remoteBrowser": true,
+    "browser": "157.0.8103.79",
+    "runtime": {
+      "platform": "Win32",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+      "hardwareConcurrency": 20
+    }
+  },
+  "info": null,
+  "warmups": [],
+  "trials": [],
+  "errors": [
+    "page.evaluate: Error: Madhan needs hardware WebGPU. Try current Chrome or Edge with GPU acceleration, or choose Hugo or Jack.\n    at worker.onmessage (eval at evaluate (:311:30), <anonymous>:5:145)"
+  ],
+  "console": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ],
+  "methodology": "Fixed text and deterministic initial noise; all 32 steps and original reference. Local verified assets. Initialization and one warmup per case excluded from warmed generation timing. Complete generation includes preparation, encoder, all steps, CPU/GPU readback, decoding and ISTFT; no playback or WAV writing. Timeouts remain failures. Numerical and waveform screens do not establish unchanged speaker identity.",
+  "workerSha256": "f6ebab0d6fd8b57e071bc728b2f2ca10c40502a6169ef703f55b550f0ad79f02",
+  "latencyGate": {
+    "scope": [
+      "short",
+      "long"
+    ],
+    "targetMs": 40000,
+    "maximumMs": 60000,
+    "passed": false,
+    "quality": "Human listening required."
+  }
+}

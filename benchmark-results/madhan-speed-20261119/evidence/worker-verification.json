@@ -1,0 +1,6 @@
+{
+  "benchmarkWorkerSha256": "37ba92c0d7fb73496718e17ea3fa14348bdbf28a723f7c8b343590950176c2e3",
+  "applicationWorkerSha256": "bedcf4d42625180f493cee973553fd91c6a7ae2eadbffbcdd39ec7ae711604a1",
+  "matchesCanonicalBenchmark": true,
+  "testPrelude": "Local verified asset URL interception and continuous seeded request RNG only."
+}

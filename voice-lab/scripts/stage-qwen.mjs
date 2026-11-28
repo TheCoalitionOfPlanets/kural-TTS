@@ -1,0 +1,49 @@
+// Runtime only for hosted builds; --local also stages weights for offline speech.
+import {createHash} from 'node:crypto';
+import {readFile,mkdir,writeFile,rename,rm} from 'node:fs/promises';
+import {dirname} from 'node:path';
+import {parseArgs} from 'node:util';
+import {fileURLToPath} from 'node:url';
+import {QWEN_VOICES,qwenModelUrl} from '../lib/qwen-source.mjs';
+
+const {values}=parseArgs({options:{local:{type:'boolean'}}});
+const root=new URL('../public/qwen-browser/',import.meta.url);
+const assets=JSON.parse(await readFile(new URL('./qwen-runtime.json',import.meta.url),'utf8'));
+
+async function download(asset){
+  const destination=new URL(asset.path,root);
+  const valid=bytes=>bytes.length===asset.bytes&&createHash(asset.sha256?'sha256':'sha1').update(asset.sha256?'':`blob ${asset.bytes}\0`).update(bytes).digest('hex')===(asset.sha256??asset.blobId);
+  try{if(valid(await readFile(destination)))return;}catch(error){if(error.code!=='ENOENT')throw error;}
+  const response=await fetch(asset.url,{signal:AbortSignal.timeout(120000)});
+  if(!response.ok)throw new Error(`Qwen asset download failed: ${asset.path} (${response.status})`);
+  const chunks=[];let size=0;
+  for await(const chunk of response.body??[]){
+    size+=chunk.length;
+    if(size>asset.bytes)throw new Error('Oversized Qwen asset: '+asset.path);
+    chunks.push(chunk);
+  }
+  const bytes=Buffer.concat(chunks,size);
+  if(!valid(bytes))throw new Error('Qwen asset integrity check failed: '+asset.path);
+  await mkdir(dirname(fileURLToPath(destination)),{recursive:true});
+  const temporary=new URL(destination.href+'.'+process.pid+'.tmp');
+  try{await writeFile(temporary,bytes,{flag:'wx'});await rename(temporary,destination);}
+  finally{await rm(temporary,{force:true});}
+}
+
+if(values.local)for(const [key,voice] of Object.entries(QWEN_VOICES)){
+  const {repo,revision}=voice.model;
+  const response=await fetch(`https://huggingface.co/api/models/${repo}/revision/${revision}?blobs=true`,{signal:AbortSignal.timeout(20000)});
+  if(!response.ok)throw new Error('Could not read the pinned Qwen model metadata.');
+  const metadata=await response.json();
+  if(metadata.sha!==revision)throw new Error('Unexpected Qwen model revision.');
+  for(const file of metadata.siblings){
+    if(!file.rfilename.startsWith('q7/'))continue;
+    const name=file.rfilename.slice(3);
+    if(!(name.startsWith('parts/')||['manifest.json','tokenizer.json','LICENSE','README.md'].includes(name)))continue;
+    if(name.includes('..')||!/^[-a-zA-Z0-9_./]+$/.test(name))throw new Error('Unexpected Qwen model path.');
+    assets.push({path:`model/${key}/${name}`,url:qwenModelUrl(voice)+name,bytes:file.size,...(file.lfs?{sha256:file.lfs.sha256}:{blobId:file.blobId})});
+  }
+}
+const queue=[...assets];
+await Promise.all(Array.from({length:4},async()=>{for(let asset;(asset=queue.shift());)await download(asset);}));
+console.log(values.local?'Pinned Qwen runtime and local model are ready.':'Pinned Qwen browser runtime is ready; weights load from Hugging Face.');

@@ -1,0 +1,181 @@
+{
+  "startedAt": "2026-11-19T06:35:50.612Z",
+  "status": "failed",
+  "provider": "webgpu",
+  "requestedThreads": 1,
+  "repeats": 1,
+  "limitMs": 180000,
+  "seed": 42,
+  "speed": 1,
+  "model": {
+    "path": "/home/dj/projects/cdc/kural-tts/voice-lab/outputs/madhan/fp32-v1",
+    "manifest": {
+      "name": "madhan-6",
+      "architecture": "F5TTS_v1_Base",
+      "sourceSha256": "0e1743609c774bb765b9a527bbdba78605d6a95ffe6e487b46b99b327035bacf",
+      "sourceCommit": "600e5fdfbf319f84735557aca80a7aaf60d487e6",
+      "sampleRate": 24000,
+      "steps": 32,
+      "cfgStrength": 2,
+      "maxFrames": 2048,
+      "precision": "float32",
+      "nFft": 1024,
+      "hopLength": 256,
+      "validation": {
+        "diffusion": [
+          {
+            "frames": 128,
+            "max_abs_error": 0.00002352893352508545
+          },
+          {
+            "frames": 173,
+            "max_abs_error": 0.000022172927856445312
+          }
+        ],
+        "decoderMaxAbsError": 6.82193785905838e-7
+      },
+      "files": {
+        "conditioning.json": {
+          "bytes": 2260511,
+          "sha256": "e3e590a1305196565ee4856d242793bb05a25f4cc7d256f96a20acc6d7a98174"
+        },
+        "diffusion.onnx": {
+          "sha256": "0c68e75196d66e4ed39f29b62308316f3f76e097a8d5445bf95a46f5db904f65",
+          "bytes": 1367333764
+        },
+        "vocoder.onnx": {
+          "sha256": "9c0463ea3d83aa0ffdb4fa0cde4713d97942bbb707edd4eebf7aeee8e57080fc",
+          "bytes": 54155765
+        }
+      }
+    }
+  },
+  "environment": {
+    "cpu": "Intel(R) Core(TM) Ultra 9 185H",
+    "logicalProcessors": 22,
+    "os": "6.18.64-1-lts",
+    "totalMemoryBytes": 33040494592,
+    "browser": "158.0.8127.36"
+  },
+  "info": {
+    "provider": "webgpu",
+    "threads": 1,
+    "gpu": {
+      "features": [
+        "depth32float-stencil8",
+        "rg11b10ufloat-renderable",
+        "texture-formats-tier1",
+        "bgra8unorm-storage",
+        "chromium-experimental-multi-draw-indirect",
+        "texture-compression-bc",
+        "dual-source-blending",
+        "core-features-and-limits",
+        "chromium-experimental-sampling-resource-table",
+        "chromium-experimental-timestamp-query-inside-passes",
+        "float32-filterable",
+        "indirect-first-instance",
+        "float32-blendable",
+        "atomic-vec2u-min-max",
+        "subgroup-size-control",
+        "texture-compression-unaligned",
+        "texture-compression-etc2",
+        "depth-clip-control",
+        "texture-compression-bc-sliced-3d",
+        "shader-f16",
+        "timestamp-query",
+        "texture-formats-tier2",
+        "clip-distances",
+        "primitive-index",
+        "texture-component-swizzle",
+        "subgroups"
+      ]
+    },
+    "precision": "float32",
+    "cachedGraph": false,
+    "loadMs": 4770.339999999851,
+    "isolated": true,
+    "hardwareConcurrency": 22
+  },
+  "warmups": [
+    {
+      "case": "short",
+      "text": "We finished the project together.",
+      "trial": -1,
+      "totalMs": 75079.21499999985,
+      "workerMs": 75054.22499999963,
+      "frames": 1336,
+      "noiseHash": "7e68f06088f78af6d35e69404cc4811761e67b9efb11f0d62eeb28f489a638f2",
+      "encoderMs": 0,
+      "stepMs": [
+        2680.5,
+        2304.629999998957,
+        2460.8549999985844,
+        2470.195000000298,
+        2352.8650000002235,
+        2298.300000000745,
+        2320.9500000011176,
+        2301.2949999999255,
+        2307.214999999851,
+        2297.8849999997765,
+        2332.469999998808,
+        2336.019999999553,
+        2307.535000000149,
+        2309.6049999985844,
+        2326.0849999990314,
+        2317.7799999993294,
+        2342.785000000149,
+        2295.2799999993294,
+        2306.059999998659,
+        2306.329999998212,
+        2306.704999998212,
+        2312.2999999988824,
+        2304.2799999993294,
+        2309.3100000005215,
+        2355.0099999997765,
+        2327.8600000012666,
+        2341.4500000011176,
+        2299.5600000005215,
+        2373.4249999988824,
+        2303.7099999990314,
+        2390.344999998808,
+        2297
+      ],
+      "decodeMs": 148.10999999940395,
+      "samples": 51456,
+      "audioSeconds": 2.144,
+      "peak": 0.6027706861495972,
+      "rms": 0.10363175996740114,
+      "nonFinite": 0,
+      "pcmSha256": "367eec493ab5dd5ac60a809c3dc300a8f2d496a1cfeb11f0d5d899b2eb69002d",
+      "valid": true
+    }
+  ],
+  "trials": [],
+  "errors": [
+    "wav(...).arrayBuffer is not a function"
+  ],
+  "console": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    },
+    {
+      "type": "error",
+      "text": "\u001b[0;93m2026-11-19 12:05:53.779249 [W:onnxruntime:, session_state.cc:1398 VerifyEachNodeIsAssignedToAnEp] Some nodes were not assigned to the preferred execution providers which may or may not have an negative impact on performance. e.g. ORT explicitly assigns shape related ops to CPU to improve perf.\u001b[m"
+    },
+    {
+      "type": "error",
+      "text": "\u001b[0;93m2026-11-19 12:05:53.780404 [W:onnxruntime:, session_state.cc:1400 VerifyEachNodeIsAssignedToAnEp] Rerunning with verbose output on a non-minimal build will show node assignments.\u001b[m"
+    }
+  ],
+  "methodology": "Fixed text and deterministic initial noise; all 32 steps and original reference. Local verified assets. Initialization and one warmup per case excluded from warmed generation timing. Complete generation includes preparation, encoder, all steps, CPU/GPU readback, decoding and ISTFT; no playback or WAV writing. Timeouts remain failures. Numerical and waveform screens do not establish unchanged speaker identity.",
+  "latencyGate": {
+    "scope": [
+      "short"
+    ],
+    "targetMs": 40000,
+    "maximumMs": 60000,
+    "passed": false,
+    "quality": "Human listening required."
+  }
+}

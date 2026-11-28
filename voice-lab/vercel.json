@@ -3,6 +3,7 @@
   "framework": "nextjs",
   "buildCommand": "npm run build:vercel",
   "installCommand": "npm ci",
+  "env": {"KURAL_QWEN_BROWSER_HOSTED": "1"},
   "git": {"deploymentEnabled": {"main": false}},
   "headers": [{
     "source": "/(.*)",

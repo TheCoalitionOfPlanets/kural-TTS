@@ -3,7 +3,33 @@
  * and starts speaking after a short lead-in so the first audio is not held back. */
 export type StreamedPhrase={text:string;start:number;end:number};
 
+/** Combine available clone phrases to avoid another reference prefill at every short pause. */
+export function combineClonePhrases(phrases:StreamedPhrase[],cursor:number,source:string){
+  // The first request stays short so speech starts quickly; later ones merge to save each request's prefill.
+  const first=phrases[cursor];if(!first||cursor===0)return;
+  let count=1,end=first.end;
+  while(cursor+count<phrases.length&&phrases[cursor+count].end-first.start<=320){
+    end=phrases[cursor+count].end;count++;
+  }
+  if(count>1)phrases.splice(cursor,count,{start:first.start,end,text:source.slice(first.start,end)});
+}
+
+/**
+ * Seconds of audio to hold before playback (re)starts, so a CPU slower than real time never runs dry.
+ * Making the rest of the answer takes remainingSeconds/speed at the steady speed (audio seconds per wall second
+ * between chunks), plus `waitSeconds` of reference prefill for the phrases not started yet. Speaking it takes
+ * remainingSeconds, so playback started with `buffered` seconds finishes without a gap when
+ * buffered >= remainingSeconds*(1/speed-1) + waitSeconds. Engines that keep ahead start with `base`.
+ */
+export function cloneReserveSeconds({remainingSeconds,speed,waitSeconds}:{remainingSeconds:number;speed:number;waitSeconds:number},base:number){
+  const shortfall=Math.max(0,remainingSeconds)*(1/Math.max(.05,speed)-1)+waitSeconds;
+  return shortfall>0?Math.max(base,shortfall*1.2+.3):base;
+}
+
 const FIRST_MIN=3,PHRASE_MIN=55,CLAUSE_AT=130,HARD_MAX=200,FIRST_FORCE=70;
+// Clone voices pay a reference prefill per request. The first request is one sentence of at least
+// CLONE_FIRST_MIN characters, so a lone greeting joins the next sentence; later requests are longer.
+const NATIVE_CLONE_MIN=120,CLONE_FIRST_MIN=40,CLONE_FIRST_FORCE=120;
 const SENTENCE=/[.!?…]+["')\]]*(?=\s)/g;
 const CLAUSE=/[,;:—](?=\s)/g;
 const SPOKEN=/[\p{L}\p{N}]/u;
@@ -26,6 +52,8 @@ export class AnswerSegmenter{
   private consumed=0;
   private finished=false;
   private started=false;
+  private readonly nativeClone:boolean;
+  constructor({nativeClone=false}={}){this.nativeClone=nativeClone;}
   /** Every character has been handed out as a phrase. */
   get drained(){return this.finished&&this.consumed>=this.text.length;}
   append(chunk:string){this.text+=chunk;}
@@ -36,15 +64,17 @@ export class AnswerSegmenter{
       const start=this.consumed,rest=this.text.slice(start);
       const lead=rest.length-rest.trimStart().length,body=rest.slice(lead);
       if(!body){if(this.finished)this.consumed=this.text.length;return null;}
-      const min=this.started?PHRASE_MIN:FIRST_MIN;
+      const cloneFirst=this.nativeClone&&!this.started;
+      const min=cloneFirst?CLONE_FIRST_MIN:this.nativeClone?NATIVE_CLONE_MIN:this.started?PHRASE_MIN:FIRST_MIN;
       let cut=-1;
-      if(this.finished&&body.length<=HARD_MAX)cut=body.length;
+      if(this.finished&&body.length<=HARD_MAX&&!cloneFirst)cut=body.length;
       if(cut<0)cut=boundary(SENTENCE,body,min,HARD_MAX);
       if(cut<0&&(!this.started||body.length>=CLAUSE_AT))cut=boundary(CLAUSE,body,min,HARD_MAX);
       if(cut<0){
-        const force=this.started?HARD_MAX:FIRST_FORCE;
+        const force=cloneFirst?CLONE_FIRST_FORCE:this.nativeClone||this.started?HARD_MAX:FIRST_FORCE;
         if(body.length>force){const space=body.lastIndexOf(' ',force);cut=space>=min?space:force;}
       }
+      if(cut<0&&this.finished&&body.length<=HARD_MAX)cut=body.length;
       if(cut<0)return null;
       const text=body.slice(0,cut).trim(),end=start+lead+cut;
       this.consumed=end;

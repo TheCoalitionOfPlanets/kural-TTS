@@ -17,7 +17,9 @@ const speakable=(text:string)=>text.replace(/[*`#]/g,'').replace(/[\u2010-\u2013
 
 export async function POST(request:Request){
   const origin=request.headers.get('origin');
-  if(request.headers.get('sec-fetch-site')==='cross-site'||(origin&&origin!==new URL(request.url).origin))return json({error:'Cross-origin requests are not allowed.'},403);
+  const url=new URL(request.url);
+  const expectedOrigin=url.protocol+'//'+(request.headers.get('host')??url.host);
+  if(request.headers.get('sec-fetch-site')==='cross-site'||(origin&&origin!==expectedOrigin))return json({error:'Cross-origin requests are not allowed.'},403);
   const key=process.env.OPENROUTER_API_KEY?.trim();
   if(!key)return json({error:'The assistant is unavailable. Please try again later.'},503);
   if(!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type')??''))return json({error:'Use application/json.'},415);

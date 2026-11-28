@@ -1,0 +1,148 @@
+{
+  "startedAt": "2026-11-19T06:43:20.642Z",
+  "status": "failed",
+  "provider": "wasm",
+  "requestedThreads": 8,
+  "repeats": 1,
+  "limitMs": 60000,
+  "seed": 42,
+  "speed": 1,
+  "model": {
+    "path": "/home/dj/projects/cdc/kural-tts/voice-lab/outputs/madhan/cached-fp32-v1",
+    "manifest": {
+      "name": "madhan-6",
+      "architecture": "F5TTS_v1_Base",
+      "sourceSha256": "0e1743609c774bb765b9a527bbdba78605d6a95ffe6e487b46b99b327035bacf",
+      "sourceCommit": "600e5fdfbf319f84735557aca80a7aaf60d487e6",
+      "sampleRate": 24000,
+      "steps": 32,
+      "cfgStrength": 2,
+      "maxFrames": 2048,
+      "precision": "float32",
+      "nFft": 1024,
+      "hopLength": 256,
+      "validation": {
+        "diffusion": [
+          {
+            "frames": 128,
+            "max_abs_error": 0.00002352893352508545
+          },
+          {
+            "frames": 173,
+            "max_abs_error": 0.000022172927856445312
+          }
+        ],
+        "decoderMaxAbsError": 6.82193785905838e-7,
+        "cachedGraph": {
+          "encoderNodes": 288,
+          "stepNodes": 8565,
+          "comparisons": [
+            {
+              "frames": 128,
+              "time": 0.1,
+              "maxAbsError": 0.000013828277587890625
+            },
+            {
+              "frames": 128,
+              "time": 0.7,
+              "maxAbsError": 0.000012159347534179688
+            },
+            {
+              "frames": 173,
+              "time": 0.1,
+              "maxAbsError": 0.00001811981201171875
+            },
+            {
+              "frames": 173,
+              "time": 0.7,
+              "maxAbsError": 0.00001621246337890625
+            }
+          ],
+          "quality": "Numerical screen only; full browser audio and listening require separate comparison."
+        }
+      },
+      "files": {
+        "diffusion.onnx": {
+          "sha256": "dc829463dd9a140bc65a1d5c0a2640944455da29aa118e2de8ab140b1240c416",
+          "bytes": 1329052236
+        },
+        "encoder.onnx": {
+          "sha256": "47483918d4bb30a767f39f8fe4308a6c7e6d1a0f929204b1fd95df851ef04759",
+          "bytes": 38994001
+        },
+        "conditioning.json": {
+          "sha256": "e3e590a1305196565ee4856d242793bb05a25f4cc7d256f96a20acc6d7a98174",
+          "bytes": 2260511
+        },
+        "vocoder.onnx": {
+          "sha256": "9c0463ea3d83aa0ffdb4fa0cde4713d97942bbb707edd4eebf7aeee8e57080fc",
+          "bytes": 54155765
+        }
+      },
+      "encoder": "encoder.onnx",
+      "cacheOutputs": [
+        "/transformer/text_embed/Where_4_output_0",
+        "/transformer/text_embed_1/Where_4_output_0",
+        "/transformer/input_embed_1/ConstantOfShape_output_0"
+      ]
+    }
+  },
+  "environment": {
+    "harnessCpu": "Intel(R) Core(TM) Ultra 9 185H",
+    "harnessLogicalProcessors": 22,
+    "harnessOs": "6.18.64-1-lts",
+    "harnessMemoryBytes": 33040494592,
+    "remoteBrowser": false,
+    "browser": "158.0.8127.36",
+    "runtime": {
+      "platform": "Linux x86_64",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "hardwareConcurrency": 22
+    }
+  },
+  "info": {
+    "provider": "wasm",
+    "threads": 8,
+    "precision": "float32",
+    "cachedGraph": true,
+    "loadMs": 4208.325000001118,
+    "isolated": true,
+    "hardwareConcurrency": 22
+  },
+  "warmups": [
+    {
+      "case": "short",
+      "text": "We finished the project together.",
+      "trial": -1,
+      "error": "Generation time limit exceeded.",
+      "totalMs": 60000.294999999925,
+      "lastProgress": {
+        "type": "progress",
+        "step": 7,
+        "elapsedMs": 54694.83999999985,
+        "frames": 1336
+      }
+    }
+  ],
+  "trials": [],
+  "errors": [
+    "short: Generation time limit exceeded."
+  ],
+  "console": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ],
+  "methodology": "Fixed text and deterministic initial noise; all 32 steps and original reference. Local verified assets. Initialization and one warmup per case excluded from warmed generation timing. Complete generation includes preparation, encoder, all steps, CPU/GPU readback, decoding and ISTFT; no playback or WAV writing. Timeouts remain failures. Numerical and waveform screens do not establish unchanged speaker identity.",
+  "workerSha256": "f6ebab0d6fd8b57e071bc728b2f2ca10c40502a6169ef703f55b550f0ad79f02",
+  "latencyGate": {
+    "scope": [
+      "short"
+    ],
+    "targetMs": 40000,
+    "maximumMs": 60000,
+    "passed": false,
+    "quality": "Human listening required."
+  }
+}

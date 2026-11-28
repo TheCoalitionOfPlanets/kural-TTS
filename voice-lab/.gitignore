@@ -28,6 +28,7 @@ yarn-error.log*
 
 # local environment
 .env*
+!.env.example
 
 # deployment and generated files
 .vercel
@@ -38,6 +39,7 @@ next-env.d.ts
 /work/
 /public/ort/
 /public/engine/
+/public/qwen-browser/
 /test-results/
 /playwright-report/
 *.tsbuildinfo
