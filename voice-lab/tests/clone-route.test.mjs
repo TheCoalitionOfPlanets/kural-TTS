@@ -17,8 +17,8 @@ function hosted(t,settings={}){
     t.after(()=>{if(previous===undefined)delete process.env[name];else process.env[name]=previous;});
   }
 }
-test('hosted tuned voices are available without an HF credential, each with its own Q7 bundle',async t=>{
-  hosted(t,{HF_TOKEN:null});
+test('hosted tuned voices are on by default, without an HF credential, each with its own Q7 bundle',async t=>{
+  hosted(t,{KURAL_QWEN_BROWSER_HOSTED:null,HF_TOKEN:null});
   for(const key of ['madhan','kavi']){
     const response=await GET(new Request(endpoint+'?voice='+key));
     assert.equal(response.status,200);
@@ -27,6 +27,8 @@ test('hosted tuned voices are available without an HF credential, each with its 
   assert.notEqual(qwenModelUrl(QWEN_VOICES.madhan),qwenModelUrl(QWEN_VOICES.kavi));
   for(const query of ['','?reference=1','?voice=voice-2','?voice=other','?voice=constructor'])assert.equal((await GET(new Request(endpoint+query))).status,404);
   assert.equal(route.POST,undefined);
+  process.env.KURAL_QWEN_BROWSER_HOSTED='0';
+  assert.equal((await GET(new Request(endpoint+'?voice=kavi'))).status,404);
 });
 test('hosted Kavi uses a private HTTPS source with no HF token',async t=>{
   const signedUrl='https://profiles.example/kavi.json?signature=private-signature';
@@ -79,7 +81,7 @@ test('the local Kavi profile is served only to a loopback, same-origin client',a
   const file=join(folder,'kavi.json');
   const data={transcript:'Test profile',pcm:'fake'};
   await writeFile(file,JSON.stringify(data));
-  hosted(t,{KURAL_QWEN_BROWSER_HOSTED:null,KURAL_QWEN_BROWSER_REFERENCE_2:file});
+  hosted(t,{KURAL_QWEN_BROWSER_HOSTED:'0',KURAL_QWEN_BROWSER_REFERENCE_2:file});
   const local='http://127.0.0.1:3006/api/clone';
   assert.equal((await GET(new Request(local))).status,404);
   assert.deepEqual(await (await GET(new Request(local+'?voice=kavi'))).json(),{mode:'browser',browserClone:true});

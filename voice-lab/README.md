@@ -86,7 +86,7 @@ Use `npm run local`, not `npm run dev`. `npm run local` builds the app and start
 
 ### Hosted configuration
 
-`vercel.json` enables both voices with `KURAL_QWEN_BROWSER_HOSTED=1`. The server fetches each pinned public `reference.json` anonymously and checks its exact byte length and SHA-256 before serving it as same-origin JSON without caching. `OPENROUTER_API_KEY` remains the credential for chat.
+Both voices are on by default, with no Vercel settings needed; set `KURAL_QWEN_BROWSER_HOSTED=0` to turn them off. The server fetches each pinned public `reference.json` anonymously and checks its exact byte length and SHA-256 before serving it as same-origin JSON without caching. `OPENROUTER_API_KEY` remains the credential for chat.
 
 The public voice packages include the reference recordings and transcripts used by the browser. See the individual model cards for model and reference usage terms.
 
