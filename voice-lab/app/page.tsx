@@ -30,7 +30,7 @@ const SUGGESTIONS=[
 type Message={id:string;role:'user'|'assistant';text:string;voice?:string;audio?:{url:string;rate:number}};
 type Reveal={id:string;start:number;end:number};
 /** One answer being written by the model and spoken phrase by phrase at the same time. */
-type Session={id:string;phrases:SpeechPhrase[];cursor:number;inFlight:boolean;voice:string;speed:number;streaming:boolean;pieces:Float32Array[];samples:number;text:string;textDone:boolean;pending:{pcm:Float32Array;cues:PhraseCue[]}[];requestStarted:number;generationMs:number;phraseSamples:number;steadyMs:number;steadySamples:number;lastChunkAt:number};
+type Session={id:string;phrases:SpeechPhrase[];cursor:number;inFlight:boolean;voice:string;speed:number;streaming:boolean;pieces:Float32Array[];samples:number;text:string;textDone:boolean;pending:{pcm:Float32Array;cues:PhraseCue[]}[];requestStarted:number;generationMs:number;phraseSamples:number;steadyMs:number;steadySamples:number;lastChunkAt:number;phraseLive:boolean};
 
 let sessionTheme:boolean|undefined;
 function readTheme(){
@@ -176,7 +176,9 @@ export default function Home(){
     const stream=live.current;
     if(!stream||job.current!==stream.id)return;
     if(stream.inFlight)return;
-    if(stream.streaming)combineClonePhrases(stream.phrases,stream.cursor,stream.text);
+    // Adaptive chunking: an engine that keeps up merges sentences to save prefills; a slower one speaks
+    // sentence by sentence, so its unavoidable waits are short and fall at each sentence end.
+    if(stream.streaming)combineClonePhrases(stream.phrases,stream.cursor,stream.text,stream.steadyMs&&stream.steadySamples/24/stream.steadyMs>=1?320:0);
     const drained=stream.cursor===stream.phrases.length;
     const done=drained&&stream.textDone;
     const ahead=Math.max(0,scheduledUntil.current-(player.current?.currentTime??0));
@@ -203,7 +205,7 @@ export default function Home(){
     }
     // A streamed answer waits here until the next words arrive.
     if(drained)return;
-    stream.inFlight=true;stream.requestStarted=performance.now();stream.phraseSamples=0;
+    stream.inFlight=true;stream.requestStarted=performance.now();stream.phraseSamples=0;stream.phraseLive=false;
     engine.current?.postMessage({type:'generate',job:stream.id,text:stream.phrases[stream.cursor].text,voice:stream.voice,speed:stream.speed,continuation:!stream.textDone||stream.cursor<stream.phrases.length-1});
   },[attachAudio,queueAudio]);
   useEffect(()=>{
@@ -278,11 +280,15 @@ export default function Home(){
         // When the engine is slower than real time, the unavoidable wait falls between phrases.
         const spokenCharacters=stream.phrases.slice(0,stream.cursor).reduce((sum,done)=>sum+done.text.length,0);
         const secondsPerCharacter=spokenCharacters?stream.samples/24000/spokenCharacters:CLONE_SECONDS_PER_CHARACTER;
-        const reserve=stream.steadyMs?cloneReserveSeconds({remainingSeconds:phrase.text.length*secondsPerCharacter-stream.phraseSamples/24000,
-          speed:stream.steadySamples/24/stream.steadyMs,waitSeconds:0},CLONE_START_SECONDS):Infinity;
-        if(scheduledUntil.current>(player.current?.currentTime??0)+.1||buffered>=reserve){
+        const rate=stream.steadyMs?stream.steadySamples/24/stream.steadyMs:0;
+        const reserve=rate?cloneReserveSeconds({remainingSeconds:phrase.text.length*secondsPerCharacter-stream.phraseSamples/24000,
+          speed:rate,waitSeconds:0},CLONE_START_SECONDS):Infinity;
+        // Audio still playing from the previous phrase keeps generation running before this one is heard.
+        const ahead=Math.max(0,scheduledUntil.current-(player.current?.currentTime??0));
+        // Once a phrase is playing its chunks flow straight on; before that, it waits until it is covered.
+        if(stream.phraseLive||buffered+rate*ahead>=reserve){
           for(const piece of stream.pending)queueAudio(piece.pcm,stream.id,piece.cues);
-          stream.pending=[];
+          stream.pending=[];stream.phraseLive=true;
         }
       }
       if(data.type==='complete'&&data.job===job.current){
@@ -396,7 +402,7 @@ export default function Home(){
     setMessages(list=>[...list,{id:id+':you',role:'user',text:prompt},{id,role:'assistant',text:'',voice}]);
     setSpeaking(id);setReveal({id,start:0,end:0});setPhase('generating');
     job.current=id;active.current=true;generating.current=true;outputRate.current=sampleRate;
-    const stream:Session={id,phrases:[],cursor:0,inFlight:false,voice,speed:naturalPaceOnly?1:speed,streaming:streamingVoice.current,pieces:[],samples:0,text:'',textDone:false,pending:[],requestStarted:0,generationMs:0,phraseSamples:0,steadyMs:0,steadySamples:0,lastChunkAt:0};
+    const stream:Session={id,phrases:[],cursor:0,inFlight:false,voice,speed:naturalPaceOnly?1:speed,streaming:streamingVoice.current,pieces:[],samples:0,text:'',textDone:false,pending:[],requestStarted:0,generationMs:0,phraseSamples:0,steadyMs:0,steadySamples:0,lastChunkAt:0,phraseLive:false};
     transcriptPlayback.current=playbackFor();live.current=stream;
     const controller=new AbortController();answer.current=controller;
     try{

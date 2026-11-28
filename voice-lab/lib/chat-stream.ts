@@ -4,11 +4,11 @@
 export type StreamedPhrase={text:string;start:number;end:number};
 
 /** Combine available clone phrases to avoid another reference prefill at every short pause. */
-export function combineClonePhrases(phrases:StreamedPhrase[],cursor:number,source:string){
+export function combineClonePhrases(phrases:StreamedPhrase[],cursor:number,source:string,limit=320){
   // The first request stays short so speech starts quickly; later ones merge to save each request's prefill.
   const first=phrases[cursor];if(!first||cursor===0)return;
   let count=1,end=first.end;
-  while(cursor+count<phrases.length&&phrases[cursor+count].end-first.start<=320){
+  while(cursor+count<phrases.length&&phrases[cursor+count].end-first.start<=limit){
     end=phrases[cursor+count].end;count++;
   }
   if(count>1)phrases.splice(cursor,count,{start:first.start,end,text:source.slice(first.start,end)});
@@ -23,7 +23,8 @@ export function combineClonePhrases(phrases:StreamedPhrase[],cursor:number,sourc
  */
 export function cloneReserveSeconds({remainingSeconds,speed,waitSeconds}:{remainingSeconds:number;speed:number;waitSeconds:number},base:number){
   const shortfall=Math.max(0,remainingSeconds)*(1/Math.max(.05,speed)-1)+waitSeconds;
-  return shortfall>0?Math.max(base,shortfall*1.2+.3):base;
+  // Generation slows as a phrase grows, so the margin is generous.
+  return shortfall>0?Math.max(base,shortfall*1.5+.3):base;
 }
 
 const FIRST_MIN=3,PHRASE_MIN=55,CLAUSE_AT=130,HARD_MAX=200,FIRST_FORCE=70;

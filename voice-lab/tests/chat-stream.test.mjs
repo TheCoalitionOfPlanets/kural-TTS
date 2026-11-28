@@ -8,6 +8,9 @@ test('clone batches preserve source text and offsets within the native request l
   // The first request stays short; later requests merge.
   combineClonePhrases(phrases,0,source);
   assert.equal(phrases.length,3);
+  // A slow engine (limit 0) keeps sentence-sized requests.
+  combineClonePhrases(phrases,1,source,0);
+  assert.equal(phrases.length,3);
   combineClonePhrases(phrases,1,source);
   assert.equal(phrases.length,2);assert.deepEqual(phrases[1],{start:16,end:source.length,text:source.slice(16)});
 });
@@ -153,7 +156,7 @@ test('clone reserve keeps the base when the engine keeps ahead and covers the re
   assert.equal(cloneReserveSeconds({remainingSeconds:20,speed:1.3,waitSeconds:3},2.56),2.56);
   // Half real time: 12 s still to speak takes 24 s to make plus 2 s of prefill, so 14 s (plus margin) must be buffered.
   const reserve=cloneReserveSeconds({remainingSeconds:12,speed:.5,waitSeconds:2},2.56);
-  assert.ok(Math.abs(reserve-(14*1.2+.3))<1e-9,String(reserve));
+  assert.ok(Math.abs(reserve-(14*1.5+.3))<1e-9,String(reserve));
   // Play from that reserve: the prefill pause comes first (worst case), then half-speed generation. Never runs dry.
   for(let t=0;t<=26+reserve;t+=.01){
     const made=Math.min(12,Math.max(0,t-2)*.5);
