@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {AnswerSegmenter,cloneReserveSeconds,combineClonePhrases,streamAnswer} from '../lib/chat-stream.ts';
+import {AnswerSegmenter,cloneReserveSeconds,cloneTempo,combineClonePhrases,streamAnswer} from '../lib/chat-stream.ts';
 
 test('clone batches preserve source text and offsets within the native request limit',()=>{
   const source='First sentence.\nNext sentence. '+ 'Last '.repeat(50);
@@ -148,6 +148,15 @@ test('answer client requires completion and reads a final frame without a newlin
   await assert.rejects(collect(),/stopped early/);
   mocked.mock.mockImplementation(async()=>new Response('{"delta":"Hello"}\n{"error":"Upstream failed"}\n'));
   await assert.rejects(collect(),/Upstream failed/);
+});
+
+test('clone tempo eases the pace by at most 10% and only when the engine cannot keep up',()=>{
+  assert.equal(cloneTempo({speed:1,natural:0,covered:false}),1);
+  assert.equal(cloneTempo({speed:1,natural:1.2,covered:false}),1);
+  assert.equal(cloneTempo({speed:1,natural:.88,covered:true}),1);
+  assert.equal(cloneTempo({speed:1,natural:.95,covered:false}),.95);
+  assert.equal(cloneTempo({speed:1,natural:.5,covered:false}),.9);
+  assert.ok(Math.abs(cloneTempo({speed:1.3,natural:.88,covered:false})-1.17)<1e-9);
 });
 
 test('clone reserve keeps the base when the engine keeps ahead and covers the rest of the answer otherwise',()=>{

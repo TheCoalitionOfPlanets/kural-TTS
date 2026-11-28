@@ -27,6 +27,15 @@ export function cloneReserveSeconds({remainingSeconds,speed,waitSeconds}:{remain
   return shortfall>0?Math.max(base,shortfall*1.5+.3):base;
 }
 
+/**
+ * Speed for a tuned voice's next request. The engine makes `natural` seconds of natural-pace speech per second.
+ * When that is slower than the chosen `speed` and the audio ready does not cover the rest of the answer,
+ * the pace eases by at most `floor` (10%), so speech slows slightly instead of pausing.
+ */
+export function cloneTempo({speed,natural,covered}:{speed:number;natural:number;covered:boolean},floor=.9){
+  return covered||!natural||natural>=speed?speed:speed*Math.max(floor,natural/speed);
+}
+
 const FIRST_MIN=3,PHRASE_MIN=55,CLAUSE_AT=130,HARD_MAX=200,FIRST_FORCE=70;
 // Clone voices pay a reference prefill per request. The first request is one sentence of at least
 // CLONE_FIRST_MIN characters, so a lone greeting joins the next sentence; later requests are longer.
