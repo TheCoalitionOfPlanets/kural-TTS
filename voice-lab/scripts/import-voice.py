@@ -1,12 +1,10 @@
 """Copy a fine-tuned KittenTTS 2 nano voice into public/<folder>/ so the browser can run it.
 
-    ..\\..\\jack-tts\\.venv\\Scripts\\python.exe scripts\\import-jack.py --model ..\\..\\jack-tts\\exports\\jack-nano
-    ..\\..\\TTS-Training\\.venv\\Scripts\\python.exe scripts\\import-jack.py --model <export>\\model-fp32 --out public\\female-student --onnx-name female-student.onnx
+    python scripts/import-voice.py --model /path/to/export --out public/my-voice --name "My Voice"
 
-Jack is a KittenTTS 2 nano model. Its English front end is misaki's lexicon, then CMUdict, then (for words
-neither knows) espeak in training. The browser engine (lib/jack-engine.ts) reproduces that path, so this script
-ships the same lexicons next to the int8 ONNX graph and the voice's style pack. Run it again after re-exporting
-Jack; the outputs are static files that `npm run dev` serves as-is.
+The shared KittenTTS 2 worker uses misaki's lexicon, CMUdict and espeak. This script packages
+those dictionaries alongside an ONNX graph and its style pack. Development discovers the folder
+automatically; production builds include it in the generated voice catalog.
 """
 from __future__ import annotations
 
@@ -14,21 +12,24 @@ import argparse
 import hashlib
 import importlib.resources
 import json
+import re
 import shutil
 from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
-
-
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--model", default=str(ROOT.parents[1] / "jack-tts" / "exports" / "jack-nano"))
-    p.add_argument("--out", default=str(ROOT / "public" / "jack"))
-    p.add_argument("--onnx-name", default="jack.onnx", help="file name of the ONNX graph inside --out")
+    p.add_argument("--model", required=True, help="KittenTTS 2 training export directory")
+    p.add_argument("--out", required=True, help="destination, such as public/my-voice")
+    p.add_argument("--name", help="display name in the voice menu")
+    p.add_argument("--onnx-name", default="model.onnx", help="file name of the ONNX graph inside --out")
     args = p.parse_args()
     src, out = Path(args.model), Path(args.out)
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", out.name):
+        p.error("The voice folder must use letters, digits, hyphens or underscores.")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*\.onnx", args.onnx_name):
+        p.error("--onnx-name must be a plain .onnx filename.")
     config = json.loads((src / "config.json").read_text(encoding="utf-8"))
     lang = config["languages"]["en"]
     model = next(iter(config["models"].values()))
@@ -51,11 +52,12 @@ def main():
     (out / "lexicon.json").write_text(json.dumps(lexicon, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     files = {name: hashlib.sha256((out / name).read_bytes()).hexdigest()[:16] for name in (args.onnx_name, "style.bin", "lexicon.json")}
-    meta = {"name": config["voices"]["en"][0]["name"], "step": model.get("source", {}).get("step"),
+    meta = {"engine": "kitten-tts-2", "model": args.onnx_name,
+            "name": config["voices"]["en"][0]["name"], "step": model.get("source", {}).get("step"),
             "sampleRate": config.get("sample_rate", 24000), "styleRows": int(pack.shape[0]),
             "vocab": vocab, "files": files}
-    if args.onnx_name != "jack.onnx":
-        meta["model"] = args.onnx_name
+    if args.name:
+        meta["displayName"] = args.name
     meta["downloadMB"] = round(sum((out / n).stat().st_size for n in files) / 1e6)
     (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
     sizes = {f.name: f"{f.stat().st_size / 1e6:.1f} MB" for f in sorted(out.iterdir())}

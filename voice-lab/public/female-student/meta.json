@@ -130,5 +130,7 @@
   "lexicon.json": "655109b0a8710019"
  },
  "model": "female-student.onnx",
- "downloadMB": 75
+ "downloadMB": 75,
+ "engine": "kitten-tts-2",
+ "displayName": "Female Student"
 }

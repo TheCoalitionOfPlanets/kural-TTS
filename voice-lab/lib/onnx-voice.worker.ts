@@ -1,37 +1,37 @@
 import * as ort from 'onnxruntime-web/wasm';
 import {phonemize} from 'phonemizer';
-import {JackG2P,type JackLexiconData} from './jack-g2p';
+import {KittenG2P,type KittenLexiconData} from './kitten-g2p';
+import {parseVoiceMeta,safeFolder} from './voice-package.mjs';
 import {planText} from './text';
 import {shapePhrase} from './prosody';
 import {LatestJobQueue} from './latest-job';
 import {selectWasmThreads} from './runtime';
 import type {EngineInfo,GenerateRequest,GenerationTimings,WorkerReply} from './types';
 
-/** A fine-tuned KittenTTS 2 nano voice (Jack, Female Student, ...), run on-device like the built-in voices.
- * The worker URL picks the voice folder: /engine/jack.worker.js?voice=<folder>&name=<label>, default public/jack/.
- * Files come from scripts/import-jack.py. Synthesis follows kittenml's KittenTTS2Tiny:
+/** Shared inference for discovered KittenTTS 2 packages; no voice-specific paths or defaults.
+ * The catalog supplies the folder and content revision. Synthesis follows KittenTTS2Tiny:
  * tokens [0] + phonemes + [10] + [0], the style row of the token count, end-token frames cut, 5 ms fades. */
 const scope=self as unknown as {postMessage:(data:WorkerReply,transfer?:Transferable[])=>void;onmessage:((event:MessageEvent)=>void)|null};
 const send=(data:WorkerReply)=>scope.postMessage(data);
 const SR=24000,END_TOKEN=10,MAX_PHON=350,GAP=Math.round(.15*SR);
 /** phonemize_v1.FOLD: espeak marks the vocabulary has no row for. */
 const FOLD:[RegExp,string][]=[[/[̪̩̯̍\u0005-\u0008{}[\]¿¡]/g,''],[/[ɭɫ]/g,'l'],[/ɵ/g,'ø'],[/ε/g,'ɛ'],[/ /g,' ']];
-type Meta={name:string;step:number;sampleRate:number;styleRows:number;vocab:Record<string,number>;files:Record<string,string>;model?:string;downloadMB?:number};
+type Meta=ReturnType<typeof parseVoiceMeta>;
 const params=new URL(self.location.href).searchParams;
-const requested=params.get('voice')??'jack';
-const DIR=/^[a-z0-9-]+$/.test(requested)?requested:'jack';
-const LABEL=params.get('name')||(DIR==='jack'?'Jack':DIR);
-const BASE='/'+DIR+'/';
+const DIR=params.get('folder')??'';
+const LABEL=params.get('name')||DIR;
+const REVISION=params.get('revision')??'';
+const BASE='/'+encodeURIComponent(DIR)+'/';
 
-let session:ort.InferenceSession;let g2p:JackG2P;let styles:Float32Array;let meta:Meta;let vocab:Map<string,number>;
+let session:ort.InferenceSession;let g2p:KittenG2P;let styles:Float32Array;let meta:Meta;let vocab:Map<string,number>;
 let loading:Promise<void>|undefined;let info:EngineInfo;
 
 async function fetchFile(name:string,onProgress:(fraction:number)=>void):Promise<{data:ArrayBuffer;cached:boolean}>{
-  const url=new URL(BASE+name,self.location.origin).href+(meta?'?v='+meta.files[name]:'');
+  const url=new URL(BASE+name,self.location.origin).href+'?v='+encodeURIComponent(REVISION);
   let cache:Cache|undefined;
   try{cache=await caches.open('kural-'+DIR);const hit=await cache.match(url);if(hit){onProgress(1);return {data:await hit.arrayBuffer(),cached:true};}}catch{/* Storage may be disabled. */}
   const response=await fetch(url);
-  if(!response.ok)throw new Error(`${LABEL}’s voice files are missing (${name}, ${response.status}). Run scripts/import-jack.py.`);
+  if(!response.ok)throw new Error(`${LABEL}’s voice files are missing (${name}, ${response.status}). Check the voice package.`);
   const total=Number(response.headers.get('content-length'))||0;
   const reader=total>0?response.body?.getReader():undefined;let data:ArrayBuffer;
   if(!reader){data=await response.arrayBuffer();onProgress(1);}
@@ -41,29 +41,31 @@ async function fetchFile(name:string,onProgress:(fraction:number)=>void):Promise
 }
 
 async function initialize(options:{threads?:number}){
+  if(!safeFolder(DIR)||!REVISION)throw new Error('Choose a valid voice package from the catalog.');
   const start=performance.now();
   send({type:'loading',progress:2,message:`Loading ${LABEL}’s voice…`});
   const response=await fetch(BASE+'meta.json',{cache:'no-store'});
-  if(!response.ok)throw new Error(`${LABEL}’s voice files are missing. Run scripts/import-jack.py.`);
-  meta=await response.json() as Meta;
-  // jack-tts trains English with the v1 symbol set (vocab minus U+0289).
+  if(!response.ok)throw new Error(`${LABEL}’s voice metadata is missing.`);
+  meta=parseVoiceMeta(await response.json());
+  // KittenTTS 2 English uses the v1 symbol set (vocab minus U+0289).
   vocab=new Map(Object.entries(meta.vocab).filter(([symbol])=>symbol!=='ʉ'));
-  let mp=0,lp=0;const progress=()=>send({type:'loading',progress:Math.round(5+mp*70+lp*15),message:`Downloading ${LABEL} · about ${meta.downloadMB??43} MB on first visit`});
-  const modelFile=meta.model??'jack.onnx';
+  let mp=0,lp=0;const progress=()=>send({type:'loading',progress:Math.round(5+mp*70+lp*15),message:`Downloading ${LABEL}${Number(params.get('downloadMB'))?` · about ${params.get('downloadMB')} MB on first visit`:''}`});
+  const modelFile=meta.model;
   const [model,lexicon,style]=await Promise.all([
     fetchFile(modelFile,p=>{mp=p;progress();}),fetchFile('lexicon.json',p=>{lp=p;progress();}),fetchFile('style.bin',()=>{}),phonemize('Ready.','en-us'),
   ]);
   send({type:'loading',progress:91,message:`Preparing ${LABEL}’s pronunciation dictionary…`});
-  g2p=new JackG2P(JSON.parse(new TextDecoder().decode(lexicon.data)) as JackLexiconData);
+  g2p=new KittenG2P(JSON.parse(new TextDecoder().decode(lexicon.data)) as KittenLexiconData);
   styles=new Float32Array(style.data);
-  if(styles.length!==meta.styleRows*256)throw new Error(`${LABEL}’s voice style file is damaged. Run scripts/import-jack.py again.`);
+  if(styles.length!==meta.styleRows*256||styles.some(value=>!Number.isFinite(value)))throw new Error(`${LABEL}’s voice style file is damaged.`);
   ort.env.wasm.numThreads=selectWasmThreads({isolated:self.crossOriginIsolated,sharedMemory:typeof SharedArrayBuffer!=='undefined',hardwareConcurrency:navigator.hardwareConcurrency,requested:options.threads});
   ort.env.wasm.wasmPaths=new URL('/ort/',self.location.origin).href;
   send({type:'loading',progress:94,message:`Starting ${LABEL} on your device…`});
   session=await ort.InferenceSession.create(model.data,{executionProviders:['wasm'],graphOptimizationLevel:'all'});
+  if(!['input_ids','style','speed'].every(name=>session.inputNames.includes(name))||!['waveform','durations'].every(name=>session.outputNames.includes(name)))throw new Error(`${LABEL} is not a compatible KittenTTS 2 ONNX model.`);
   send({type:'loading',progress:97,message:`Getting ${LABEL} ready…`});
   await speakPhrase('Ready.',1);
-  info={model:`${meta.name} (fine-tuned step ${meta.step})`,revision:'step-'+meta.step,provider:'WebAssembly CPU',threads:ort.env.wasm.numThreads,sampleRate:SR,loadMs:performance.now()-start,cached:model.cached&&lexicon.cached,warmed:true,isolated:self.crossOriginIsolated};
+  info={model:LABEL,revision:REVISION,provider:'WebAssembly CPU',threads:ort.env.wasm.numThreads,sampleRate:SR,loadMs:performance.now()-start,cached:model.cached&&lexicon.cached&&style.cached,warmed:true,isolated:self.crossOriginIsolated};
   send({type:'ready',info});
 }
 

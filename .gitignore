@@ -254,9 +254,8 @@ node_modules/
 .env*
 !.env.example
 *.onnx
-# Jack ships with the app (scripts/import-jack.py); keep its model in the repository.
-!voice-lab/public/jack/jack.onnx
-!voice-lab/public/female-student/female-student.onnx
+# Public voice packages ship with the app; local training exports elsewhere remain ignored.
+!voice-lab/public/*/*.onnx
 kitten_benchmark_*/
 
 # Keep the reviewed baseline listening samples with their published report.

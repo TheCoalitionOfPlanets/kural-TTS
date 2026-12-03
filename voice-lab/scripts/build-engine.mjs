@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-for(const name of ['tts','webgpu','jack','qwen-browser'])await build({
+for(const name of ['tts','webgpu','onnx-voice','qwen-browser'])await build({
   entryPoints:['lib/'+name+'.worker.ts'],outfile:'public/engine/'+name+'.worker.js',
   bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true,
   // Node-only branches in the browser-compatible phonemizer are never entered.

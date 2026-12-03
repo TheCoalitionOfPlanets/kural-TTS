@@ -1,99 +1,86 @@
-# How Kural TTS works
+# How Kural TTS turns an OpenRouter answer into speech
 
-Kural TTS is the browser application. Its speech model is still the pinned KittenTTS Nano 0.8 ONNX model; this update does not train or replace its weights. The interface remains a single speech card.
-
-This guide describes default on-device mode. An optional [persistent native CPU service](../native/README.md) now shares the same input preparation and shaping code, but its latency release gate has not passed. Configuring it sends speech text through the site's proxy to that service and returns complete audio. The interface labels server mode and offers an explicit on-device fallback.
-
-## From opening the page to hearing speech
+This is the core application behavior. Voice discovery selects a synthesis engine; it does not change the chat, segmentation, playback or recording pipeline.
 
 ```mermaid
 flowchart TD
-    A[Open Kural TTS] --> B[Load page and dedicated speech worker]
-    B --> C{Model files in browser Cache Storage?}
-    C -->|Yes| D[Read model and voice embeddings locally]
-    C -->|No| E[Download pinned files from Hugging Face]
-    E --> F[Save files in browser Cache Storage]
-    F --> D
-    D --> G[Initialize ONNX Runtime Web with WebAssembly CPU]
-    G --> H[Warm up with a short sentence]
-    H --> I[Ready for Play]
-    I --> J[Normalize text and plan spoken phrases]
-    J --> K[eSpeak NG converts text to phonemes]
-    K --> L[Phoneme IDs + voice embedding + speed]
-    L --> M[Local ONNX inference produces 24 kHz audio]
-    M --> N[Shape silent edges and punctuation pauses]
-    N --> O[Transfer phrase to Web Audio for playback]
-    O --> P[Generate the next phrase while audio plays]
-    P --> M
-    N --> Q[Join identical processed phrases for WAV download]
+    A[Question in the browser] --> B[POST /api/chat]
+    B --> C[OpenRouter text generation]
+    C --> D[SSE text fragments]
+    D --> E[Server forwards NDJSON deltas]
+    E --> F[AnswerSegmenter makes phrases]
+    F --> G[pumpLive sends one phrase to the selected worker]
+    G --> H[Text preparation and model inference]
+    H --> I[24 kHz float PCM]
+    I --> J[Audio reserve and Web Audio scheduling]
+    J --> K[Speakers and synchronized transcript]
+    I --> L[Joined WAV for replay]
 ```
 
-1. `app/page.tsx` reads `GET /api/tts` to select the runtime, then starts `/engine/tts.worker.js` in browser mode. A Web Worker is a separate browser execution context, so inference does not run on React's UI thread.
-2. `lib/tts.worker.ts` looks in the browser's **Cache Storage** for the pinned ONNX model and `voices.npz`. On a cache miss it downloads both concurrently. The files are about **56.77 MB + 3.28 MB**, in decimal units, before the site and runtime assets. They are ordinary static file downloads; Hugging Face may redirect them to its CDN.
-3. The worker also prepares the bundled eSpeak NG phonemizer while these downloads run. ONNX Runtime's JavaScript/WASM files come from the site's `/ort/` directory. There is no Python process on the visitor's device.
-4. ONNX Runtime creates an in-memory session using the WebAssembly CPU provider, graph optimizations, and **one inference thread**. A short `Ready.` inference warms it before enabling Play. Stored model bytes save a later download; they do not save a running inference session across page reloads. Loading, initialization, and warm-up can still take time on a cached visit.
-5. On Play, the page sends text, voice, and speed to the worker using `postMessage`. This is a local browser message, not an HTTP call. Numbers, dates, units, and abbreviations are expanded. Contractions, questions, and blank-line paragraph boundaries are retained.
-6. The planner prefers sentence and clause boundaries. A reasonably sized sentence without a safe pause stays together to retain context; longer input still splits within a bounded character budget. The first phrase can be shorter so playback can begin early.
-7. eSpeak NG converts the phrase into phonemes. Its browser wrapper drops punctuation, so `lib/phonemes.ts` restores the punctuation between converted spoken spans, matching the intent of upstream's `preserve_punctuation=True`. The worker maps these sounds and punctuation to token IDs, selects a 256-value embedding for the chosen voice, and passes the tokens, embedding, and speed to ONNX. The model returns a waveform sampled at 24,000 samples per second. The voice-specific speed priors match the pinned model configuration.
-8. `lib/prosody.ts` preserves quiet speech endings, trims excess near-silence, shapes pauses, and applies five-millisecond edge ramps. Processed phrases are transferred to the page as Float32Array buffers. Web Audio schedules them on its audio clock while the next phrase is being generated. This is **phrase streaming**, not sample-by-sample streaming from inside the model.
-9. The same processed phrases are joined for the WAV download. Selecting 44.1 or 48 kHz resamples the output locally; it does not add detail beyond the native 24 kHz model. Replaying unchanged text, voice, and speed reuses the completed in-memory clip. Closing/reloading the page discards that clip.
+## Loading a voice
 
-## Auto-play while typing
+`lib/use-voice-catalog.ts` reads `/voices.json`, generated from local voice packages and configured built-in/hosted voices. Selection uses stable IDs; labels are display text. A catalog refresh preserves unchanged engine objects so discovering another folder does not restart the active model. Refresh is deferred while an answer is generating or playing.
 
-The Auto-play switch opts in for the current visit. Its click unlocks a reusable Web Audio context. Subsequent edits wait for 700 ms of typing inactivity before requesting speech for the latest full text. This is a debounce delay, not a promise of audio within 700 ms: model generation follows it. Input-method composition is allowed to finish first. While the model is loading, the newest edit waits until Ready.
+`lib/voice-catalog.ts` routes by engine:
 
-Typing again stops all scheduled audio sources immediately. The worker processes inference serially and keeps only the latest pending request. An already executing WASM phrase may need to finish, but its stale audio and errors are discarded. Stop, clearing text, and disabling Auto-play cancel their requests without terminating the worker or reloading model weights. Manual Play still works. The page closes the reusable audio context on unmount or replaces it when the selected sample rate changes.
+| Engine | Worker and assets |
+| --- | --- |
+| `kitten-tts-2` | `onnx-voice.worker.js`, package metadata/model/styles/dictionary from `public/<folder>/` |
+| `kitten-tts-0.8` | `tts.worker.js` or `webgpu.worker.js`, pinned Hugging Face model and `voices.npz`; optional `native.worker.js` via `/api/tts` |
+| `qwen` | `qwen-browser.worker.js`, hosted Q7 bundle and reference profile configured through `/api/clone` |
 
-## What changed for more natural delivery
+Each engine loads and warms up before enabling the composer. Imported packages run in a browser Web Worker using ONNX Runtime WebAssembly CPU. The worker URL carries the package folder and content revision; model identity never depends on the display name. Model bytes may be cached, but a live inference session is recreated after switching voices or reloading the page.
 
-- **Punctuation reaches the neural model:** previously, the browser phonemizer silently stripped it. Question marks, commas, ellipses, and other supported punctuation now survive into the model input instead of every phrase losing these prosody cues. This fixes a functional difference from the Python pipeline.
-- **Sentence context:** the planner no longer forces every initial sentence into a roughly 100-character fragment when there is no suitable linguistic pause.
-- **Punctuation and paragraphs:** quoted question marks and ellipses remain intact, and blank lines produce paragraph boundaries. Unpunctuated final text gets a full stop rather than a continuation comma.
-- **Pause hierarchy:** at normal speed, the target trailing quiet spans are about 120 ms for a clause, 240 ms for a sentence, 280 ms for a question, 360 ms for an ellipsis, and 420 ms between paragraphs. These are configurable heuristics. Existing silence and the onset guard affect the final audible gap; these numbers are not measured human prosody labels.
-- **Safer joins:** low-energy edge detection keeps a 30 ms onset guard and an 80 ms ending guard. Short ramps reduce boundary discontinuities without pitch-shifting the speech centre. Pause timing follows the speed setting within bounded limits.
+See [the package contract](VOICE_PACKAGES.md) before adding another model architecture. Shared engine constants encode the model contract; they cannot be inferred reliably from an arbitrary ONNX filename.
 
-Pitch, timbre, emotion, and most intonation are still determined by the pretrained model. This implementation does not insert fake breaths, random pitch variation, an LLM rewrite, or an external voice API. Naturalness is subjective: these changes need listening evaluation, not a claim of a higher MOS score from unit tests.
+## Question and streamed answer
 
-## Network requests and privacy
+`ask()` in `app/page.tsx` creates a job ID, user/assistant messages and a speech session. `streamAnswer()` in `lib/chat-stream.ts` posts `{prompt}` to `/api/chat`. The request contains the new question only; visible earlier messages are not currently sent as conversation history.
 
-| Request | Purpose | Carries speech text/audio? |
-| --- | --- | --- |
-| Site document, JS, CSS, fonts, worker, and `/ort/` runtime | Load the application | No speech payload in this implementation |
-| Hugging Face model and voice files, potentially via CDN redirects | First-load or evicted-cache model download | No speech payload |
-| `GET /api/tts` | Select browser or server mode | No speech payload |
-| `POST /api/tts`, only in configured server mode | Proxy synthesis to the native service | Entered text sent; complete audio returned |
-| Browser `postMessage`, Cache Storage, Web Audio, and Blob APIs | Local preparation, synthesis, playback, export | Local browser operations |
-| Site hosting/sign-in | Serve or grant access to the private site | Separate from speech inference |
+`app/api/chat/route.ts` keeps `OPENROUTER_API_KEY` on the server, validates the request and contacts OpenRouter's chat-completions endpoint. `OPENROUTER_MODEL` overrides the configured default `google/gemini-3.1-flash-lite`. The system instruction asks for concise conversational English with normal punctuation and no Markdown. The request enables streaming with a 512-token limit.
 
-In default browser mode, synthesis makes no inference HTTP request and text/audio remain on the device. Optional server mode uses the configured native service through the site's proxy; backend credentials remain server-side. File hosts still receive ordinary download metadata such as IP addresses. This is not a promise that a private hosted page can be opened from scratch offline: hosting/sign-in, runtime selection and uncached site files can require a connection. Browser storage can also be evicted or disabled.
+OpenRouter supplies text, not voice audio. Its SSE `choices[0].delta.content` strings pass through light formatting cleanup. The route emits newline-delimited JSON `{delta: "..."}`, followed by `{done: true}`. Truncated or failed responses produce an error rather than a successful completion marker. A fragment may contain part of a word; it is not an inference request by itself.
 
-The browser integration test disables networking after Ready, synthesizes **new text**, and exports a real 48 kHz WAV. Its local network audit records the requested origins and strips URL query parameters. That test checks the app implementation; it does not audit every hosting service.
+`AnswerSegmenter` accumulates fragments, prefers sentence/clause punctuation, and forces bounded splits for long unpunctuated passages. The first normal-engine phrase is short for lower startup delay. Qwen uses longer initial/later phrase thresholds to reduce repeated reference prefill. Finishing the stream flushes the remaining words. Phrase offsets stay tied to the original answer for transcript playback.
 
-## What latency means here
+## Phrase scheduling and inference
 
-- **Cold-start delay:** site load + uncached downloads + runtime/session setup + warm-up. Preloading on page open, concurrent preparation, and browser file caching help this stage.
-- **Time to first audio:** text preparation + phonemization + inference for the first phrase + transfer and playback scheduling + device output delay. Phrase streaming avoids waiting for the entire paragraph. Removing excessive leading silence can reduce the wait to the first audible sound without making inference itself faster.
-- **Total synthesis time:** how long it takes to generate all phrases. More phrase boundaries can add overhead; keeping more context can increase first-phrase time. These tradeoffs depend on text and device.
-- **Replay delay:** completed identical speech skips inference and plays the cached clip.
+`pumpLive()` sends one `generate` message at a time with job ID, phrase text, speaker ID, speed and a continuation flag. Once the worker completes it, the next phrase begins. New response text, inference and already-queued playback can overlap.
 
-The worker keeps the UI responsive; moving inference to a worker is not by itself a faster neural network. Increasing sample rate does not speed inference or make the voice more human. Added pauses lengthen the audio and can make real-time factor look better without saving computation, so the new measurement script reports first-PCM and total milliseconds directly.
+For imported KittenTTS 2 packages, `lib/onnx-voice.worker.ts` performs:
 
-The earlier saved benchmark at `../benchmark-results/browser-production-20260908/browser-benchmark.json` measured a browser adaptation of the original sentence strategy against the previous enhanced strategy: median first-PCM 3,610.6 ms versus 1,651.2 ms on one text, Jasper, and three trials. That is about 54% less wait to the first chunk in that run, not a fresh result for this update and not proof of beating upstream Python or human speech quality.
+1. `planText(..., 'enhanced', continuation)` in `lib/text.ts` expands numbers, currency, dates, units and abbreviations, and plans punctuation-aware phrases.
+2. `KittenG2P` in `lib/kitten-g2p.ts` converts English words into the training phoneme alphabet using Misaki dictionaries and rules, CMUdict, then eSpeak fallback. Browser context heuristics approximate the original part-of-speech rules.
+3. The worker folds unsupported phoneme marks, maps symbols through package `vocab`, and splits long phoneme sequences at spaces.
+4. It builds int64 `input_ids` with `[0] + phoneme IDs + [10] + [0]`, float32 `style` with shape `[1,256]` from the token-count-selected style row, and float32 `speed` with shape `[1]`.
+5. `session.run(feeds)` produces `waveform` and `durations`. The worker trims boundary frames, clamps samples, rejects silent output and applies short fades. The ONNX graph supplies the waveform; there is no separate vocoder HTTP service.
+6. `shapePhrase()` in `lib/prosody.ts` adjusts near-silent edges, preserves onset/tail guards, inserts punctuation-dependent pauses and uses 5 ms fades at joins.
+7. The worker transfers audio through `chunk` and `complete` messages. The UI currently consumes completed request audio for Kitten voices; live `chunk` playback is used for engines reporting `streaming`, such as Qwen.
 
-## Validate and measure
+Built-in KittenTTS 0.8 uses its own phoneme and style preparation in `lib/speech-inputs.ts`, including voice-specific embeddings from `voices.npz`. Its CPU and optional GPU workers share `lib/tts-engine.ts`. These conventions differ from KittenTTS 2 and must remain separate engine adapters.
 
-With `npm run dev` running in another terminal:
+## Playback, recording and cancellation
 
-```powershell
-npm test
-npx tsc --noEmit
-npm run lint
-npm run test:browser
-node scripts/measure-browser.mjs
-```
+For normal ONNX voices, the page holds completed phrases until its adaptive audio reserve is sufficient or generation finishes. Qwen uses separate reserve, phrase-combination and tempo logic based on measured generation speed. Buffering reduces gaps but cannot guarantee uninterrupted playback when inference is slower than real time.
 
-The measurement writes real sample WAVs and `timings.json` under ignored `test-results/performance/`. It runs Bella at 1x on two fixed texts, three trials by default, and disables networking after initialization. First-PCM time excludes loading and playback/device latency. To measure a saved previous bundle, place it under ignored `public/engine/` and pass `--before /engine/tts.previous.worker.js`; remove it before building a release.
+`queueAudio()` creates a mono `AudioBuffer` at 24 kHz, connects an `AudioBufferSourceNode` to the output, and schedules it after the last queued buffer. Word/phrase cues drive transcript reveal. These cues are playback estimates, not model-provided word alignments.
 
-For a mentor-facing quality claim, randomize before/after listening samples with identical text, voice, and speed; collect preference and naturalness ratings from multiple listeners. Separately measure cold and warm starts, first audible output, total synthesis time, pronunciation errors, and playback underruns on target devices. A large improvement in emotion or human realism would require evaluating a more expressive model or training with suitable licensed expressive recordings, then validating its browser latency and size.
+All completed PCM pieces are retained and joined. `audioFile()` resamples when the requested output rate differs from 24 kHz and `lib/audio.ts` writes an IEEE float WAV. A browser Blob URL attaches it to the answer for replay without running inference again. Increasing output rate does not create new model detail.
 
-References: [KittenTTS upstream](https://github.com/KittenML/KittenTTS), [ONNX Runtime Web performance guidance](https://onnxruntime.ai/docs/tutorials/web/performance-diagnosis.html).
+Stop aborts the answer request, stops scheduled audio and sends the worker a cancellation message. Job IDs and `LatestJobQueue` suppress stale outputs. Synchronous WASM inference may finish its current computation before processing cancellation; its obsolete audio is not played. Switching voices terminates the old worker and loads the newly selected engine.
+
+## Network boundaries
+
+| Request | Data |
+| --- | --- |
+| `GET /voices.json`, package/model/runtime downloads | Model and configuration assets; no user question |
+| Browser `POST /api/chat` and server OpenRouter request | User question, system instruction; streamed answer text returned |
+| Browser worker messages and Web Audio | Local phrase text and audio for browser engines |
+| `POST /api/tts`, only in configured native mode | Answer phrases sent to the native service; audio returned |
+| `GET /api/clone` and Qwen bundle/profile downloads | Qwen configuration, model and reference data |
+
+Browser synthesis does not send answer phrases to an external voice API. Chat still requires the server/OpenRouter connection. Replay uses the locally generated recording. Model cache availability does not make the entire chat application offline.
+
+## Validation
+
+`npm test` covers streamed response handling, phrase boundaries, cancellation, normalization, audio shaping, native proxy behavior and package discovery. `npm run lint` and `npm run typecheck` validate the implementation. The opt-in `tests/browser/voice-import.spec.ts` checks live discovery and real ONNX output for a newly copied folder; see its command in [VOICE_PACKAGES.md](VOICE_PACKAGES.md).

@@ -1,11 +1,11 @@
-/** English text -> phonemes for Jack (KittenTTS 2 nano), ported from the Python front end it was trained with:
+/** English text -> phonemes for KittenTTS 2 nano packages, ported from the training front end:
  * misaki's US lexicon (gold, then silver) with its stress, -s/-ed/-ing and context rules, then CMUdict, then
  * espeak for words neither knows (training used espeak as misaki's fallback). spaCy's part-of-speech tags are
  * not available in the browser; the few rules that use them assume the common reading ("a" as an article). */
 import {phonemize} from 'phonemizer';
 
 type Entry=string|Record<string,string|null>;
-export type JackLexiconData={gold:Record<string,Entry>;silver:Record<string,Entry>;cmu:Record<string,string>};
+export type KittenLexiconData={gold:Record<string,Entry>;silver:Record<string,Entry>;cmu:Record<string,string>};
 type Context={futureVowel:boolean|null;futureTo:boolean;tag?:Tag};
 type Tag='VERB'|'NOUN'|'DT';
 type Result=[string|null,number|null];
@@ -70,7 +70,7 @@ function grow(d:Record<string,Entry>):Map<string,Entry>{
 
 class Lexicon{
   golds:Map<string,Entry>;silvers:Map<string,Entry>;
-  constructor(data:JackLexiconData){this.golds=grow(data.gold);this.silvers=grow(data.silver);}
+  constructor(data:KittenLexiconData){this.golds=grow(data.gold);this.silvers=grow(data.silver);}
   private gold(word:string){const v=this.golds.get(word);return typeof v==='string'?v:v?.DEFAULT??null;}
   getNNP(word:string):Result{
     const parts=[...word].filter(c=>isAlpha(c)).map(c=>this.gold(upper(c)));
@@ -264,9 +264,9 @@ function punct(c:string,opening:boolean):string{
   return PUNCTS.has(c)?c:'';
 }
 
-export class JackG2P{
+export class KittenG2P{
   private lexicon:Lexicon;private fallback:Fallback;
-  constructor(data:JackLexiconData){this.lexicon=new Lexicon(data);this.fallback=new Fallback(data.cmu);}
+  constructor(data:KittenLexiconData){this.lexicon=new Lexicon(data);this.fallback=new Fallback(data.cmu);}
 
   private context(ctx:Context,ps:string|null,text:string):Context{
     let vowel=ctx.futureVowel;

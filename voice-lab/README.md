@@ -1,6 +1,6 @@
 # Kural TTS
 
-Give your words a voice. A focused, single-card text-to-speech interface with warm ivory, forest green, and terracotta styling. By default, the model loads automatically in your browser and speech runs on your device. An optional native CPU service is available for local evaluation; its latency release gate has not passed.
+Give your words a voice. Kural sends your question to OpenRouter, streams the answer into spoken phrases, and synthesizes them with the selected voice. Browser voices run on your device; Hugo can also use a configured native speech service.
 
 This is the browser application inside [Madan94/kural-tts](https://github.com/Madan94/kural-tts). Read the [main project README](../README.md) for the complete technical presentation, architecture, optimization details, recorded benchmarks, and limitations. Clone the main repository once; this directory is not a Git submodule.
 
@@ -17,37 +17,57 @@ Use Node.js 22.13.0 or newer. If you already cloned the project, open a terminal
 
 Open the Local URL printed by the server, normally http://localhost:3000. Use a current Chrome or Edge browser. The first visit downloads approximately 60 MB of model files plus the browser runtime. Later visits reuse the model cache where browser storage is available.
 
-Enter English text, choose one of eight voices, set the speaking speed, and select **Play**. Audio starts as phrases become available. **Stop** cancels generation or playback. **Download Audio** saves the generated WAV. Changing text, voice, or speed disables an outdated download until fresh audio is generated.
+Ask a question after the voice finishes loading. The answer arrives from OpenRouter and plays as speech. Use the voice badge to select a voice, Speech settings to adjust speed and output sample rate, and Stop to cancel. Completed answers have a replayable WAV recording. The model generates 24 kHz audio; higher output rates resample it without adding detail. GPU acceleration is available for the built-in KittenTTS 0.8 engine.
 
-All eight voices start at **1.2x** for faster speech, and switching voices keeps the selected speed. Use **1.0x** for the previous speaking rate. The slider still supports 0.5x–2x. This controls the model's predicted durations: shorter audio can require less synthesis work, but latency does not fall in exact proportion to the speed setting.
+## Chat configuration
 
-The model generates at 24 kHz. The 44.1 kHz and 48 kHz settings resample output for playback and export; they do not increase the model's original audio detail. Speed controls model generation rather than pitch-shifting saved audio. Playback of unchanged text, voice, and speed reuses the completed clip.
+Create `voice-lab/.env.local` (ignored by Git):
 
-Copy text with the upper-right icon. The moon/sun button switches between light and dark mode. Enable **Use GPU acceleration (experimental)** below the playback controls to try WebGPU. The app displays **GPU acceleration active** or **Using CPU fallback**. CPU remains the default; changing the backend stops playback and clears the previous clip. Switching backends may fetch runtime assets, so do it while online. Once the selected engine is ready, synthesis and WAV export work without networking.
-
-WebGPU has been tested locally on Intel Iris Xe graphics with Chrome. It uses the original FP32 model and shared speech pipeline; speed and startup overhead vary by device. Read the [CPU/GPU benchmark tables and recovery checks](../benchmark-results/webgpu-20260909/REPORT.md).
-
-Turn on **Auto-play** below the text box to hear the current text after a 700 ms typing pause, followed by model generation time. The text box remains editable during speech. New edits stop old audio and replace pending speech; clearing the text or turning the toggle off cancels it. Input-method composition finishes before synthesis begins. Auto-play starts off on each visit and enabling it arms the next edit. The model stays loaded when you stop or edit.
-
-Select **Live Streaming** inside the text box to type a sample paragraph word by word. Its first word starts fresh synthesis immediately. Later text streams as short phrases, normally flushed at punctuation, four words, or a 300 ms deadline when the worker is free. When audio is already queued, adaptive batching can wait for eight words or up to 1,200 ms of context; it shortens that wait as playback headroom falls. The first audio plays without an initial buffer; later chunks are scheduled consecutively. It uses your selected voice and speed. A 24-word backlog pauses typing under slow inference. **Stop streaming** or **Stop** cancels typing and queued speech. The completed stream supports replay and WAV download. It switches Auto-play off and temporarily locks editing and voice settings. This simulates incoming text locally; it is not an LLM connection. Small chunks reduce context, and a slow engine can still cause playback gaps.
-
-Speech delivery now preserves sentence context, quoted questions, and paragraph pauses, with gentle audio joins and safer quiet endings. Read [how the complete browser pipeline works](docs/VOICE_PIPELINE.md), including network requests, latency tradeoffs, and the limits of naturalness improvements without retraining.
-
-## Ask AI
-
-The **Ask AI** button sends whatever is in the text box to [Groq](https://groq.com) and speaks the answer while it is still being written. Words are cut into phrases at real punctuation as they arrive, each phrase is synthesised by the same on-device engine, and the clips are scheduled back to back so the answer plays as one continuous voice. The live transcript reveals each phrase in step with the audio, and the speaker button under a finished answer replays its recording without running the model again.
-
-Create `voice-lab/.env.local` (already ignored by Git and by `.vercelignore`):
-
-```powershell
-GROQ_API_KEY=your-groq-api-key
+```dotenv
+OPENROUTER_API_KEY=your-openrouter-api-key
+# Optional; this is the current default:
+OPENROUTER_MODEL=google/gemini-3.1-flash-lite
 ```
 
-`GROQ_MODEL` optionally selects a different chat model; the default is `openai/gpt-oss-120b`. Without a key the button reports that the assistant is not configured and the rest of the app is unaffected. On Vercel, add `GROQ_API_KEY` as a project environment variable.
+Set these environment variables on your hosting provider for deployment. The API key remains on the server. The current chat request contains the new question and the system instruction, not prior conversation history. OpenRouter returns text; the selected speech engine generates the audio.
+
+## How an OpenRouter response becomes voice
+
+```text
+Question → /api/chat → OpenRouter text stream → phrase queue
+         → selected voice worker → phonemes and input tensors
+         → ONNX Runtime → 24 kHz PCM → Web Audio → speakers
+```
+
+1. **Receive the answer.** [`app/api/chat/route.ts`](app/api/chat/route.ts) reads OpenRouter's SSE `delta.content` strings and forwards cleaned text as newline-delimited JSON. [`streamAnswer()`](lib/chat-stream.ts) reads those fragments in the browser. OpenRouter supplies the answer's words; it does not receive the ONNX model or generate audio.
+2. **Make speakable phrases.** `AnswerSegmenter` accumulates fragments until a sentence, clause or length boundary is available. [`pumpLive()`](app/page.tsx) sends one phrase at a time to the selected worker. The whole answer need not finish before speech generation begins.
+3. **Reuse the selected model.** Before accepting questions, [`onnx-voice.worker.ts`](lib/onnx-voice.worker.ts) loads the discovered package's metadata, model, styles and pronunciation dictionary. It configures ONNX Runtime Web's WASM assets under `/ort/`, creates a session with `executionProviders: ['wasm']` and `graphOptimizationLevel: 'all'`, and runs a short warm-up. The session stays loaded across phrases and answers; Cache Storage avoids repeated asset downloads when available.
+4. **Prepare model inputs.** [`planText()`](lib/text.ts) expands numbers and other written expressions. [`KittenG2P`](lib/kitten-g2p.ts) converts English words to phonemes using Misaki, CMUdict and eSpeak fallback. The package vocabulary maps phonemes to token IDs, wrapped as `[0] + phoneme IDs + [10] + [0]`. A style row selected by token count supplies the voice conditioning.
+5. **Run inference.** `session.run(feeds)` receives `input_ids` (int64, `[1, token_count]`), `style` (float32, `[1, 256]`) and `speed` (float32, `[1]`). The compatible KittenTTS 2 graph returns `waveform` and `durations`. The waveform is mono float32 PCM at 24 kHz; no separate vocoder service is called. Tensor resources are disposed after copying the audio, while the session remains warm.
+6. **Shape and play audio.** The worker trims boundary frames, clamps samples, checks for silence, and uses [`shapePhrase()`](lib/prosody.ts) for fades and punctuation-dependent pauses. It transfers audio to the page. For these ONNX voices, the page uses completed phrase-request audio, builds an adaptive playback reserve, and schedules `AudioBufferSourceNode`s consecutively. Later phrases can be generated while earlier ones play.
+7. **Keep a recording and handle Stop.** Completed audio pieces are joined into a float WAV, resampled to the selected output rate when necessary, and attached to the answer through a local Blob URL. Replay skips chat and inference. Stop aborts the text request, stops scheduled sound and cancels the worker job; stale job results are discarded.
+
+The tensor convention above applies to **imported KittenTTS 2 packages**. Built-in Hugo uses its own KittenTTS 0.8 input preparation and supports an optional WebGPU provider or configured native service. Qwen voices use a separate browser runtime with live audio chunks. They share the answer-segmentation and playback structure, but not the ONNX package contract.
+
+See the [full architecture and runtime explanation](../README.md#architecture), [pipeline guide](docs/VOICE_PIPELINE.md), and [package specification](docs/VOICE_PACKAGES.md).
+
+## Add a voice without changing application code
+
+Copy a compatible **KittenTTS 2 English** voice package into `public/<your-folder>/`. The package contains an ONNX model, `meta.json`, `style.bin`, and `lexicon.json`. `npm run dev` discovers additions, updates and removals automatically, and the open UI refreshes its voice list while idle. No per-voice worker or menu entry is needed.
+
+If you have a training export instead of a browser package, run the importer from the Python environment containing NumPy and Misaki:
+
+```sh
+python scripts/import-voice.py --model /path/to/export --out public/my-voice --name "My Voice"
+```
+
+See [the voice package contract and deployment instructions](docs/VOICE_PACKAGES.md). An arbitrary ONNX graph alone is insufficient: model inputs, phoneme vocabulary and voice styles must match the supported engine. Production builds discover packages before bundling; redeploy after adding a folder to a hosted site.
+
+Read [the OpenRouter-to-audio architecture](docs/VOICE_PIPELINE.md) before changing chat, voice routing, phrase scheduling, or playback.
 
 ## Madhan-tuned and Kavi-tuned voices
 
-**Madhan-tuned** and **Kavi-tuned** are Qwen3-TTS 12Hz 0.6B Base checkpoints fine-tuned by Kural 4000. Each checkpoint is compiled into a Fusor Q7 bundle (every large matrix 7-bit, about 1.07 GB) and runs in the browser on the Fusor WebAssembly CPU runtime, with the voice's own reference recording and transcript. The first selection of a voice downloads its bundle from Hugging Face; the browser then keeps the parts in origin-private storage. Both voices use natural pace only. Chat text still comes from the chat provider.
+**Madhan-tuned** and **Kavi-tuned** are Qwen3-TTS 12Hz 0.6B Base checkpoints fine-tuned by Kural 4000. Each checkpoint is compiled into a Fusor Q7 bundle (every large matrix 7-bit, about 1.07 GB) and runs in the browser on the Fusor WebAssembly CPU runtime, with the voice's own reference recording and transcript. The first selection of a voice downloads its bundle from Hugging Face; the browser then keeps the parts in origin-private storage. Both voices support the playback speed control. Chat text still comes from the chat provider.
 
 | Voice | Q7 bundle | Reference profile |
 | --- | --- | --- |
@@ -106,20 +126,20 @@ TEST_QWEN=1 TEST_BASE_URL=http://127.0.0.1:3006 npx playwright test tests/browse
 
 Click the voice name (**Hugo**) in the header and choose **Jack**. Jack is the fine-tuned KittenTTS 2 nano voice trained in the sibling `jack-tts` project, and like Hugo it runs entirely in your browser: no server or API call is involved. The first switch downloads about 43 MB from `public/jack/`; later visits reuse the browser cache.
 
-KittenTTS 2 reads a different phoneme alphabet from the built-in model, so Jack has its own front end in `lib/jack-g2p.ts`, a TypeScript port of the one it was trained with: misaki's US lexicon and its stress and suffix rules, then CMUdict, then espeak for unknown words. `lib/jack.worker.ts` runs the int8 ONNX graph with ONNX Runtime Web and shapes phrases the same way as the other voices.
+KittenTTS 2 reads a different phoneme alphabet from the built-in model, so imported packages share a separate front end in `lib/kitten-g2p.ts`, a TypeScript port of the one it was trained with: misaki's US lexicon and its stress and suffix rules, then CMUdict, then espeak for unknown words. `lib/onnx-voice.worker.ts` runs the int8 ONNX graph with ONNX Runtime Web and shapes phrases the same way as the other voices.
 
 `public/jack/` is generated from a jack-tts export. After re-training or re-exporting Jack, refresh it from `voice-lab/`:
 
 ```powershell
-..\..\jack-tts\.venv\Scripts\python.exe scripts\import-jack.py --model ..\..\jack-tts\exports\jack-nano
+..\..\jack-tts\.venv\Scripts\python.exe scripts\import-voice.py --model ..\..\jack-tts\exports\jack-nano --out public\jack --name Jack
 ```
 
 ## Female Student voice
 
-Choose **Female Student** in the voice menu. It is a KittenTTS 2 nano voice fine-tuned with `SelectiveFineTunePipeline` (TTS-Training), shipped as the **fp32** ONNX graph, and it runs in the browser through the same worker as Jack (`/engine/jack.worker.js?voice=female-student`). The first switch downloads about 75 MB from `public/female-student/`. Refresh it from `voice-lab/` after re-exporting:
+Choose **Female Student** in the voice menu. It is a KittenTTS 2 nano voice fine-tuned with `SelectiveFineTunePipeline` (TTS-Training), shipped as the **fp32** ONNX graph, and it runs in the browser through the same worker as Jack (`/engine/onnx-voice.worker.js?folder=female-student&…`). The first switch downloads about 75 MB from `public/female-student/`. Refresh it from `voice-lab/` after re-exporting:
 
 ```powershell
-..\..\TTS-Training\.venv\Scripts\python.exe scripts\import-jack.py --model ..\..\SelectiveFineTunePipeline\final-output\female-student\model-fp32 --out public\female-student --onnx-name female-student.onnx
+..\..\TTS-Training\.venv\Scripts\python.exe scripts\import-voice.py --model ..\..\SelectiveFineTunePipeline\final-output\female-student\model-fp32 --out public\female-student --onnx-name female-student.onnx
 ```
 
 ## Deploy on Vercel
@@ -147,11 +167,13 @@ npm run lint
 npm run build
 ```
 
-`npm run test:browser` drives a real browser against a running `npm run dev`. `tests/browser/chat.spec.ts` covers Ask AI and needs `GROQ_API_KEY` in `voice-lab/.env.local`; it checks that the answer is synthesised phrase by phrase, that the scheduled clips leave no silence between them, and that stopping an answer leaves nothing behind for the next question.
+`npm run test:browser` drives a real browser against a running `npm run dev`. `tests/browser/chat.spec.ts` supplies controlled chat responses and runs real browser speech, so it does not require a live OpenRouter key. It checks recording/replay, cancellation and recovery after a chat failure. These checks do not guarantee gap-free playback on every device.
+
+The opt-in `tests/browser/voice-import.spec.ts` copies a real voice package under a new folder and ONNX filename, verifies discovery without reloading, generates non-silent audio, checks replay, and removes the package. See [the discovery test command](docs/VOICE_PACKAGES.md).
 
 Next.js and vinext both generate route declarations in `.next/types`. Running `next typegen` before the standalone TypeScript check refreshes the Next.js declarations after switching build paths.
 
-With the server running, test actual model loading, audio generation, resampled WAV export, clipboard, theme, cancellation, and responsive layout:
+With the server running, test model loading, audio generation, replay, theme, cancellation, and responsive layout:
 
 ```powershell
 npx playwright install chromium

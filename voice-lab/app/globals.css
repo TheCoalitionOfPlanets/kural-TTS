@@ -70,7 +70,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .voice-badge[aria-expanded='true'] svg { transform: rotate(180deg); }
 .voice-badge:disabled { cursor: default; opacity: .6; }
 .voice-options {
-  position: absolute; top: calc(100% + 8px); right: 0; z-index: 21; width: 232px;
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 21; width: min(300px, calc(100vw - 24px)); max-height: min(480px, 70vh); overflow-y: auto;
   display: grid; gap: 2px; padding: 6px; border: 1px solid var(--line); border-radius: 16px;
   background: var(--surface); box-shadow: var(--shadow); animation: settings-in .16s ease-out;
 }
@@ -335,3 +335,5 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   .composer-meta { margin-top: 6px; }
 }
 @media(prefers-reduced-motion:reduce) { *, *:before, *:after { animation: none !important; transition: none !important; } }
+
+.voice-catalog-note { margin: 6px 10px; color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }

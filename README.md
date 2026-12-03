@@ -2,30 +2,29 @@
 
 **Give your words a voice.**
 
-Kural TTS is a browser-based text-to-speech application built on **KittenTTS Nano 0.8**. It combines local neural inference, phrase streaming, punctuation-preserving speech preparation, and interruptible Auto-play in a focused, responsive interface.
+Kural TTS is a voice assistant that turns **streamed OpenRouter responses into speech**. The server obtains the text answer; the browser splits it into phrases and runs the selected speech model. Compatible ONNX voice packages added to `voice-lab/public/<folder>/` are discovered automatically, without per-voice UI code or workers.
 
-By default the model runs on the visitor's device, with no Python server, inference API key or GPU required. An optional persistent native CPU service is implemented locally and selected with server-side configuration. Its two-second release gate has not passed; the public demo still uses browser inference.
+Browser speech inference requires no Python server or GPU. **Chat requires a server-side `OPENROUTER_API_KEY`**; that key is not sent to the browser. Hugo uses KittenTTS Nano 0.8, and imported KittenTTS 2 packages such as Jack and Female Student use a shared ONNX worker. Hugo can also use an optional configured native CPU service.
 
 The voice selector also includes **Madhan-tuned** and **Kavi-tuned**, Qwen3-TTS 0.6B voices fine-tuned by Kural 4000. Each downloads a 1.07 GB Q7 bundle from Hugging Face on first use and runs in the browser on the Fusor WebAssembly CPU runtime. See [the fine-tuned voices](voice-lab/README.md#madhan-tuned-and-kavi-tuned-voices).
 
 ![Kural TTS brand preview](voice-lab/public/og.png)
 
-[Quick start](#quick-start) · [Architecture](#architecture) · [Optimizations](#latency-optimizations) · [Speech delivery](#more-natural-speech-delivery) · [Results](#measured-results) · [Presentation guide](#presentation-guide)
+[Quick start](#quick-start) · [Architecture](#architecture) · [Add a voice](#add-a-voice-folder) · [Optimizations](#latency-optimizations) · [Speech delivery](#more-natural-speech-delivery) · [Results](#measured-results) · [Presentation guide](#presentation-guide)
 
-> **Project scope:** The KittenTTS pipeline improvements below use existing pretrained weights. Madhan-6 integrates a separately trained F5 checkpoint through a dedicated browser worker. Recorded browser experiments show earlier first audio for specific KittenTTS workloads; they do not establish a general advantage over native KittenTTS or a measured human-naturalness score.
+> **Project scope:** The architecture below describes the current chat application. Benchmark tables and sections explicitly marked historical preserve earlier KittenTTS and F5 experiments. They do not establish a general advantage over native inference or a measured human-naturalness score.
 
 ## Features
 
-- **On-device inference:** ONNX Runtime Web executes KittenTTS through WebAssembly on the CPU, with an opt-in WebGPU acceleration path and CPU fallback.
-- **Automatic model loading:** assets load when the page opens and are cached where browser storage is available.
-- **Phrase streaming:** playback begins when the first processed phrase is available, while later phrases are generated.
-- **Auto-play while typing:** an optional 700 ms typing-pause trigger with cancellation and only the newest pending request retained.
-- **Live Streaming demo:** a button inside the text box types a sample paragraph word by word and starts synthesis on the first word, then streams short phrases without restarting earlier audio.
-- **Eight pretrained voices:** Bella, Jasper, Luna, Bruno, Rosie, Hugo, Kiki, and Leo.
-- **Speaking controls:** faster **1.2x default for all eight voices**, adjustable from 0.5x–2x, Stop, replay, and WAV download.
-- **Natural speech preparation:** English text normalization, preserved punctuation and contractions, contextual phrase boundaries, and deliberate pauses.
-- **Native 24 kHz output:** optional local resampling to 44.1 or 48 kHz.
-- **Accessible, responsive interface:** labelled controls, keyboard operation, status messages, copy text, and light/dark themes.
+- **Spoken AI replies:** OpenRouter streams text while the selected engine generates speech phrase by phrase.
+- **Automatic voice discovery:** compatible `public/<folder>/` packages appear in the menu during development; production builds generate the same catalog for deployment.
+- **Shared ONNX inference:** imported KittenTTS 2 voices use one browser worker implementation, with package-specific model, vocabulary and styles.
+- **On-device processing:** ONNX Runtime Web uses WebAssembly CPU; the built-in KittenTTS 0.8 engine also supports optional WebGPU with CPU fallback.
+- **Cached assets and warm sessions:** model files are cached where browser storage is available, and the initialized session is reused across phrases.
+- **Speech controls:** adjustable speed, Stop, replay, and a synchronized transcript. Each completed answer has a locally generated WAV recording.
+- **Speech preparation:** English normalization, pronunciation dictionaries, punctuation-aware pauses and gentle audio joins.
+- **Native 24 kHz audio:** optional local resampling to 44.1 or 48 kHz for playback and recording.
+- **Responsive interface:** keyboard-accessible controls, copy text, status messages and light/dark themes.
 
 ## Quick start
 
@@ -44,11 +43,19 @@ npm ci
 npm run dev
 ```
 
-Open **http://localhost:3000**, or the Local URL printed by the server if that port is occupied. Wait for **Ready**, enter English text, choose a voice, and select **Play**.
+Create `voice-lab/.env.local` before asking a question:
 
-The first visit downloads approximately **60.05 MB of model and voice assets**, plus application/runtime files. Cached visits can avoid those asset downloads but still initialize and warm the model. No `.env` file or inference API key is required.
+```dotenv
+OPENROUTER_API_KEY=your-openrouter-api-key
+# Optional model override; this is the current default:
+OPENROUTER_MODEL=google/gemini-3.1-flash-lite
+```
 
-Open the public [Kural TTS demo](https://kural-tts.vercel.app). For your own Vercel deployment, import this repository with `voice-lab` as the Root Directory; its `vercel.json` configures the build automatically. See the [Vercel deployment guide](voice-lab/README.md#deploy-on-vercel).
+Restart the development server after changing environment variables. Open the Local URL printed by the server, normally **http://localhost:3000**. Wait for the voice to finish loading, enter a question, and select **Send** or press Enter. Use the voice badge to select another voice.
+
+Hugo's first load downloads approximately **60.05 MB of model and voice assets**, plus runtime files. Imported voices download their own packages when selected. Cached visits avoid those downloads when storage is available, but still initialize and warm the inference session.
+
+Open the public [Kural TTS demo](https://kural-tts.vercel.app). For your own Vercel deployment, import this repository with `voice-lab` as the Root Directory; its `vercel.json` configures the build automatically. Set `OPENROUTER_API_KEY` in the hosting environment as well; local `.env.local` is not committed.
 
 Automatic Vercel deployments from `main` remain disabled. Production releases use an explicit Vercel CLI deployment; a Git push alone does not update the demo. Browser CPU inference remains the default, with experimental GPU acceleration available on supported devices. The optional native backend is not enabled on the public demo.
 
@@ -63,66 +70,144 @@ npm start
 
 Use the URL printed by the server. Stop the development server first if both commands would use the same port. These default commands use vinext/Vite with the existing Cloudflare/Sites configuration. Vercel uses the separate `npm run build:vercel` command to build the same app with Next.js; preview that build locally with `npx next start`.
 
-`predev` and `prebuild` copy the ONNX runtime assets into `public/ort/` and bundle the speech worker into `public/engine/`. If worker code changes while the development server is already running, rebuild it with `node scripts/build-engine.mjs` and reload the page.
+`predev` and `prebuild` discover voice packages into `public/voices.json`, copy the ONNX runtime assets into `public/ort/`, and bundle the speech workers into `public/engine/`. `npm run dev` also watches for package changes. If worker code changes while the development server is already running, rebuild it with `node scripts/build-engine.mjs` and reload the page.
 
 ## Architecture
 
-The following table and flow describe default browser mode. With `KURAL_NATIVE_URL` configured on the frontend server, `GET /api/tts` selects a small server worker instead. Requests then pass through the same-origin proxy to a resident native CPU service and return complete float32 audio. See the [native service architecture and configuration](voice-lab/native/README.md).
+**OpenRouter generates the answer text. ONNX Runtime generates speech from that text on the user's device.** The selected voice's model and style data determine how the answer sounds; the ONNX model is not sent to OpenRouter.
 
 | Layer | Implementation | Responsibility |
-|---|---|---|
-| Interface | React 19, TypeScript, CSS | Text input, voice settings, state, Auto-play, playback controls |
-| Application build/hosting | Next.js on Vercel; vinext/Vite for Cloudflare/Sites | Serve the application and runtime assets |
-| Speech worker | Dedicated browser Web Worker | Load the model, prepare text, run serial inference |
-| Pronunciation | eSpeak NG through `phonemizer` | Convert English text into phonemes |
-| Neural inference | `onnxruntime-web`, WebAssembly CPU or optional WebGPU + WASM | Run the pinned KittenTTS Nano model |
-| Asset storage | Browser Cache Storage | Retain downloaded model and voice files |
-| Playback/export | Web Audio, `OfflineAudioContext`, Blob APIs | Schedule audio, resample, and create WAV downloads |
+| --- | --- | --- |
+| Chat server | [`app/api/chat/route.ts`](voice-lab/app/api/chat/route.ts) | Validate the question, call OpenRouter with the server's key, forward text deltas |
+| Answer segmentation | [`lib/chat-stream.ts`](voice-lab/lib/chat-stream.ts) | Accumulate text fragments and release speakable phrases |
+| Voice discovery | [`scripts/voice-catalog.mjs`](voice-lab/scripts/voice-catalog.mjs) | Validate packages and generate the voice catalog |
+| UI and scheduling | [`app/page.tsx`](voice-lab/app/page.tsx) | Select a voice, send one phrase at a time, buffer and play audio |
+| Imported ONNX engine | [`lib/onnx-voice.worker.ts`](voice-lab/lib/onnx-voice.worker.ts) | Load a package, prepare tensors, run inference and return audio |
+| Pronunciation | [`lib/kitten-g2p.ts`](voice-lab/lib/kitten-g2p.ts) | Misaki dictionaries/rules, CMUdict and eSpeak fallback for KittenTTS 2 English |
+| Audio shaping | [`lib/prosody.ts`](voice-lab/lib/prosody.ts) | Preserve quiet endings, add boundary pauses and apply fades |
+| Playback/recording | Web Audio, `OfflineAudioContext`, [`lib/audio.ts`](voice-lab/lib/audio.ts) | Schedule PCM, resample output and create a replayable WAV |
 
 ```mermaid
 flowchart TD
-    A[Open Kural TTS] --> B[Load interface and dedicated speech worker]
-    B --> C{Model assets cached?}
-    C -->|No| D[Download pinned assets from Hugging Face]
-    D --> E[Store assets in browser cache]
-    C -->|Yes| F[Read cached assets]
-    E --> G[Initialize ONNX Runtime and warm up]
-    F --> G
-    G --> H[Play or Auto-play request]
-    H --> I[Normalize text and plan phrases]
-    I --> J[Phonemize and preserve punctuation]
-    J --> K[Token IDs plus voice embedding plus speed]
-    K --> L[Local ONNX inference: 24 kHz waveform]
-    L --> M[Shape quiet edges and punctuation pauses]
-    M --> N[Transfer phrase to Web Audio]
-    N --> O[Play while generating the next phrase]
-    O --> L
-    M --> P[Join processed phrases for WAV export]
+    A[User sends a question] --> B[Kural server: POST /api/chat]
+    B --> C[OpenRouter streams answer text]
+    C --> D[Server forwards NDJSON text deltas]
+    D --> E[Browser accumulates and segments phrases]
+    V[Discovered voice package] --> W[Load model and styles in shared worker]
+    W --> X[Initialize and warm ONNX Runtime session]
+    X --> F[Selected speech worker]
+    E --> F
+    F --> G[Normalize text and convert words to phonemes]
+    G --> H[Token IDs + voice style + speed tensors]
+    H --> I[session.run produces 24 kHz PCM]
+    I --> J[Trim edges, shape pauses and transfer audio]
+    J --> K[Buffer and schedule through Web Audio]
+    K --> L[Speakers and transcript reveal]
+    J --> M[Join completed audio into a replayable WAV]
 ```
 
-### Model loading and inference
+### From OpenRouter fragments to speech requests
 
-1. After `GET /api/tts` selects browser mode, the page starts `/engine/tts.worker.js`. Inference runs outside the interface's JavaScript thread.
-2. The worker checks Cache Storage, then downloads missing model and voice files concurrently with phonemizer preparation.
-3. It unpacks `voices.npz`, creates one ONNX session using `executionProviders: ['wasm']`, enables graph optimization, and uses **one inference thread**.
-4. A short `Ready.` inference warms the session before the interface reports readiness.
-5. A local `postMessage()` passes text, voice, speed, and a request identifier to the worker.
-6. For each planned phrase, phonemes and supported punctuation become token IDs. The selected voice supplies a **256-value embedding**; the public speed setting is adjusted using the model's voice-specific defaults.
-7. The model returns a floating-point waveform at **24,000 samples per second**. The worker processes the phrase and transfers its audio buffer to the page.
-8. Web Audio schedules playback on its audio clock. The worker generates subsequent phrases serially. Completed processed audio is retained for the current clip's replay and download.
+1. `ask()` creates an answer/job ID and calls `streamAnswer()`, which posts `{prompt}` to `/api/chat`. The current implementation sends the new question and a system instruction to OpenRouter; it does not send the previous visible conversation.
+2. The server asks the configured model for plain conversational English with normal punctuation and no Markdown. It requests streaming with a 512-token limit.
+3. OpenRouter returns SSE events. The server reads `choices[0].delta.content`, removes some formatting markers, and forwards newline-delimited JSON such as `{"delta":"The sky looks blue "}`. A final `{"done":true}` marks a complete answer; truncated/error streams are reported as failures.
+4. `AnswerSegmenter` buffers these fragments, which may split individual words. It prefers sentence or clause punctuation and forces bounded splits for long passages. It does not send every token directly to ONNX.
+5. `pumpLive()` queues the phrases and posts one `generate` request at a time to the selected worker, carrying the phrase text, job ID, speaker ID, speed and continuation flag. The next request starts when the previous one completes. OpenRouter can still be writing while inference and playback proceed.
 
-| Model setting | Value |
-|---|---|
-| Repository | `KittenML/kitten-tts-nano-0.8` |
-| Pinned revision | `7a1db645b1f3ab9420761d87428e042b9cec3f26` |
-| Model file | `kitten_tts_nano_v0_8.onnx` — 56,767,095 bytes |
-| Voice archive | `voices.npz` — 3,278,902 bytes |
-| Provider | WebAssembly CPU, one thread |
-| Native audio | Mono, 24 kHz |
+### How ONNX Runtime is loaded and reused
 
-This is **phrase streaming**: each phrase finishes inference before it can play. The implementation does not stream individual samples from an inference that is still running.
+Imported KittenTTS 2 packages all use `/engine/onnx-voice.worker.js`. Its URL identifies the folder and content revision from the catalog. It has no Jack-specific filename or menu-name routing.
+
+On selection, the worker fetches `meta.json`, reads the model filename and vocabulary, then loads the ONNX graph, `style.bin` and `lexicon.json`. Cache Storage retains downloaded assets where available. Content revisions change when any package asset changes, so replacing a model does not keep using its previous cached bytes.
+
+The worker imports `onnxruntime-web/wasm`, points `ort.env.wasm.wasmPaths` at the site's `/ort/` runtime assets, and selects a supported thread count. The application currently defaults to one ONNX inference thread; explicit requests are constrained by hardware, shared-memory availability and cross-origin isolation.
+
+The central initialization operation is:
+
+```ts
+const session = await ort.InferenceSession.create(model.data, {
+  executionProviders: ['wasm'],
+  graphOptimizationLevel: 'all',
+});
+```
+
+The worker checks the model's expected input/output names and runs a short `Ready.` warm-up before enabling the composer. **This same in-memory session is reused for subsequent phrases and answers.** Switching voices terminates the old worker and initializes the newly selected package. Cached files save download time, but a page reload still requires a new session and warm-up.
+
+### How a phrase becomes ONNX inputs and a waveform
+
+For the imported KittenTTS 2 path:
+
+1. `planText()` normalizes expressions into pronounceable words, for example `It costs $12.` becomes `It costs twelve dollars.` It also plans phrase boundaries.
+2. `KittenG2P` converts words into phoneme symbols using the training-compatible dictionaries and pronunciation rules. Unknown words fall back through CMUdict and eSpeak.
+3. The worker maps phonemes through the package vocabulary and forms `[0] + phoneme IDs + [10] + [0]`. Long phoneme sequences are split at spaces where possible.
+4. It selects one 256-value style row from `style.bin`, using `min(token_count - 1, styleRows - 1)`, and builds the model inputs:
+
+| Tensor | Type and shape | Purpose |
+| --- | --- | --- |
+| `input_ids` | int64 `[1, token_count]` | Pronunciation encoded as token IDs |
+| `style` | float32 `[1, 256]` | Voice conditioning from the selected package |
+| `speed` | float32 `[1]` | Requested speaking speed |
+
+The neural inference call is:
+
+```ts
+const outputs = await session.run(feeds);
+const waveform = outputs.waveform.data;   // float32 audio samples
+const durations = outputs.durations.data; // token/frame durations
+```
+
+The ONNX graph returns the waveform directly; Kural does not call a separate vocoder service. The worker uses durations to trim boundary frames, clamps samples, rejects silent output, applies fades, and calls `shapePhrase()` for quiet-edge guards and punctuation-dependent pauses. Inputs and outputs are disposed after their audio has been copied; the warmed session stays available.
+
+### How the browser turns the waveform into sound
+
+The worker transfers **mono float32 PCM at 24,000 samples per second** back to the page. For ordinary ONNX voices, the UI uses each completed phrase request's audio. It buffers a small adaptive reserve, then `queueAudio()` copies the PCM into an `AudioBuffer` and schedules an `AudioBufferSourceNode` on the Web Audio clock after the previous buffer.
+
+Playback and inference overlap: phrase one can play while phrase two is being generated. Buffering reduces gaps, but a slow device can still fall behind. Transcript cues follow playback; they are estimates rather than model-provided word alignments.
+
+After the answer finishes, Kural joins the completed PCM pieces, resamples if the selected output rate is 44.1 or 48 kHz, and writes a float WAV. A local Blob URL attaches the recording to the answer for replay without another OpenRouter request or ONNX inference. Higher output sample rates do not add detail to the model's native 24 kHz audio.
+
+Stop aborts the text stream, stops scheduled playback and cancels the worker job. Job IDs suppress stale results. A synchronous WASM computation may finish before handling cancellation, but its cancelled audio is not played.
+
+### Other engine paths
+
+| Voice type | Execution path |
+| --- | --- |
+| Imported KittenTTS 2 packages | Shared `onnx-voice.worker.ts`, local package assets, browser WebAssembly CPU |
+| Built-in Hugo / KittenTTS 0.8 | Pinned Hugging Face graph and `voices.npz`; `tts-engine.ts` shared by CPU and optional WebGPU workers |
+| Configured native speech | Hugo's worker calls `/api/tts`, which proxies answer phrases to the native service and returns audio |
+| Madhan-tuned / Kavi-tuned | Separate Qwen3-TTS Q7 browser runtime with reference profiles and live audio chunks |
+
+The built-in model has its own phoneme alphabet, embedding-row selection and speed priors. These must not be substituted for the imported KittenTTS 2 conventions. Qwen also uses its own synthesis and buffering logic. All paths share the OpenRouter answer, phrase scheduling and playback structure.
+
+See [the full pipeline guide](voice-lab/docs/VOICE_PIPELINE.md) and [native service configuration](voice-lab/native/README.md).
+
+## Add a voice folder
+
+A compatible package has this structure:
+
+```text
+voice-lab/public/my_voice/
+├── meta.json
+├── model.onnx
+├── style.bin
+└── lexicon.json
+```
+
+`meta.json` declares `engine: "kitten-tts-2"`, the ONNX filename, complete phoneme vocabulary, `sampleRate: 24000` and the style-row count. It can also supply a display name and description. The model must use the tensor contract described above. **An arbitrary ONNX file by itself cannot identify its pronunciation rules or voice conditioning.**
+
+While `npm run dev` is running, the filesystem watcher scans every two seconds and the visible, idle UI refreshes every five seconds, on window focus, and when opening the menu. New packages appear without code changes or a page reload. Additions preserve the currently loaded engine; updates/removals of the selected package are applied after an active answer finishes. Invalid packages produce diagnostics without hiding healthy voices.
+
+To package a compatible training export, run from `voice-lab/` using a Python environment with NumPy and Misaki:
+
+```sh
+python scripts/import-voice.py --model /path/to/export --out public/my_voice --name "My Voice"
+```
+
+Production builds regenerate `public/voices.json` before bundling. **Rebuild and redeploy after adding a package to a hosted application**; the deployed site cannot see folders copied onto your laptop. For the full metadata format and commands, see [VOICE_PACKAGES.md](voice-lab/docs/VOICE_PACKAGES.md).
 
 ## Latency optimizations
+
+The following optimization discussion and recorded measurements include the earlier KittenTTS 0.8 speech interface. References to its eight voices, Auto-play and manual Play describe that historical interface, not the current chat controls. The current runtime paths are documented above.
 
 Different optimizations address different waits. Earlier playback, faster total synthesis, faster startup, and a responsive interface are measured separately.
 
@@ -190,7 +275,9 @@ Audio shaping retains about **30 ms before detected speech and 80 ms after it**,
 
 **Pitch, timbre, emotion, and most intonation remain properties of the pretrained model.** Kural does not add artificial breaths, random pitch variation, or an LLM rewrite. No blinded preference study or mean opinion score (MOS) evaluation has been completed, so improved human realism remains a listening-evaluation question.
 
-## Auto-play and cancellation
+## Historical Auto-play and cancellation
+
+This describes the earlier direct-text interface. The current chat UI uses Send and Stop, while retaining the worker job-cancellation mechanism.
 
 Auto-play is off at the start of each visit. Enabling it prepares a reusable audio context and arms the next edit; it does not immediately read the prefilled demo text.
 
@@ -202,7 +289,9 @@ Auto-play is off at the start of each visit. Enabling it prepares a reusable aud
 
 An executing WASM phrase may finish before the worker handles cancellation. Its stale audio is discarded. Auto-play currently regenerates the latest full text; it does not speak only newly appended words. The 700 ms setting is a trigger delay, not a guarantee of audible speech within 700 ms.
 
-## Live Streaming demo
+## Historical Live Streaming demo
+
+This describes the earlier simulated typing demo. The current application streams real OpenRouter responses as described in the architecture section.
 
 Select **Live Streaming** inside the text box after the engine is ready. It replaces the current text with a built-in sample paragraph, revealing a word every **200 ms** while the speech queue has room. The first word is submitted immediately. Later words are grouped at punctuation or four available words, with a 300 ms deadline when playback headroom is low. When audio is already queued, batching uses up to eight words and up to 1,200 ms of lookahead to preserve more context; it tightens again as headroom falls. Each request contains at most 12 words. A 24-word backlog pauses typing until synthesis catches up. Incoming words continue appearing while inference and playback run. The selected voice, speed and sample rate apply to the whole stream.
 
@@ -214,11 +303,11 @@ This is a demonstration of incoming text using a built-in paragraph, not an LLM 
 
 ## Network behavior and privacy
 
-In default browser mode, the application fetches its page/runtime assets from the site and missing model/voice assets from Hugging Face, potentially through CDN redirects. These downloads do not contain the entered speech text or generated audio.
+The question is sent to Kural's `/api/chat` route and then to OpenRouter. The API key remains on the server, and the answer returns as text. The current implementation sends the new question without earlier conversation history.
 
-The page reads `GET /api/tts` to select its runtime. In browser mode, speech requests use browser messaging and text/audio remain on the device. In optional server mode, **entered text is sent to the site's `POST /api/tts` endpoint and forwarded to the configured native service**; complete audio returns over HTTP. Server mode requires connectivity and is labelled in the interface. Users can explicitly select on-device speech. Backend credentials remain server-side.
+Browser speech engines download runtime/model assets and generate audio locally. Imported packages come from the application's `public` assets; Hugo and hosted Qwen voices download their configured model assets. Answer phrases are passed locally to browser workers, not sent to an external voice API.
 
-The integration test disables networking after **Ready**, then generates new text and exports a real WAV. This demonstrates local synthesis after initialization. It does not guarantee that a fresh page, private-site sign-in, or missing application assets can load offline. File hosts still receive ordinary request metadata such as IP addresses.
+If Hugo's native service is configured, answer phrases additionally pass through `/api/tts` to that service for synthesis. Replay uses the locally generated WAV and does not make another chat or inference request. Model caching does not make the chat feature offline: generating new answers still requires OpenRouter connectivity.
 
 ## Measured results
 
@@ -431,11 +520,11 @@ npm run test:browser -- --output=test-results/browser
 node scripts/measure-browser.mjs --repeats 3
 ```
 
-The integration test covers real model loading, offline synthesis after initialization, WAV export, replay, Stop, Auto-play cancellation, composition input, clipboard, themes, and responsive layout. Cold model loading can take several minutes on a slow device or connection.
+The browser tests cover chat replies with real speech, replay, Stop, themes and responsive layout. The opt-in `voice-import.spec.ts` test copies a real ONNX package under a new folder and model filename, checks discovery without reloading, generates non-silent audio and verifies removal. See [its run command](voice-lab/docs/VOICE_PACKAGES.md). Cold model loading can take several minutes on a slow device or connection.
 
 The measurement script saves `timings.json` and listening WAVs under ignored `voice-lab/test-results/performance/`. It measures the current worker. Historical before/after reproduction also requires the exact previous worker; a saved previous bundle is not shipped in a fresh clone. Do not invent a baseline from an arbitrary older version.
 
-The Auto-play implementation was validated with **17 unit tests**, a real-model browser integration test, TypeScript, lint, and a production build. Functional checks verify behavior; they do not score naturalness.
+The automatic voice-discovery update passed **66 unit tests**, lint, TypeScript, both production build paths, and the real-model browser import test. That browser test verified a new folder and renamed ONNX file could produce non-silent audio and replay it. Functional checks verify behavior; they do not score naturalness.
 
 ### Optional native Python benchmark
 
@@ -456,6 +545,10 @@ kural-tts/
 ├── voice-lab/                 Browser application
 │   ├── app/                  Interface, styling, and metadata
 │   ├── lib/
+│   │   ├── chat-stream.ts    OpenRouter deltas and answer segmentation
+│   │   ├── voice-catalog.ts  Engine routing from discovered voice descriptors
+│   │   ├── onnx-voice.worker.ts Shared imported KittenTTS 2 engine
+│   │   ├── kitten-g2p.ts     Imported voices' English pronunciation
 │   │   ├── tts.worker.ts     CPU worker entry point
 │   │   ├── webgpu.worker.ts  Optional GPU worker entry point
 │   │   ├── tts-engine.ts     Shared model loading, inference and CPU fallback
@@ -467,7 +560,7 @@ kural-tts/
 │   ├── scripts/              Runtime staging, bundling, and measurement
 │   ├── tests/                Unit tests and browser integration test
 │   ├── docs/                 Detailed pipeline and evaluation evidence
-│   └── public/               Brand asset and component license notices
+│   └── public/               Voice packages, generated catalog/runtime, brand assets
 ├── kittentts/                Retained upstream Python library
 ├── tests/                    Upstream Python tests
 ├── benchmark-kitten.py       Native CPU benchmark entry point
@@ -476,17 +569,17 @@ kural-tts/
 └── LICENSE                   Apache-2.0 license
 ```
 
-The browser application is a normal directory in this repository: no submodule initialization is required. The web application does not call the retained Python package. Model weights, installed dependencies, virtual environments, build output, and local browser traces are not checked in.
+The browser application is a normal directory in this repository: no submodule initialization is required. The web application does not call the retained Python package. Shipped browser voice packages are checked in under `voice-lab/public/`. Installed dependencies, virtual environments, generated catalogs, build output and local browser traces are ignored.
 
 ## Presentation guide
 
 Use this sequence for a technical walkthrough:
 
 1. **Problem:** speech interfaces should begin responding quickly, remain responsive during edits, and deliver understandable, well-paced speech.
-2. **Architecture:** demonstrate that model loading, phonemization, inference, playback, and export run in the browser; explain the limited role of the hosting server.
+2. **Architecture:** trace the question through the server and OpenRouter, then show how the streamed answer becomes local ONNX inputs, audio and playback.
 3. **Optimization:** explain warm-session reuse, asset caching, phrase streaming, overlapping playback/generation, and cancellation. Distinguish earlier delivery from faster total computation.
 4. **Natural delivery:** show a question, a contraction, a number, and a paragraph break. Explain preserved model cues and deterministic pause shaping without claiming new training.
-5. **Demonstration:** wait for Ready, play a short paragraph, replay unchanged text, enable Auto-play, edit the text, stop speech, and download a WAV.
+5. **Demonstration:** wait for the voice, ask a question, hear the reply, replay it, stop another answer, and add a compatible folder to show automatic voice discovery.
 6. **Evidence:** present the relevant benchmark configuration alongside its numbers, then explain what has not been established.
 7. **Next evaluation:** test matched texts, voices, settings, devices, and system load; measure first audible output and playback gaps; collect blinded naturalness and pronunciation ratings from listeners.
 
@@ -497,7 +590,7 @@ Use this sequence for a technical walkthrough:
 - The current preparation pipeline is English (`en-us`); multilingual and Tamil synthesis are not established by this implementation.
 - Input is limited to 1,500 characters, with additional guards for unusually long words and phoneme sequences.
 - CPU inference time and first-load memory requirements vary by device. Streaming can have gaps when generation falls behind playback.
-- Auto-play regenerates the full text after a typing pause; incremental append-only speech is future work.
+- Chat currently sends only the new question; conversation-history context is not implemented.
 - Stronger claims about emotion and human realism require controlled listening evidence. More expressive models or training would be separate model-development work.
 - Quantization and CPU-thread experiments have not produced a candidate that passes the release gate. The optional native API likewise needs stable inference, host/network measurements and concurrent-load validation before deployment.
 
@@ -511,4 +604,4 @@ Further reading: [complete browser pipeline](voice-lab/docs/VOICE_PIPELINE.md), 
 
 ## Qwen browser clones: Madhan and Kavi
 
-The app now supports reference-based Madhan and Kavi voices using the same 1.068 GB Qwen3-TTS 0.6B Base Q7 model. Speech runs in the browser through WebAssembly; OpenRouter still generates chat replies. The model and private voice packages stay on Hugging Face, outside Git. See [browser voice setup, deployment credentials, privacy, and validation](voice-lab/README.md#madhan-and-kavi-browser-voices-qwen). These Qwen voices are separate from the historical F5 Madhan-6 benchmarks above.
+The app supports Madhan-tuned and Kavi-tuned using their respective fine-tuned Qwen3-TTS 0.6B Q7 bundles and reference profiles. Speech runs in the browser through WebAssembly; OpenRouter still generates chat replies. The model and private voice packages stay on Hugging Face, outside Git. See [browser voice setup, deployment credentials, privacy, and validation](voice-lab/README.md#madhan-tuned-and-kavi-tuned-voices). These Qwen voices are separate from the historical F5 Madhan-6 benchmarks above.

@@ -1,0 +1,12 @@
+{
+  "defaultVoice": "builtin:hugo",
+  "voices": [
+    {
+      "id": "builtin:hugo",
+      "name": "Hugo",
+      "detail": "Built-in · runs on your device",
+      "engine": "kitten-tts-0.8",
+      "speaker": "Hugo"
+    }
+  ]
+}

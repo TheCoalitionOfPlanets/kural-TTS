@@ -128,5 +128,8 @@
   "jack.onnx": "f85f75bb084a1ddf",
   "style.bin": "1abe64db1ea4f7f4",
   "lexicon.json": "655109b0a8710019"
- }
+ },
+ "engine": "kitten-tts-2",
+ "displayName": "Jack",
+ "model": "jack.onnx"
 }
